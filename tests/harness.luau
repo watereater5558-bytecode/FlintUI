@@ -329,6 +329,15 @@ local function InstanceIndex(self, key)
 	return self._props[key]
 end
 
+local imageOnlyProperties = {
+	Image = true,
+	ImageTransparency = true,
+	ImageColor3 = true,
+	ImageRectOffset = true,
+	ImageRectSize = true,
+	ScaleType = true,
+}
+
 local function InstanceNewIndex(self, key, value)
 	if key == "Parent" then
 		local old = rawget(self, "_parent")
@@ -350,6 +359,11 @@ local function InstanceNewIndex(self, key, value)
 	if key == "ClassName" then
 		rawset(self, "_className", value)
 		return
+	end
+	if imageOnlyProperties[key] and self._className ~= "ImageLabel" and self._className ~= "ImageButton" then
+		error(
+			tostring(key) .. " is not a valid member of " .. tostring(self._className) .. ' "' .. self:GetName() .. '"'
+		)
 	end
 	self._props[key] = value
 	local signal = self._changed[key]

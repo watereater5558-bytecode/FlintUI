@@ -3765,15 +3765,15 @@ AnchorPoint=Vector2.new(1,1),Position=UDim2.fromScale(1,1),Size=UDim2.
 fromOffset(26,26),BackgroundTransparency=1,BorderSizePixel=0,Active=true,Visible
 =self.Resizable,ZIndex=90})local grip=Icon.Create({Parent=resizeHandle,Icon=
 'lucide:move-diagonal',Size=14,Color='TextMuted'})grip.Instance.AnchorPoint=
-Vector2.new(1,1)grip.Instance.Position=UDim2.new(1,-5,1,-5)grip.Instance.
-ImageTransparency=0.45 self.ResizeHandle=resizeHandle self.ResizeGrip=grip self.
-Flags=setmetatable({},{__index=function(_,flag)local element=self._Registry[flag
-]return element and element.Value end,__newindex=function(_,flag,value)local
-element=self._Registry[flag]if element and element.Set then element:Set(value)
-else warn("[FlintUI] No control is registered with flag '"..tostring(flag).."'")
-end end,__iter=function()local flag return function()local element flag,element=
-next(self._Registry,flag)if flag then return flag,element.Value end return nil
-end end})Config.Init(self,Pick(props,'Config','configuration',nil)or{})if self.
+Vector2.new(1,1)grip.Instance.Position=UDim2.new(1,-5,1,-5)self.ResizeHandle=
+resizeHandle self.ResizeGrip=grip self.Flags=setmetatable({},{__index=function(_
+,flag)local element=self._Registry[flag]return element and element.Value end,
+__newindex=function(_,flag,value)local element=self._Registry[flag]if element
+and element.Set then element:Set(value)else warn(
+"[FlintUI] No control is registered with flag '"..tostring(flag).."'")end end,
+__iter=function()local flag return function()local element flag,element=next(
+self._Registry,flag)if flag then return flag,element.Value end return nil end
+end})Config.Init(self,Pick(props,'Config','configuration',nil)or{})if self.
 Config.AutoLoad then Config.Read(self)end self:_WireDrag(dragArea)self:
 _WireResize(resizeHandle)self:_WireGlobalInput(props)self:_WireViewport()if
 Pick(props,'Opened','AutoOpen',true)~=false then task.defer(function()if not

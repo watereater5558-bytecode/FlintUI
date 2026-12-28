@@ -12779,7 +12779,6 @@ function Window.new(library, props)
 	})
 	grip.Instance.AnchorPoint = Vector2.new(1, 1)
 	grip.Instance.Position = UDim2.new(1, -5, 1, -5)
-	grip.Instance.ImageTransparency = 0.45
 	self.ResizeHandle = resizeHandle
 	self.ResizeGrip = grip
 

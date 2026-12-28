@@ -40,13 +40,13 @@ darklua process --config .darklua.min.json --format dense src/init.luau dist/Fli
 The production bundle is hosted from this repository:
 
 ```text
-https://raw.githubusercontent.com/watereater5558-bytecode/FlintUI/main/dist/FlintUI.min.luau
+https://raw.githubusercontent.com/watereater5558-bytecode/FlintUI/refs/heads/main/dist/FlintUI.min.luau
 ```
 
 Load it in a script hub:
 
 ```lua
-local FlintUI = loadstring(game:HttpGet("https://raw.githubusercontent.com/watereater5558-bytecode/FlintUI/main/FlintUI/dist/FlintUI.min.luau"))()
+local FlintUI = loadstring(game:HttpGet("https://raw.githubusercontent.com/watereater5558-bytecode/FlintUI/refs/heads/main/dist/FlintUI.min.luau"))()
 ```
 
 If you sync the repository with Rojo, `default.project.json` exposes the bundle at `ReplicatedStorage.FlintUI`:
@@ -58,7 +58,7 @@ local FlintUI = require(game:GetService("ReplicatedStorage").FlintUI)
 ## Quick Start
 
 ```lua
-local FlintUI = loadstring(game:HttpGet("https://raw.githubusercontent.com/watereater5558-bytecode/FlintUI/main/FlintUI/dist/FlintUI.min.luau"))()
+local FlintUI = loadstring(game:HttpGet("https://raw.githubusercontent.com/watereater5558-bytecode/FlintUI/refs/heads/main/dist/FlintUI.min.luau"))()
 
 FlintUI:Init({
     Theme = "macOS Dark",
