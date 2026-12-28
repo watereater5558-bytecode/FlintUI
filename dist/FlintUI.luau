@@ -14334,7 +14334,7 @@ local Notification = __FLINT_BUNDLE.o()
 local Window = __FLINT_BUNDLE.F()
 
 local Library = {
-	Version = "1.0.0",
+	Version = "1.0.1",
 	Name = "FlintUI",
 	Windows = {},
 	KeySystems = {},

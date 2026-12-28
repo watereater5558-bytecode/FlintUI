@@ -4205,7 +4205,7 @@ __FLINT_BUNDLE.d()local Icons=__FLINT_BUNDLE.g()local Services=__FLINT_BUNDLE.c(
 )local Signal=__FLINT_BUNDLE.f()local Theme=__FLINT_BUNDLE.j()local Util=
 __FLINT_BUNDLE.h()local Primitives=__FLINT_BUNDLE.m()local KeySystem=
 __FLINT_BUNDLE.n()local Notification=__FLINT_BUNDLE.o()local Window=
-__FLINT_BUNDLE.F()local Library={Version='1.0.0',Name='FlintUI',Windows={},
+__FLINT_BUNDLE.F()local Library={Version='1.0.1',Name='FlintUI',Windows={},
 KeySystems={},ScreenGui=nil,Notifications=nil,SelectedWindow=nil,Initialized=
 false,_FocusCounter=0,Theme=Theme,Icons=Icons,Haptic=Haptic,Util=Util,Signal=
 Signal,Services=Services,Fonts=Fonts,Primitives=Primitives,Capabilities=
