@@ -17,6 +17,7 @@ local inheritedMethods = {
 	"SetTitle",
 	"SetDescription",
 	"SetIcon",
+	"SetTooltip",
 	"Destroy",
 }
 
@@ -35,6 +36,7 @@ function Base.Init(self, ctx, kind, props, defaultValue, fallbackTitle)
 	self.Title = props.Title or props.Name or fallbackTitle or kind
 	self.Description = props.Description or props.Content
 	self.Icon = props.Icon
+	self.TooltipText = props.Tooltip
 	self.Enabled = props.Enabled ~= false and props.Locked ~= true and props.Locked ~= "true" and props.Disabled ~= true
 	self.LockReason = typeof(props.Locked) == "string" and props.Locked or nil
 	self._UserVisible = true
@@ -58,7 +60,32 @@ function Base.BuildCard(self, options)
 	self.Card = card
 	self.Instance = card.Instance
 	self.HoverState = card.HoverState
+	if self.TooltipText and self.Window and self.Window.AttachTooltip then
+		self._TooltipBinding = self.Window:AttachTooltip(card.Instance, function()
+			return self.TooltipText
+		end)
+	end
 	return card
+end
+
+function Base.SetTooltip(self, text)
+	self.TooltipText = text
+	if
+		text
+		and text ~= ""
+		and not self._TooltipBinding
+		and self.Instance
+		and self.Window
+		and self.Window.AttachTooltip
+	then
+		self._TooltipBinding = self.Window:AttachTooltip(self.Instance, function()
+			return self.TooltipText
+		end)
+	elseif (text == nil or text == "") and self._TooltipBinding then
+		self._TooltipBinding.Disconnect()
+		self._TooltipBinding = nil
+	end
+	return self
 end
 
 function Base.Notify(self, silent, ...)
@@ -200,6 +227,10 @@ end
 
 function Base.Destroy(self)
 	self._Destroyed = true
+	if self._TooltipBinding then
+		self._TooltipBinding.Disconnect()
+		self._TooltipBinding = nil
+	end
 	if self.OnChanged then
 		self.OnChanged:DisconnectAll()
 	end

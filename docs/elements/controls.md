@@ -70,7 +70,7 @@ local input = tab:CreateInput({
 })
 ```
 
-Also supports `Pattern`, `Validate(text) -> accepted, reason`, `MultiLine`, `Password` (masked text with eye reveal button), and `ClearOnFocus`. `Set(value, silent?)` returns `ok, reason`.
+Also supports `Pattern`, `Validate(text) -> accepted, reason`, `MultiLine`, `Password` (masked text with eye reveal button), and `ClearOnFocus`. `Set(value, silent?)` returns `ok, reason`. `CreateTextbox` is an alias for `CreateInput`.
 
 ## Dropdown
 
@@ -100,6 +100,17 @@ local modules = tab:CreateDropdown({
 ```
 
 Single select values are strings. Multi select values are arrays. Options also accept optional `Description` text. Methods: `Open`, `Close`, `Set`, `Select`, `Refresh(options)`, `Clear`, `Get`.
+
+`CreateMultiDropdown` is a shortcut that creates a `Dropdown` with `Multi = true`.
+
+```lua
+local flags = tab:CreateMultiDropdown({
+	Title = "Modules",
+	Options = { "ESP", "Speed", "Auto Farm" },
+	Selected = { "ESP" },
+	Flag = "Modules",
+})
+```
 
 ## Colorpicker
 

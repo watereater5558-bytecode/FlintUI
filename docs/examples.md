@@ -4,7 +4,7 @@
 
 ```lua
 local FlintUI = loadstring(
-	game:HttpGet("https://cdn.jsdelivr.net/gh/watereater5558-bytecode/FlintUI@v1.2.0/dist/FlintUI.min.luau")
+	game:HttpGet("https://cdn.jsdelivr.net/gh/watereater5558-bytecode/FlintUI@v1.3.0/dist/FlintUI.min.luau")
 )()
 
 FlintUI:Init({
@@ -64,7 +64,7 @@ home:CreateRangeSlider({
 
 home:CreateKeyValue({
 	Title = "Version",
-	Value = "1.2.0",
+	Value = "1.3.0",
 	Icon = "lucide:tag",
 	Copyable = true,
 })

@@ -148,8 +148,7 @@ function Extras.Segmented(ctx, props)
 		ZIndex = 3,
 	})
 	Primitives.Corner(indicator, 8)
-	Theme:Bind(indicator, "BackgroundColor3", "Accent")
-	Primitives.Gradient(indicator, "Accent", "Accent2", 90)
+	Primitives.GradientFill(indicator, "Accent", "Accent2", 90)
 	Primitives.Shadow(indicator, "Accent", 10, 2, 0, 0, 0.55)
 
 	local buttonsRow = Primitives.Create("Frame", {
@@ -1341,8 +1340,7 @@ function Extras.RangeSlider(ctx, props)
 		ZIndex = 2,
 	})
 	Primitives.Corner(fill, 999)
-	Theme:Bind(fill, "BackgroundColor3", "Accent")
-	Primitives.Gradient(fill, "Accent", "Accent2", 0)
+	Primitives.GradientFill(fill, "Accent", "Accent2", 0)
 
 	local function MakeKnob(name)
 		local knob = Primitives.Create("Frame", {
@@ -1696,9 +1694,10 @@ function Extras.Sparkline(ctx, props)
 			})
 			Primitives.Corner(bar, 3)
 			local isLast = i == count
-			Theme:Bind(bar, "BackgroundColor3", colorToken, isLast and 0 or 0.45)
 			if isLast then
-				Primitives.Gradient(bar, colorToken, "Accent2", 90)
+				Primitives.GradientFill(bar, colorToken, "Accent2", 90)
+			else
+				Theme:Bind(bar, "BackgroundColor3", colorToken, 0.45)
 			end
 		end
 		local latest = values[count]

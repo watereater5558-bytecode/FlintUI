@@ -11,6 +11,7 @@ local Theme = require("../core/Theme")
 local Util = require("../core/Util")
 local Primitives = require("./Primitives")
 local Tab = require("./Tab")
+local Tooltip = require("./Tooltip")
 
 local Window = {}
 Window.__index = Window
@@ -49,6 +50,14 @@ local kindIcons = {
 	KeyValue = "lucide:list",
 	RangeSlider = "lucide:sliders-horizontal",
 	Sparkline = "lucide:activity",
+	Groupbox = "lucide:box",
+	ScrollingFrame = "lucide:list",
+	SearchBar = "lucide:search",
+	ConfigManager = "lucide:save",
+	ThemeManager = "lucide:palette",
+	MultiDropdown = "lucide:chevron-down",
+	Textbox = "lucide:text-cursor-input",
+	Separator = "lucide:minus",
 	Tab = "lucide:app-window",
 }
 
@@ -192,6 +201,7 @@ function Window.new(library, props)
 	Services.Protect(screenGui)
 	screenGui.Parent = props.Parent or Services.Container
 	self.ScreenGui = screenGui
+	self.Tooltip = Tooltip.new(screenGui)
 	Haptic.SetContainer(screenGui)
 
 	local holder = Primitives.Create("Frame", {
@@ -298,8 +308,7 @@ function Window.new(library, props)
 		ZIndex = 2,
 	})
 	Primitives.Corner(base, self.Radius)
-	Theme:Bind(base, "BackgroundColor3", "Backdrop")
-	Primitives.Gradient(base, "BackdropTop", "BackdropBottom", 120)
+	Primitives.GradientFill(base, "BackdropTop", "BackdropBottom", 125, "Backdrop")
 	Primitives.Shadow(base, "Shadow", 58, 22, -20, -16, 0.12)
 	self.Base = base
 
@@ -690,11 +699,10 @@ function Window.new(library, props)
 		ZIndex = 10,
 	})
 	Primitives.Corner(panel, 20)
-	Theme:Bind(panel, "BackgroundColor3", "Panel")
-	Primitives.Gradient(panel, "PanelTop", "PanelBottom", 120)
+	Primitives.GradientFill(panel, "PanelTop", "PanelBottom", 125, "Panel")
 	Primitives.Stroke(panel, "CardBorder", 1, 0)
-	Primitives.AddSheen(panel, 20, 0.94, 11)
-	Primitives.TopHighlight(panel, 48, 0.65, 12)
+	Primitives.AddSheen(panel, 20, 0.92, 11)
+	Primitives.TopHighlight(panel, 48, 0.52, 12)
 	self.Panel = panel
 	local pages = Primitives.Create("Frame", {
 		Name = "Pages",
@@ -1229,7 +1237,7 @@ function Window:_BuildProfilePanel()
 		Position = UDim2.new(0, -(width + self.ProfileGap), 0, 0),
 		Size = UDim2.new(0, width, 1, 0),
 		BackgroundColor3 = Color3.new(1, 1, 1),
-		BackgroundTransparency = 0,
+		BackgroundTransparency = 1,
 		BorderSizePixel = 0,
 		ClipsDescendants = true,
 		Active = true,
@@ -1238,8 +1246,7 @@ function Window:_BuildProfilePanel()
 		GroupTransparency = 0,
 	})
 	Primitives.Corner(panel, radius)
-	Theme:Bind(panel, "BackgroundColor3", "Panel")
-	Primitives.Gradient(panel, "PanelTop", "PanelBottom", 120)
+	Primitives.AddGradientBackground(panel, radius, "PanelTop", "PanelBottom", 125, "Panel", 0)
 	Primitives.Stroke(panel, "CardBorder", 1, 0)
 	Primitives.Shadow(panel, "Shadow", 46, 18, -12, -12, 0.16)
 	local glow = Primitives.Create("Frame", {
@@ -2374,6 +2381,13 @@ function Window:Toast(props)
 	return self.Library:Toast(props, self)
 end
 
+function Window:AttachTooltip(target, text)
+	if self.Tooltip and target then
+		return self.Tooltip:Attach(target, text)
+	end
+	return nil
+end
+
 function Window:Dialog(props)
 	props = props or {}
 	local width = props.Width or 390
@@ -2413,11 +2427,11 @@ function Window:Dialog(props)
 		ZIndex = 102,
 	})
 	Primitives.Corner(card, 22)
-	Theme:Bind(card, "BackgroundColor3", "Panel")
-	Primitives.Gradient(card, "PanelTop", "PanelBottom", 120)
+	Primitives.GradientFill(card, "PanelTop", "PanelBottom", 125, "Panel")
 	Primitives.Stroke(card, "CardBorder", 1, 0)
 	Primitives.AddBlurLayer(card, 22, "Medium", 102)
 	Primitives.AddSheen(card, 22, 0.9, 103)
+	Primitives.TopHighlight(card, 40, 0.5, 103)
 	Primitives.Shadow(card, "Shadow", 48, 18, -12, -10, 0.2)
 	local cardScale = Primitives.Create("UIScale", {
 		Parent = card,
@@ -2775,9 +2789,9 @@ function Window:_EnsureSearch()
 		ZIndex = 122,
 	})
 	Primitives.Corner(card, 22)
-	Theme:Bind(card, "BackgroundColor3", "Panel")
-	Primitives.Gradient(card, "PanelTop", "PanelBottom", 120)
+	Primitives.GradientFill(card, "PanelTop", "PanelBottom", 125, "Panel")
 	Primitives.Stroke(card, "CardBorder", 1, 0)
+	Primitives.TopHighlight(card, 40, 0.5, 123)
 	Primitives.Shadow(card, "Shadow", 46, 18, -10, -10, 0.2)
 	local cardScale = Primitives.Create("UIScale", {
 		Parent = card,
@@ -3159,6 +3173,10 @@ function Window:Destroy()
 		pcall(connection.Disconnect, connection)
 	end
 	table.clear(self._Connections)
+	if self.Tooltip then
+		pcall(self.Tooltip.Destroy, self.Tooltip)
+		self.Tooltip = nil
+	end
 	if self.ScreenGui then
 		Theme:Cleanup(self.ScreenGui)
 		self.ScreenGui:Destroy()

@@ -7,13 +7,14 @@ FlintUI is free and open source under the MIT license.
 ## Highlights
 
 - macOS and iOS inspired glass chrome with translucent layers, sheen, double rims, ambient color blobs, and real backdrop blur when the executor exposes `UIBlur`
+- Safe gradient glass surfaces that render correctly in dark and light themes, including the profile sidecar contents in dark mode
 - Anti-UI duplication guard: re-executing FlintUI automatically unloads the previous live instance and sweeps orphaned `ScreenGui` instances so duplicate windows and ghost keybinds never stack
 - Separate glass profile sidecar on the left with avatar, display name, `@username`, User ID, HWID, custom `User:AddRow(...)` rows, and a License Key row that only appears when a key exists
 - Optional key system through a `KeySystem` table on `FlintUI:Init` or `FlintUI:Window`, keyless by default
 - Compact default geometry with responsive scaling and a compact icon-only sidebar on narrow screens
 - Ten built-in themes and thirteen Apple-style accents
 - Footagesus Icons v2 integration with multi-part icon support and glyph fallbacks when the network or icon pack is unavailable
-- Full element set: sections, paragraphs, labels, dividers, spacers, badges, callouts, key-values, buttons, button groups, toggles, checkboxes, sliders, range sliders, steppers, segmented bars, chips, inputs (with password masking), dropdowns, color pickers, keybinds, progress bars, stats, sparklines, code blocks, consoles, images, viewports, accordions, groups, stacks, and custom controls
+- Full element set: tabs, sub-tabs, sections, groupboxes, scrolling frames, paragraphs, labels, dividers and vertical separators, spacers, badges, callouts, key-values, buttons, button groups, toggles, checkboxes, sliders, range sliders, steppers, segmented bars, chips, inputs and textboxes (with password masking), dropdowns and multi-select dropdowns, color pickers, keybinds, progress bars, stats, sparklines, code blocks, consoles, images, viewports, accordions, groups, stacks, search bars, theme managers, config managers, tooltips, and custom controls
 - Flag registry, auto derived flags, named config profiles, debounced auto save, and auto load
 - Floating dock pill when the window is closed, titlebar tags, command search, dialogs, confirm and alert helpers
 - Standalone and window attached key system with attempt limits, cooldown, remember key, async validation support, shake feedback, and success animation
@@ -66,7 +67,7 @@ local FlintUI = loadstring(game:HttpGet("https://raw.githubusercontent.com/water
 If a loader or CDN edge serves a cached older bundle, pin the current release through jsDelivr:
 
 ```text
-https://cdn.jsdelivr.net/gh/watereater5558-bytecode/FlintUI@v1.2.0/dist/FlintUI.min.luau
+https://cdn.jsdelivr.net/gh/watereater5558-bytecode/FlintUI@v1.3.0/dist/FlintUI.min.luau
 ```
 
 If you sync the repository with Rojo, `default.project.json` exposes the bundle at `ReplicatedStorage.FlintUI`:
@@ -102,7 +103,7 @@ local window = FlintUI:Window({
     },
 })
 
-window:Tag({ Title = "v1.2.0", Icon = "lucide:tag" })
+window:Tag({ Title = "v1.3.0", Icon = "lucide:tag" })
 window:CreateSection({ Title = "General" })
 
 local home = window:CreateTab({
@@ -331,9 +332,24 @@ Tab methods: `Select`, `Deselect`, `SetTitle`, `SetDescription`, `SetIcon`, `Set
 
 ## Elements
 
-All value elements support `Set(value, silent?)`, `Reset()`, `SetEnabled(enabled, reason?)`, `Lock(reason?)`, `Unlock()`, `IsLocked()`, `SetVisible(visible)`, `SetTitle(text)`, `SetDescription(text)`, `SetIcon(icon)`, `Destroy()`, and an `OnChanged` signal. Every value element also exposes both `Value` and `value`.
+All value elements support `Set(value, silent?)`, `Reset()`, `SetEnabled(enabled, reason?)`, `Lock(reason?)`, `Unlock()`, `IsLocked()`, `SetVisible(visible)`, `SetTitle(text)`, `SetDescription(text)`, `SetIcon(icon)`, `SetTooltip(text)`, `Destroy()`, and an `OnChanged` signal. Every value element also exposes both `Value` and `value`. Pass `Tooltip = "text"` to any element to attach a hover tooltip.
 
 Flags are derived automatically from the title when `Flag` is omitted. Set `Flag = false`, `Save = false`, or `ForgetState = true` to disable persistence.
+
+### Tab and Sub-Tab
+
+```lua
+local home = window:CreateTab({ Title = "Home", Icon = "lucide:house" })
+
+local general = home:CreateSubTab({ Title = "General", Icon = "lucide:home" })
+local advanced = home:CreateSubTab({ Title = "Advanced", Icon = "lucide:settings" })
+
+general:CreateToggle({ Title = "Auto Sprint", Flag = "AutoSprint" })
+advanced:CreateSlider({ Title = "FOV", Min = 60, Max = 120, Value = 90, Flag = "FOV" })
+advanced:Select()
+```
+
+Sub-tabs are secondary navigation rows inside a tab. Each one has its own element stack and animated accent indicator. Methods: `Select(noAnimation?)`, `Destroy()`, `OnSelect`, plus every `CreateX` element method.
 
 ### Section
 
@@ -349,6 +365,60 @@ local section = tab:CreateSection({
 
 Collapsing a section hides every following element until the next section. Methods: `Open`, `Close`, `Toggle`, `SetCollapsed(value, silent?)`, `Set(value)`, `IsCollapsed`.
 
+### Groupbox
+
+```lua
+local aim = tab:CreateGroupbox({
+    Title = "Aimbot Settings",
+    Icon = "lucide:crosshair",
+    Badge = "Pro",
+    Collapsible = true,
+    Collapsed = false,
+})
+
+aim:CreateSlider({ Title = "FOV", Min = 0, Max = 180, Value = 90, Flag = "AimFov" })
+aim:CreateToggle({ Title = "Visible Check", Flag = "VisibleCheck" })
+aim:Close()
+```
+
+Options: `Title`, `Icon`, `IconColor`, `Badge`, `Collapsible`, `Collapsed`, `Gap` / `Padding`, `Radius`, `Fill`. Methods: `Open`, `Close`, `Toggle`, `SetCollapsed`, plus every `CreateX` element method.
+
+### Scrolling Frame
+
+```lua
+local list = tab:CreateScrollingFrame({
+    Title = "Log",
+    Height = 220,
+    Gap = 8,
+    Background = true,
+})
+
+for index = 1, 12 do
+    list:CreateLabel({ Text = "Entry " .. index })
+end
+
+list:SetHeight(260)
+list:ScrollToBottom()
+```
+
+Options: `Height`, `Gap` / `Padding`, `PaddingX`, `PaddingY`, `Background`, `Fill`, `Radius`. Methods: `SetHeight(height)`, `ScrollToTop()`, `ScrollToBottom()`, plus every `CreateX` element method.
+
+### SearchBar, ThemeManager, ConfigManager
+
+```lua
+local search = tab:CreateSearchBar({ Placeholder = "Filter controls..." })
+search:Set("fov")
+search:Clear()
+
+local themes = tab:CreateThemeManager({ Title = "Theme Manager" })
+themes.ThemeDropdown:Set("macOS Light", true)
+
+local configs = tab:CreateConfigManager({ Title = "Config Manager" })
+configs:Refresh()
+```
+
+`SearchBar` filters visible sibling elements in real time. `ThemeManager` bundles theme, accent, hex accent, and light/dark controls. `ConfigManager` bundles profile name input, saved profiles dropdown, Save, Load, Refresh, Delete, Reset, and Auto Save.
+
 ### Text and display
 
 ```lua
@@ -356,9 +426,27 @@ tab:CreateParagraph({ Title = "About", Content = "Body text", Icon = "lucide:inf
 tab:CreateLabel({ Text = "Section caption", Uppercase = true, TextColor = "TextMuted", TextSize = 11 })
 tab:CreateDivider({ Text = "or", Spacing = 8 })
 tab:CreateDivider({ Line = false, Spacing = 16 })
+tab:CreateSeparator({ Orientation = "Vertical", Height = 24 })
 tab:CreateSpace({ Height = 8 })
 tab:CreateBadge({ Title = "New", Icon = "lucide:sparkles" })
 ```
+
+`CreateSeparator` is an alias for `CreateDivider`. Vertical separators work inside `HStack` and horizontal groups.
+
+### Tooltip
+
+```lua
+local toggle = tab:CreateToggle({
+    Title = "Auto Sprint",
+    Tooltip = "Runs faster while moving forward",
+    Flag = "AutoSprint",
+})
+
+toggle:SetTooltip("Updated explanation")
+window:AttachTooltip(someInstance, "Custom hover text")
+```
+
+Tooltips wait briefly before appearing, follow the cursor, clamp to the viewport, and scale in smoothly.
 
 ### Button and ButtonGroup
 
@@ -449,7 +537,7 @@ local input = tab:CreateInput({
 })
 ```
 
-`input:Set(value, silent?)` returns `ok, reason`. Invalid values keep the previous value and show an inline error.
+`input:Set(value, silent?)` returns `ok, reason`. Invalid values keep the previous value and show an inline error. `CreateTextbox` is an alias for `CreateInput`.
 
 ### Dropdown
 
@@ -480,7 +568,7 @@ local multi = tab:CreateDropdown({
 })
 ```
 
-Single select values are strings. Multi select values are arrays of strings. Methods: `Open()`, `Close()`, `Set(value, silent?)`, `Select`, `Refresh(options)`, `Get`.
+Single select values are strings. Multi select values are arrays of strings. Methods: `Open()`, `Close()`, `Set(value, silent?)`, `Select`, `Refresh(options)`, `Get`. `CreateMultiDropdown` creates a `Dropdown` with `Multi = true`.
 
 ### Colorpicker
 
@@ -850,17 +938,21 @@ FlintUI/
       Notification.luau
       Primitives.luau
       Tab.luau
+      Tooltip.luau
       Window.luau
     elements/
       Actions.luau
       Base.luau
       Checkbox.luau
       Colorpicker.luau
+      Containers.luau
       Display.luau
       Dropdown.luau
+      Extras.luau
       Input.luau
       Keybind.luau
       Layout.luau
+      Managers.luau
       Section.luau
       Slider.luau
       Toggle.luau
@@ -882,6 +974,8 @@ FlintUI/
     interactions.luau
     edge.luau
     profile_key.luau
+    v120_features.luau
+    v130_features.luau
   dist/
     FlintUI.luau
     FlintUI.min.luau
@@ -901,6 +995,8 @@ npm run test
 - `tests/smoke.luau glass min` runs the same suite against the minified production bundle.
 - `tests/edge.luau` covers the compact phone layout, icon fallback replacement after a late icon module load, and viewport changes.
 - `tests/profile_key.luau` covers compact defaults, the profile sidecar layout, identity fields, HWID resolution, hidden key row when keyless, optional `KeySystem` gating, unlock propagation, and key persistence.
+- `tests/v120_features.luau` covers anti-UI duplication, lifecycle cleanup, the v1.2.0 elements, and regression fixes.
+- `tests/v130_features.luau` covers the dark mode profile sidecar gradient fix, safe gradient fills, tooltips, sub-tabs, groupbox, scrolling frame, search bar, theme manager, config manager, and the new aliases.
 - The test harness mocks Roblox instances, services, tweens, and input so the bundled library runs under Lune without Roblox Studio.
 
 ## License

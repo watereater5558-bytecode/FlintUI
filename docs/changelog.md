@@ -1,5 +1,30 @@
 # Changelog
 
+## 1.3.0
+
+### Dark Mode Profile Fix
+- Fixed profile sidecar contents rendering nearly black in dark themes. The panel gradient was attached directly to the sidecar `CanvasGroup`, so its `UIGradient` multiplied every child. The gradient now lives on a dedicated `GradientBg` child frame and the `CanvasGroup` renders only content.
+- Added `Primitives.GradientFill` and `Primitives.AddGradientBackground` so gradient surfaces keep a white base color and never double multiply theme colors.
+- Applied the safe gradient fill to the window backdrop, main panel, profile sidecar, dialogs, search palette, key system card, progress bars, sliders, range sliders, segmented indicators, sparklines, and notification bars.
+- Refined macOS Dark glass tint and opacity for stronger contrast in dark mode.
+- Added top specular highlights to the main panel, profile sidecar, dialogs, and search palette.
+
+### New Elements
+- Added `SubTab` (`CreateSubTab` / `SubTab`): secondary navigation inside a tab with an animated accent indicator and its own element stack.
+- Added `Groupbox` (`CreateGroupbox`): bordered glass container with header icon, badge, and optional collapsible body.
+- Added `ScrollingFrame` (`CreateScrollingFrame`): fixed-height scroll area with a custom fading thumb, `SetHeight`, `ScrollToTop`, and `ScrollToBottom`.
+- Added `Tooltip`: pass `Tooltip = "text"` to any element, update it with `SetTooltip(text)`, or call `window:AttachTooltip(target, text)`.
+- Added `SearchBar` (`CreateSearchBar`): real-time filter for sibling elements with a clear button and `OnChange` callback.
+- Added `ThemeManager` (`CreateThemeManager`): prebuilt theme dropdown, accent dropdown, custom hex input, and light/dark toggle.
+- Added `ConfigManager` (`CreateConfigManager`): prebuilt profile name input, saved profiles dropdown, Save, Load, Refresh, Delete, Reset, and Auto Save toggle.
+- Added aliases: `Separator` for `Divider` with vertical orientation support, `MultiDropdown` for `Dropdown` with `Multi = true`, and `Textbox` for `Input`.
+- Added `tests/v130_features.luau` covering the dark mode fix and every new element.
+
+### Fixes
+- Fixed `SubTab` field names colliding with element methods such as `Button` and `Label`.
+- Fixed `Groupbox` and `ScrollingFrame` containers leaking an internal layout frame and ignoring visibility toggles.
+- Added teardown for sub-tab elements when a tab is destroyed.
+
 ## 1.2.0
 
 ### Anti-UI Duplication & Lifecycle

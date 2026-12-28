@@ -17,6 +17,7 @@ local methodMap = {
 	{ "Text", "Paragraph" },
 	{ "Label", "Label" },
 	{ "Divider", "Divider" },
+	{ "Separator", "Divider" },
 	{ "Space", "Space" },
 	{ "Badge", "Badge" },
 	{ "Stat", "Stat" },
@@ -33,12 +34,17 @@ local methodMap = {
 	{ "Checkbox", "Checkbox" },
 	{ "Slider", "Slider" },
 	{ "Input", "Input" },
+	{ "Textbox", "Input" },
 	{ "Colorpicker", "Colorpicker" },
 	{ "ColorPicker", "Colorpicker" },
 	{ "Keybind", "Keybind" },
 	{ "Dropdown", "Dropdown" },
+	{ "MultiDropdown", "MultiDropdown" },
 	{ "Accordion", "Accordion" },
 	{ "Group", "Group" },
+	{ "Groupbox", "Groupbox" },
+	{ "ScrollingFrame", "ScrollingFrame" },
+	{ "ScrollFrame", "ScrollingFrame" },
 	{ "HStack", "HStack" },
 	{ "VStack", "VStack" },
 	{ "Segmented", "Segmented" },
@@ -48,6 +54,9 @@ local methodMap = {
 	{ "KeyValue", "KeyValue" },
 	{ "RangeSlider", "RangeSlider" },
 	{ "Sparkline", "Sparkline" },
+	{ "SearchBar", "SearchBar" },
+	{ "ConfigManager", "ConfigManager" },
+	{ "ThemeManager", "ThemeManager" },
 }
 
 local function ResolveKind(kind)
@@ -766,6 +775,282 @@ function Tab:Clear()
 	return self
 end
 
+function Tab:CreateSubTab(props)
+	props = props or {}
+	local tab = self
+	if not self._SubTabs then
+		self._SubTabs = {}
+		self._SelectedSubTab = nil
+		local bar = Primitives.Create("Frame", {
+			Name = "SubTabBar",
+			Parent = self.Scroll,
+			Size = UDim2.new(1, 0, 0, 38),
+			BackgroundColor3 = Color3.new(1, 1, 1),
+			BackgroundTransparency = 0,
+			BorderSizePixel = 0,
+			LayoutOrder = 2,
+		})
+		Primitives.Corner(bar, 12)
+		Theme:Bind(bar, "BackgroundColor3", "Field")
+		Primitives.Stroke(bar, "FieldBorder", 1, 0)
+		Primitives.Create("UIPadding", {
+			Parent = bar,
+			PaddingTop = UDim.new(0, 3),
+			PaddingBottom = UDim.new(0, 3),
+			PaddingLeft = UDim.new(0, 3),
+			PaddingRight = UDim.new(0, 3),
+		})
+		local track = Primitives.Create("Frame", {
+			Name = "Track",
+			Parent = bar,
+			Size = UDim2.fromScale(1, 1),
+			BackgroundTransparency = 1,
+			BorderSizePixel = 0,
+		})
+		local indicator = Primitives.Create("Frame", {
+			Name = "Indicator",
+			Parent = track,
+			Size = UDim2.new(1, 0, 1, 0),
+			Position = UDim2.fromScale(0, 0),
+			BackgroundColor3 = Color3.new(1, 1, 1),
+			BackgroundTransparency = 0,
+			BorderSizePixel = 0,
+			ZIndex = 2,
+		})
+		Primitives.Corner(indicator, 9)
+		Primitives.GradientFill(indicator, "Accent", "Accent2", 90)
+		Primitives.Shadow(indicator, "Accent", 10, 2, 0, 0, 0.55)
+		local buttonsRow = Primitives.Create("Frame", {
+			Name = "Buttons",
+			Parent = track,
+			Size = UDim2.fromScale(1, 1),
+			BackgroundTransparency = 1,
+			BorderSizePixel = 0,
+			ZIndex = 3,
+		})
+		local pagesHolder = Primitives.Create("Frame", {
+			Name = "SubTabPages",
+			Parent = self.Scroll,
+			Size = UDim2.new(1, 0, 0, 0),
+			AutomaticSize = Enum.AutomaticSize.Y,
+			BackgroundTransparency = 1,
+			BorderSizePixel = 0,
+			LayoutOrder = 3,
+		})
+		self._SubTabBar = bar
+		self._SubTabButtonsRow = buttonsRow
+		self._SubTabIndicator = indicator
+		self._SubTabPages = pagesHolder
+	end
+
+	local titleText = tostring(props.Title or props.Name or ("SubTab " .. tostring(#self._SubTabs + 1)))
+	local page = Primitives.Create("Frame", {
+		Name = "SubPage_" .. titleText,
+		Parent = self._SubTabPages,
+		Size = UDim2.new(1, 0, 0, 0),
+		AutomaticSize = Enum.AutomaticSize.Y,
+		BackgroundTransparency = 1,
+		BorderSizePixel = 0,
+		Visible = false,
+	})
+	Primitives.Create("UIListLayout", {
+		Parent = page,
+		FillDirection = Enum.FillDirection.Vertical,
+		SortOrder = Enum.SortOrder.LayoutOrder,
+		HorizontalAlignment = Enum.HorizontalAlignment.Left,
+		Padding = UDim.new(0, 8),
+	})
+
+	local button = Primitives.Create("TextButton", {
+		Name = "SubTabBtn_" .. titleText,
+		Parent = self._SubTabButtonsRow,
+		Size = UDim2.new(1, 0, 1, 0),
+		BackgroundTransparency = 1,
+		BorderSizePixel = 0,
+		Text = "",
+		AutoButtonColor = false,
+		ZIndex = 4,
+	})
+	local inner = Primitives.Create("Frame", {
+		Name = "Inner",
+		Parent = button,
+		Size = UDim2.fromScale(1, 1),
+		BackgroundTransparency = 1,
+		BorderSizePixel = 0,
+		ZIndex = 4,
+	})
+	Primitives.Create("UIListLayout", {
+		Parent = inner,
+		FillDirection = Enum.FillDirection.Horizontal,
+		SortOrder = Enum.SortOrder.LayoutOrder,
+		HorizontalAlignment = Enum.HorizontalAlignment.Center,
+		VerticalAlignment = Enum.VerticalAlignment.Center,
+		Padding = UDim.new(0, 5),
+	})
+	local iconHandle = nil
+	if props.Icon then
+		iconHandle = Icon.Create({
+			Parent = inner,
+			Icon = props.Icon,
+			Size = 14,
+			Color = "TextSecondary",
+			LayoutOrder = 1,
+		})
+		iconHandle.Instance.ZIndex = 5
+	end
+	local label = Primitives.Create("TextLabel", {
+		Name = "Label",
+		Parent = inner,
+		BackgroundTransparency = 1,
+		BorderSizePixel = 0,
+		Size = UDim2.new(0, 0, 1, 0),
+		AutomaticSize = Enum.AutomaticSize.X,
+		Text = titleText,
+		TextSize = 12,
+		FontFace = Fonts.Get("SemiBold"),
+		TextColor3 = Color3.new(1, 1, 1),
+		LayoutOrder = 2,
+		ZIndex = 5,
+	})
+	Theme:Bind(label, "TextColor3", "TextSecondary")
+
+	local subTab = {
+		Kind = "SubTab",
+		Title = titleText,
+		Icon = props.Icon,
+		Tab = tab,
+		Window = tab.Window,
+		Parent = page,
+		Page = page,
+		ButtonFrame = button,
+		TitleLabel = label,
+		IconView = iconHandle,
+		Elements = {},
+		Selected = false,
+		OnSelect = Signal.new("SubTabSelect"),
+		_NextOrder = 0,
+	}
+
+	function subTab:_Add(elementKind, properties)
+		properties = properties or {}
+		properties.LayoutOrder = properties.LayoutOrder or self._NextOrder
+		self._NextOrder += 10
+		local element = tab:_AddTo(self, elementKind, properties)
+		if element then
+			self.Elements[#self.Elements + 1] = element
+		end
+		return element
+	end
+
+	function subTab:_RefreshVisibility()
+		local collapsed = false
+		for _, element in self.Elements do
+			if element.Kind == "Section" then
+				collapsed = element.Collapsed == true
+				if element.SetSectionHidden then
+					element:SetSectionHidden(false)
+				end
+			elseif element.SetSectionHidden then
+				element:SetSectionHidden(collapsed)
+			end
+			if element._RefreshVisibility and element ~= self then
+				element:_RefreshVisibility()
+			end
+		end
+	end
+
+	for _, pair in methodMap do
+		local name, kind = pair[1], pair[2]
+		local method = function(s, properties)
+			return s:_Add(kind, properties or {})
+		end
+		subTab[name] = method
+		subTab["Create" .. name] = method
+	end
+
+	local function LayoutSubTabs(animate)
+		local count = #tab._SubTabs
+		if count == 0 then
+			return
+		end
+		local selectedIdx = 1
+		for idx, st in tab._SubTabs do
+			st.ButtonFrame.Size = UDim2.new(1 / count, 0, 1, 0)
+			st.ButtonFrame.Position = UDim2.new((idx - 1) / count, 0, 0, 0)
+			local isSel = st == tab._SelectedSubTab
+			if isSel then
+				selectedIdx = idx
+			end
+			local token = isSel and "TextOnAccent" or "TextSecondary"
+			Theme:Bind(st.TitleLabel, "TextColor3", token)
+			if st.IconView then
+				st.IconView:SetColor(token)
+			end
+		end
+		local targetSize = UDim2.new(1 / count, 0, 1, 0)
+		local targetPos = UDim2.new((selectedIdx - 1) / count, 0, 0, 0)
+		if animate then
+			Anim.Tween(tab._SubTabIndicator, 0.22, {
+				Size = targetSize,
+				Position = targetPos,
+			}, Enum.EasingStyle.Quint, Enum.EasingDirection.Out)
+		else
+			tab._SubTabIndicator.Size = targetSize
+			tab._SubTabIndicator.Position = targetPos
+		end
+	end
+
+	function subTab:Select(noAnimation)
+		if tab._SelectedSubTab == self then
+			return self
+		end
+		for _, other in tab._SubTabs do
+			other.Selected = other == self
+			other.Page.Visible = other == self
+		end
+		tab._SelectedSubTab = self
+		LayoutSubTabs(not noAnimation)
+		if not noAnimation then
+			Haptic.Click()
+		end
+		self.OnSelect:Fire(true)
+		return self
+	end
+
+	button.Activated:Connect(function()
+		subTab:Select(false)
+	end)
+
+	function subTab:Destroy()
+		for _, element in self.Elements do
+			if element.Destroy then
+				element:Destroy()
+			end
+		end
+		table.clear(self.Elements)
+		self.OnSelect:DisconnectAll()
+		if self.Page then
+			Theme:Cleanup(self.Page)
+			if self.Page.Parent then
+				self.Page:Destroy()
+			end
+			self.Page = nil
+		end
+	end
+
+	tab._SubTabs[#tab._SubTabs + 1] = subTab
+	if not tab._SelectedSubTab then
+		subTab:Select(true)
+	else
+		LayoutSubTabs(false)
+	end
+	return subTab
+end
+
+function Tab:SubTab(props)
+	return self:CreateSubTab(props)
+end
+
 function Tab:Destroy()
 	if self._ThemeConnection then
 		self._ThemeConnection:Disconnect()
@@ -778,6 +1063,16 @@ function Tab:Destroy()
 		end
 	end
 	table.clear(self.Elements)
+	if self._SubTabs then
+		for _, subTab in self._SubTabs do
+			if subTab.Destroy then
+				subTab:Destroy()
+			end
+		end
+		table.clear(self._SubTabs)
+		self._SubTabs = nil
+		self._SelectedSubTab = nil
+	end
 	if self.Item then
 		Theme:Cleanup(self.Item)
 		self.Item:Destroy()

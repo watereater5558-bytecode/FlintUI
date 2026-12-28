@@ -250,6 +250,48 @@ end
 
 function Display.Divider(ctx, props)
 	props = props or {}
+	local vertical = props.Orientation == "Vertical" or props.Direction == "Vertical" or props.Vertical == true
+	if vertical then
+		local root = Primitives.Create("Frame", {
+			Name = "VerticalDivider",
+			Size = UDim2.new(0, props.Spacing or 9, 0, props.Height or 28),
+			BackgroundTransparency = 1,
+			BorderSizePixel = 0,
+			LayoutOrder = ctx.Order,
+		})
+		local line = Primitives.Create("Frame", {
+			Name = "Line",
+			Parent = root,
+			AnchorPoint = Vector2.new(0.5, 0.5),
+			Position = UDim2.fromScale(0.5, 0.5),
+			Size = UDim2.new(0, 1, 1, -4),
+			BackgroundColor3 = Color3.new(1, 1, 1),
+			BackgroundTransparency = 0,
+			BorderSizePixel = 0,
+		})
+		Theme:Bind(line, "BackgroundColor3", "Separator")
+		local handle = {
+			Kind = "Divider",
+			Instance = root,
+			Window = ctx.Window,
+			Orientation = "Vertical",
+		}
+		function handle.SetHeight(_, h)
+			root.Size = UDim2.new(0, props.Spacing or 9, 0, tonumber(h) or 28)
+			return handle
+		end
+		function handle.Destroy()
+			Theme:Cleanup(root)
+			if root.Parent then
+				root:Destroy()
+			end
+		end
+		AttachVisibility(handle, root)
+		if ctx.Parent then
+			root.Parent = ctx.Parent
+		end
+		return handle
+	end
 	local root = Primitives.Create("Frame", {
 		Name = "Divider",
 		Size = UDim2.new(1, 0, 0, 0),
@@ -1023,8 +1065,7 @@ function Display.Progress(ctx, props)
 				ZIndex = 2,
 			})
 			Primitives.Corner(stepFill, 999)
-			Theme:Bind(stepFill, "BackgroundColor3", "Accent")
-			Primitives.Gradient(stepFill, "Accent", "Accent2", 0)
+			Primitives.GradientFill(stepFill, "Accent", "Accent2", 0)
 			stepFills[index] = stepFill
 		end
 	end
@@ -1051,8 +1092,7 @@ function Display.Progress(ctx, props)
 			ZIndex = 2,
 		})
 		Primitives.Corner(fill, 999)
-		Theme:Bind(fill, "BackgroundColor3", "Accent")
-		Primitives.Gradient(fill, "Accent", "Accent2", 0)
+		Primitives.GradientFill(fill, "Accent", "Accent2", 0)
 	end
 
 	if self.Steps then

@@ -61,6 +61,35 @@ function Primitives.Gradient(instance, first, second, rotation, extra, transpare
 	return gradient
 end
 
+function Primitives.GradientFill(instance, first, second, rotation, transparencyToken, extra)
+	instance.BackgroundColor3 = Color3.new(1, 1, 1)
+	local gradient = Instance.new("UIGradient")
+	gradient.Parent = instance
+	Theme:BindGradient(gradient, first or "PanelTop", second or "PanelBottom", rotation or 120, extra or 0)
+	if transparencyToken then
+		Theme:Bind(instance, "BackgroundTransparency", transparencyToken, extra or 0)
+	end
+	return gradient
+end
+
+function Primitives.AddGradientBackground(parent, radius, first, second, rotation, transparencyToken, zIndex)
+	local bg = Instance.new("Frame")
+	bg.Name = "GradientBg"
+	bg.Size = UDim2.fromScale(1, 1)
+	bg.Position = UDim2.fromScale(0, 0)
+	bg.BackgroundColor3 = Color3.new(1, 1, 1)
+	bg.BackgroundTransparency = 0
+	bg.BorderSizePixel = 0
+	bg.Active = false
+	bg.ZIndex = zIndex or 0
+	bg.Parent = parent
+	if radius and radius > 0 then
+		Primitives.Corner(bg, radius)
+	end
+	local gradient = Primitives.GradientFill(bg, first, second, rotation, transparencyToken)
+	return bg, gradient
+end
+
 function Primitives.Shade(instance, topTransparency, bottomTransparency, rotation)
 	local gradient = Instance.new("UIGradient")
 	gradient.Color = ColorSequence.new(Color3.new(1, 1, 1))
@@ -166,11 +195,31 @@ function Primitives.GlassPanel(options)
 		Active = options.Active == true,
 	})
 	Primitives.Corner(frame, radius)
-	Theme:Bind(frame, "BackgroundColor3", options.Fill or "Panel")
 	local stroke =
 		Primitives.Stroke(frame, options.Stroke or "CardBorder", options.StrokeThickness or 1, options.StrokeExtra or 0)
 	if options.GradientTop and options.GradientBottom then
-		Primitives.Gradient(frame, options.GradientTop, options.GradientBottom, options.GradientRotation or 115)
+		if frame:IsA("CanvasGroup") then
+			frame.BackgroundTransparency = 1
+			Primitives.AddGradientBackground(
+				frame,
+				radius,
+				options.GradientTop,
+				options.GradientBottom,
+				options.GradientRotation or 115,
+				options.Fill or "Panel",
+				0
+			)
+		else
+			Primitives.GradientFill(
+				frame,
+				options.GradientTop,
+				options.GradientBottom,
+				options.GradientRotation or 115,
+				options.Fill or "Panel"
+			)
+		end
+	else
+		Theme:Bind(frame, "BackgroundColor3", options.Fill or "Panel")
 	end
 	local layers = {
 		Frame = frame,

@@ -12,7 +12,7 @@ tab:CreateParagraph({
 
 The icon sits inline with the title. Methods: `Set`, `SetTitle`, `SetContent`.
 
-## Label, Divider, Space
+## Label, Divider, Separator, Space
 
 ```lua
 tab:CreateLabel({ Text = "Section caption", Uppercase = true, TextColor = "TextMuted", TextSize = 11 })
@@ -20,6 +20,32 @@ tab:CreateDivider({ Text = "or", Spacing = 8 })
 tab:CreateDivider({ Line = false, Spacing = 16 })
 tab:CreateSpace({ Height = 8 })
 ```
+
+`CreateSeparator` is an alias for `CreateDivider`. Pass `Orientation = "Vertical"` for a vertical divider inside an `HStack` or horizontal group.
+
+```lua
+local row = tab:CreateHStack()
+row:CreateLabel({ Text = "Left" })
+row:CreateSeparator({ Orientation = "Vertical", Height = 24 })
+row:CreateLabel({ Text = "Right" })
+```
+
+## Tooltip
+
+Any element accepts `Tooltip = "text"` and exposes `SetTooltip(text)`.
+
+```lua
+local toggle = tab:CreateToggle({
+	Title = "Auto Sprint",
+	Tooltip = "Runs faster while moving forward",
+	Flag = "AutoSprint",
+})
+
+toggle:SetTooltip("Updated explanation")
+window:AttachTooltip(someInstance, "Custom hover text")
+```
+
+Tooltips wait briefly before appearing, follow the cursor, clamp to the viewport, and fade in with a small scale animation.
 
 ## Badge
 

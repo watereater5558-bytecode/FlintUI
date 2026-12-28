@@ -356,8 +356,7 @@ function Notification:Push(props, _sourceWindow)
 			BorderSizePixel = 0,
 			ZIndex = 8,
 		})
-		Theme:Bind(bar, "BackgroundColor3", iconToken)
-		Primitives.Gradient(bar, iconToken, "Accent2", 0)
+		Primitives.GradientFill(bar, iconToken, "Accent2", 0)
 		local ok, tween = pcall(function()
 			local info = TweenInfo.new(duration, Enum.EasingStyle.Linear)
 			local created = Services.TweenService:Create(bar, info, {

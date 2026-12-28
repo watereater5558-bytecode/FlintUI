@@ -14,6 +14,7 @@ local methodMap = {
 	{ "Text", "Paragraph" },
 	{ "Label", "Label" },
 	{ "Divider", "Divider" },
+	{ "Separator", "Divider" },
 	{ "Space", "Space" },
 	{ "Button", "Button" },
 	{ "ButtonGroup", "ButtonGroup" },
@@ -22,7 +23,9 @@ local methodMap = {
 	{ "Checkbox", "Checkbox" },
 	{ "Slider", "Slider" },
 	{ "Dropdown", "Dropdown" },
+	{ "MultiDropdown", "MultiDropdown" },
 	{ "Input", "Input" },
+	{ "Textbox", "Input" },
 	{ "Colorpicker", "Colorpicker" },
 	{ "ColorPicker", "Colorpicker" },
 	{ "Keybind", "Keybind" },
@@ -32,6 +35,9 @@ local methodMap = {
 	{ "Image", "Image" },
 	{ "Accordion", "Accordion" },
 	{ "Group", "Group" },
+	{ "Groupbox", "Groupbox" },
+	{ "ScrollingFrame", "ScrollingFrame" },
+	{ "ScrollFrame", "ScrollingFrame" },
 	{ "HStack", "HStack" },
 	{ "VStack", "VStack" },
 	{ "Stat", "Stat" },
@@ -45,6 +51,9 @@ local methodMap = {
 	{ "KeyValue", "KeyValue" },
 	{ "RangeSlider", "RangeSlider" },
 	{ "Sparkline", "Sparkline" },
+	{ "SearchBar", "SearchBar" },
+	{ "ConfigManager", "ConfigManager" },
+	{ "ThemeManager", "ThemeManager" },
 }
 
 function Layout.AttachMethods(container, skip)

@@ -23,7 +23,7 @@ The main window is a compact liquid glass panel with a titlebar, sidebar tabs, a
 ```lua
 local window = FlintUI:Window({
 	Title = "My Hub",
-	Subtitle = "FlintUI 1.2.0",
+	Subtitle = "FlintUI 1.3.0",
 	Icon = "lucide:sparkles",
 	Author = "Your Name",
 	Size = Vector2.new(720, 500),

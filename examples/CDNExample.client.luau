@@ -1,4 +1,4 @@
-local CDN_URL = "https://cdn.jsdelivr.net/gh/watereater5558-bytecode/FlintUI@v1.2.0/dist/FlintUI.min.luau"
+local CDN_URL = "https://cdn.jsdelivr.net/gh/watereater5558-bytecode/FlintUI@v1.3.0/dist/FlintUI.min.luau"
 local FlintUI = loadstring(game:HttpGet(CDN_URL))()
 
 FlintUI:Init({
@@ -10,7 +10,7 @@ FlintUI:Init({
 
 local window = FlintUI:Window({
 	Title = "My Hub",
-	Subtitle = "FlintUI 1.2.0",
+	Subtitle = "FlintUI 1.3.0",
 	Icon = "lucide:sparkles",
 	ToggleKey = Enum.KeyCode.RightShift,
 	Config = { AutoSave = true, AutoLoad = true, Path = "MyHub/settings.json" },
@@ -28,7 +28,7 @@ local window = FlintUI:Window({
 	},
 })
 
-window:Tag({ Title = "v1.2.0", Icon = "lucide:tag" })
+window:Tag({ Title = "v1.3.0", Icon = "lucide:tag" })
 window:CreateSection({ Title = "General" })
 
 local home = window:CreateTab({ Title = "Home", Icon = "lucide:house", Description = "Main controls" })
@@ -167,9 +167,49 @@ actions:CreateDropdown({
 	end,
 })
 
+local layoutTab = window:CreateTab({
+	Title = "Layout",
+	Icon = "lucide:layout-grid",
+	Description = "Sub-tabs, groupboxes, and managers",
+})
+
+layoutTab:CreateSearchBar({ Placeholder = "Filter layout controls..." })
+
+local generalSub = layoutTab:CreateSubTab({ Title = "General", Icon = "lucide:home" })
+local advancedSub = layoutTab:CreateSubTab({ Title = "Advanced", Icon = "lucide:settings" })
+
+local profileBox = generalSub:CreateGroupbox({
+	Title = "Player Settings",
+	Icon = "lucide:user-cog",
+	Badge = "New",
+	Collapsible = true,
+})
+
+profileBox:CreateToggle({
+	Title = "Auto Sprint",
+	Tooltip = "Runs faster while moving forward",
+	Flag = "LayoutAutoSprint",
+})
+profileBox:CreateSlider({
+	Title = "FOV",
+	Min = 60,
+	Max = 120,
+	Value = 90,
+	Flag = "LayoutFov",
+})
+
+local listBox = advancedSub:CreateGroupbox({ Title = "Activity Log", Icon = "lucide:list" })
+local scroller = listBox:CreateScrollingFrame({ Height = 160, Gap = 6 })
+for index = 1, 10 do
+	scroller:CreateLabel({ Text = "Entry " .. index .. " loaded from the scrolling frame" })
+end
+
+advancedSub:CreateThemeManager({ Title = "Theme Manager", Collapsible = true })
+advancedSub:CreateConfigManager({ Title = "Config Manager", Collapsible = true })
+
 FlintUI:Notify({
 	Title = "FlintUI ready",
-	Content = "Press RightShift to toggle the hub.",
+	Content = "Press RightShift to toggle the hub. Sub-tabs, tooltips, and managers are live.",
 	Icon = "lucide:sparkles",
 	Variant = "Info",
 })

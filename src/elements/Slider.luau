@@ -113,8 +113,7 @@ function Slider.new(ctx, props)
 		ZIndex = 2,
 	})
 	Primitives.Corner(fill, 999)
-	Theme:Bind(fill, "BackgroundColor3", "Accent")
-	Primitives.Gradient(fill, "Accent", "Accent2", 0)
+	Primitives.GradientFill(fill, "Accent", "Accent2", 0)
 	local knob = Primitives.Create("Frame", {
 		Name = "Knob",
 		Parent = body,

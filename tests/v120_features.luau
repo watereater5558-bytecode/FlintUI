@@ -30,7 +30,7 @@ local harness = Harness.New()
 local container = harness.Services.CoreGui
 local firstUI = Harness.Load(harness, "dist/FlintUI.luau")
 taskLib.wait(0.05)
-check(firstUI.Version == "1.2.0", "version bumped to 1.2.0")
+check(firstUI.Version == "1.3.0", "version bumped to 1.3.0")
 check(firstUI:IsLoaded() == true, "first instance reports loaded")
 local w1 = firstUI:Window({
 	Title = "Dup Hub",

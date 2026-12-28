@@ -384,13 +384,13 @@ v then v={c=__modImpl()}__FLINT_BUNDLE.cache.h=v end return v.c end end do
 local function __modImpl()local function C(hex,transparency)return{Color=Color3.
 fromHex(hex),Transparency=transparency or 0}end local function Extend(base,
 overrides)local theme=table.clone(base)for key,value in overrides do theme[key]=
-value end return theme end local MacOSDark={Backdrop=C('#0B0D14',0.12),
-BackdropTop=C('#141A2A',0.26),BackdropBottom=C('#06080E',0.06),Panel=C('#0F121B'
-,0.2),PanelTop=C('#171D2D',0.2),PanelBottom=C('#0A0D15',0.26),Card=C('#FFFFFF',
-0.94),CardHover=C('#FFFFFF',0.9),CardBorder=C('#FFFFFF',0.87),CardBorderHover=C(
-'#FFFFFF',0.76),SidebarPill=C('#FFFFFF',0.94),SidebarPillBorder=C('#FFFFFF',0.88
-),Text=C('#F5F7FF',0),TextSecondary=C('#F5F7FF',0.36),TextMuted=C('#F5F7FF',0.56
-),TextOnAccent=C('#FFFFFF',0),Icon=C('#F5F7FF',0.16),Accent=C('#0A84FF',0),
+value end return theme end local MacOSDark={Backdrop=C('#0D111B',0.14),
+BackdropTop=C('#1B2338',0.14),BackdropBottom=C('#0B0E17',0.1),Panel=C('#131826',
+0.16),PanelTop=C('#1C2338',0.16),PanelBottom=C('#101420',0.2),Card=C('#FFFFFF',
+0.92),CardHover=C('#FFFFFF',0.86),CardBorder=C('#FFFFFF',0.84),CardBorderHover=
+C('#FFFFFF',0.7),SidebarPill=C('#FFFFFF',0.91),SidebarPillBorder=C('#FFFFFF',
+0.84),Text=C('#F7F9FF',0),TextSecondary=C('#E2E8F8',0.26),TextMuted=C('#CBD5EE',
+0.44),TextOnAccent=C('#FFFFFF',0),Icon=C('#F5F7FF',0.16),Accent=C('#0A84FF',0),
 Accent2=C('#64D2FF',0),AccentSoft=C('#0A84FF',0.82),AccentBorder=C('#0A84FF',
 0.52),AccentGlow=C('#0A84FF',0.62),Danger=C('#FF453A',0),DangerSoft=C('#FF453A',
 0.82),DangerBorder=C('#FF453A',0.5),Success=C('#30D158',0),SuccessSoft=C(
@@ -692,70 +692,86 @@ LineJoinMode.Round end)stroke.Parent=instance Theme:Bind(stroke,'Color',token or
 first,second,rotation,extra,transparencyRamp)local gradient=Instance.new(
 'UIGradient')gradient.Parent=instance Theme:BindGradient(gradient,first or
 'Accent',second or'Accent2',rotation or 90,extra or 0,transparencyRamp)return
-gradient end function Primitives.Shade(instance,topTransparency,
-bottomTransparency,rotation)local gradient=Instance.new('UIGradient')gradient.
-Color=ColorSequence.new(Color3.new(1,1,1))gradient.Transparency=NumberSequence.
-new({NumberSequenceKeypoint.new(0,topTransparency or 0),NumberSequenceKeypoint.
-new(1,bottomTransparency or 0)})gradient.Rotation=rotation or 90 gradient.Parent
-=instance return gradient end function Primitives.AddBlurLayer(parent,radius,
-strength,zIndex)if not Capabilities.UIBlur then return nil,nil end local layer=
-Instance.new('Frame')layer.Name='BlurLayer'layer.BackgroundTransparency=1 layer.
-BorderSizePixel=0 layer.Size=UDim2.fromScale(1,1)layer.Position=UDim2.fromScale(
-0,0)layer.Active=false layer.ZIndex=zIndex or parent.ZIndex layer.Parent=parent
-Primitives.Corner(layer,radius or 0)local ok,blur=pcall(Instance.new,'UIBlur')if
-not ok or not blur then layer:Destroy()return nil,nil end pcall(function()blur.
-Strength=strength or'Medium'blur.Color=Color3.new(1,1,1)blur.Transparency=0 blur
-.Parent=layer end)return layer,blur end function Primitives.Shadow(instance,
-token,blur,offsetY,spreadX,spreadY,transparency)if not Capabilities.UIShadow
-then return nil end local ok,shadow=pcall(Instance.new,'UIShadow')if not ok or
-not shadow then return nil end local configured=pcall(function()shadow.
-BlurRadius=UDim.new(0,blur or 32)shadow.Offset=UDim.new(0,0,0,offsetY or 14)
-shadow.Spread=UDim.new(0,spreadX or 0,0,spreadY or 0)shadow.ZIndex=-1 shadow.
-Parent=instance end)if not configured then pcall(shadow.Destroy,shadow)return
-nil end Theme:Bind(shadow,'Color',token or'Shadow',transparency or 0)return
-shadow end function Primitives.AddSheen(frame,radius,topTransparency,zIndex)
-local sheen=Instance.new('Frame')sheen.Name='Sheen'sheen.BackgroundColor3=Color3
-.new(1,1,1)sheen.BackgroundTransparency=0 sheen.BorderSizePixel=0 sheen.Size=
-UDim2.new(1,0,0.46,0)sheen.Position=UDim2.fromScale(0,0)sheen.Active=false sheen
-.ZIndex=zIndex or((frame.ZIndex or 1)+1)sheen.Parent=frame Primitives.Corner(
-sheen,radius or 0)local gradient=Instance.new('UIGradient')gradient.Color=
-ColorSequence.new(Color3.new(1,1,1))gradient.Transparency=NumberSequence.new({
-NumberSequenceKeypoint.new(0,topTransparency or 0.88),NumberSequenceKeypoint.
-new(1,1)})gradient.Rotation=90 gradient.Parent=sheen return sheen end function
-Primitives.GlassPanel(options)options=options or{}local radius=options.Radius or
-20 local frame=Primitives.Create(options.ClassName or'Frame',{Name=options.Name
-or'Glass',Size=options.Size or UDim2.fromScale(1,1),Position=options.Position,
-AnchorPoint=options.AnchorPoint,AutomaticSize=options.AutomaticSize,
-BackgroundColor3=Color3.new(1,1,1),BackgroundTransparency=1,BorderSizePixel=0,
-ClipsDescendants=options.ClipsDescendants==true,Visible=options.Visible,ZIndex=
-options.ZIndex or 1,LayoutOrder=options.LayoutOrder,Active=options.Active==true}
-)Primitives.Corner(frame,radius)Theme:Bind(frame,'BackgroundColor3',options.Fill
-or'Panel')local stroke=Primitives.Stroke(frame,options.Stroke or'CardBorder',
+gradient end function Primitives.GradientFill(instance,first,second,rotation,
+transparencyToken,extra)instance.BackgroundColor3=Color3.new(1,1,1)local
+gradient=Instance.new('UIGradient')gradient.Parent=instance Theme:BindGradient(
+gradient,first or'PanelTop',second or'PanelBottom',rotation or 120,extra or 0)if
+transparencyToken then Theme:Bind(instance,'BackgroundTransparency',
+transparencyToken,extra or 0)end return gradient end function Primitives.
+AddGradientBackground(parent,radius,first,second,rotation,transparencyToken,
+zIndex)local bg=Instance.new('Frame')bg.Name='GradientBg'bg.Size=UDim2.
+fromScale(1,1)bg.Position=UDim2.fromScale(0,0)bg.BackgroundColor3=Color3.new(1,1
+,1)bg.BackgroundTransparency=0 bg.BorderSizePixel=0 bg.Active=false bg.ZIndex=
+zIndex or 0 bg.Parent=parent if radius and radius>0 then Primitives.Corner(bg,
+radius)end local gradient=Primitives.GradientFill(bg,first,second,rotation,
+transparencyToken)return bg,gradient end function Primitives.Shade(instance,
+topTransparency,bottomTransparency,rotation)local gradient=Instance.new(
+'UIGradient')gradient.Color=ColorSequence.new(Color3.new(1,1,1))gradient.
+Transparency=NumberSequence.new({NumberSequenceKeypoint.new(0,topTransparency or
+0),NumberSequenceKeypoint.new(1,bottomTransparency or 0)})gradient.Rotation=
+rotation or 90 gradient.Parent=instance return gradient end function Primitives.
+AddBlurLayer(parent,radius,strength,zIndex)if not Capabilities.UIBlur then
+return nil,nil end local layer=Instance.new('Frame')layer.Name='BlurLayer'layer.
+BackgroundTransparency=1 layer.BorderSizePixel=0 layer.Size=UDim2.fromScale(1,1)
+layer.Position=UDim2.fromScale(0,0)layer.Active=false layer.ZIndex=zIndex or
+parent.ZIndex layer.Parent=parent Primitives.Corner(layer,radius or 0)local ok,
+blur=pcall(Instance.new,'UIBlur')if not ok or not blur then layer:Destroy()
+return nil,nil end pcall(function()blur.Strength=strength or'Medium'blur.Color=
+Color3.new(1,1,1)blur.Transparency=0 blur.Parent=layer end)return layer,blur end
+function Primitives.Shadow(instance,token,blur,offsetY,spreadX,spreadY,
+transparency)if not Capabilities.UIShadow then return nil end local ok,shadow=
+pcall(Instance.new,'UIShadow')if not ok or not shadow then return nil end local
+configured=pcall(function()shadow.BlurRadius=UDim.new(0,blur or 32)shadow.Offset
+=UDim.new(0,0,0,offsetY or 14)shadow.Spread=UDim.new(0,spreadX or 0,0,spreadY or
+0)shadow.ZIndex=-1 shadow.Parent=instance end)if not configured then pcall(
+shadow.Destroy,shadow)return nil end Theme:Bind(shadow,'Color',token or'Shadow',
+transparency or 0)return shadow end function Primitives.AddSheen(frame,radius,
+topTransparency,zIndex)local sheen=Instance.new('Frame')sheen.Name='Sheen'sheen.
+BackgroundColor3=Color3.new(1,1,1)sheen.BackgroundTransparency=0 sheen.
+BorderSizePixel=0 sheen.Size=UDim2.new(1,0,0.46,0)sheen.Position=UDim2.
+fromScale(0,0)sheen.Active=false sheen.ZIndex=zIndex or((frame.ZIndex or 1)+1)
+sheen.Parent=frame Primitives.Corner(sheen,radius or 0)local gradient=Instance.
+new('UIGradient')gradient.Color=ColorSequence.new(Color3.new(1,1,1))gradient.
+Transparency=NumberSequence.new({NumberSequenceKeypoint.new(0,topTransparency or
+0.88),NumberSequenceKeypoint.new(1,1)})gradient.Rotation=90 gradient.Parent=
+sheen return sheen end function Primitives.GlassPanel(options)options=options or
+{}local radius=options.Radius or 20 local frame=Primitives.Create(options.
+ClassName or'Frame',{Name=options.Name or'Glass',Size=options.Size or UDim2.
+fromScale(1,1),Position=options.Position,AnchorPoint=options.AnchorPoint,
+AutomaticSize=options.AutomaticSize,BackgroundColor3=Color3.new(1,1,1),
+BackgroundTransparency=1,BorderSizePixel=0,ClipsDescendants=options.
+ClipsDescendants==true,Visible=options.Visible,ZIndex=options.ZIndex or 1,
+LayoutOrder=options.LayoutOrder,Active=options.Active==true})Primitives.Corner(
+frame,radius)local stroke=Primitives.Stroke(frame,options.Stroke or'CardBorder',
 options.StrokeThickness or 1,options.StrokeExtra or 0)if options.GradientTop and
-options.GradientBottom then Primitives.Gradient(frame,options.GradientTop,
-options.GradientBottom,options.GradientRotation or 115)end local layers={Frame=
-frame,Stroke=stroke,Blur=nil,BlurObject=nil,Sheen=nil,Shadow=nil}if options.Blur
-~=false then layers.Blur,layers.BlurObject=Primitives.AddBlurLayer(frame,radius,
-options.BlurStrength or'Medium',frame.ZIndex)end if options.Sheen~=false then
-layers.Sheen=Primitives.AddSheen(frame,radius,options.SheenTop or 0.9,frame.
-ZIndex+1)end if options.Shadow~=false then layers.Shadow=Primitives.Shadow(frame
-,options.ShadowToken or'Shadow',options.ShadowBlur or 36,options.ShadowOffsetY
-or 16,options.SpreadX,options.SpreadY,options.ShadowTransparency or 0.25)end if
-options.Parent then frame.Parent=options.Parent end return frame,stroke,layers
-end function Primitives.Card(options)options=options or{}local clickable=options
-.Clickable==true local card=Primitives.Create(clickable and'TextButton'or'Frame'
-,{Name=options.Name or'Card',Size=UDim2.new(1,0,0,0),AutomaticSize=Enum.
-AutomaticSize.Y,BackgroundColor3=Color3.new(1,1,1),BackgroundTransparency=0,
-BorderSizePixel=0,Text=clickable and''or nil,AutoButtonColor=false,
-ClipsDescendants=false,LayoutOrder=options.LayoutOrder,Visible=options.Visible,
-Active=options.Active==true or clickable})Primitives.Corner(card,options.Radius
-or 16)Theme:Bind(card,'BackgroundColor3',options.Fill or'Card')local stroke=
-Primitives.Stroke(card,'CardBorder',1,0)Primitives.Shade(card,0,0.08,90)if
-options.Parent then card.Parent=options.Parent end Primitives.Create('UIPadding'
-,{Parent=card,PaddingTop=UDim.new(0,options.PaddingY or 12),PaddingBottom=UDim.
-new(0,options.PaddingY or 12),PaddingLeft=UDim.new(0,options.PaddingX or 16),
-PaddingRight=UDim.new(0,options.PaddingX or 16)})local content=Primitives.
-Create('Frame',{Name='Content',Parent=card,BackgroundTransparency=1,
+options.GradientBottom then if frame:IsA('CanvasGroup')then frame.
+BackgroundTransparency=1 Primitives.AddGradientBackground(frame,radius,options.
+GradientTop,options.GradientBottom,options.GradientRotation or 115,options.Fill
+or'Panel',0)else Primitives.GradientFill(frame,options.GradientTop,options.
+GradientBottom,options.GradientRotation or 115,options.Fill or'Panel')end else
+Theme:Bind(frame,'BackgroundColor3',options.Fill or'Panel')end local layers={
+Frame=frame,Stroke=stroke,Blur=nil,BlurObject=nil,Sheen=nil,Shadow=nil}if
+options.Blur~=false then layers.Blur,layers.BlurObject=Primitives.AddBlurLayer(
+frame,radius,options.BlurStrength or'Medium',frame.ZIndex)end if options.Sheen~=
+false then layers.Sheen=Primitives.AddSheen(frame,radius,options.SheenTop or 0.9
+,frame.ZIndex+1)end if options.Shadow~=false then layers.Shadow=Primitives.
+Shadow(frame,options.ShadowToken or'Shadow',options.ShadowBlur or 36,options.
+ShadowOffsetY or 16,options.SpreadX,options.SpreadY,options.ShadowTransparency
+or 0.25)end if options.Parent then frame.Parent=options.Parent end return frame,
+stroke,layers end function Primitives.Card(options)options=options or{}local
+clickable=options.Clickable==true local card=Primitives.Create(clickable and
+'TextButton'or'Frame',{Name=options.Name or'Card',Size=UDim2.new(1,0,0,0),
+AutomaticSize=Enum.AutomaticSize.Y,BackgroundColor3=Color3.new(1,1,1),
+BackgroundTransparency=0,BorderSizePixel=0,Text=clickable and''or nil,
+AutoButtonColor=false,ClipsDescendants=false,LayoutOrder=options.LayoutOrder,
+Visible=options.Visible,Active=options.Active==true or clickable})Primitives.
+Corner(card,options.Radius or 16)Theme:Bind(card,'BackgroundColor3',options.Fill
+or'Card')local stroke=Primitives.Stroke(card,'CardBorder',1,0)Primitives.Shade(
+card,0,0.08,90)if options.Parent then card.Parent=options.Parent end Primitives.
+Create('UIPadding',{Parent=card,PaddingTop=UDim.new(0,options.PaddingY or 12),
+PaddingBottom=UDim.new(0,options.PaddingY or 12),PaddingLeft=UDim.new(0,options.
+PaddingX or 16),PaddingRight=UDim.new(0,options.PaddingX or 16)})local content=
+Primitives.Create('Frame',{Name='Content',Parent=card,BackgroundTransparency=1,
 BorderSizePixel=0,Size=UDim2.new(1,0,0,0),AutomaticSize=Enum.AutomaticSize.Y})
 Primitives.Create('UIListLayout',{Parent=content,FillDirection=Enum.
 FillDirection.Vertical,SortOrder=Enum.SortOrder.LayoutOrder,HorizontalAlignment=
@@ -1075,160 +1091,159 @@ Create('Frame',{Name='Card',Parent=backdrop,AnchorPoint=Vector2.new(0.5,0.5),
 Position=UDim2.fromScale(0.5,0.5),Size=UDim2.fromOffset(cardWidth,0),
 AutomaticSize=Enum.AutomaticSize.Y,BackgroundColor3=Color3.new(1,1,1),
 BackgroundTransparency=0,BorderSizePixel=0,ClipsDescendants=false,Active=true,
-ZIndex=5})Primitives.Corner(card,26)Theme:Bind(card,'BackgroundColor3','Panel')
-Primitives.Gradient(card,'PanelTop','PanelBottom',120)Primitives.Stroke(card,
-'CardBorder',1,0)Primitives.AddBlurLayer(card,26,'Heavy',5)Primitives.AddSheen(
-card,26,0.9,6)Primitives.TopHighlight(card,48,0.55,7)Primitives.Shadow(card,
-'Shadow',58,22,-16,-14,0.12)local cardScale=Primitives.Create('UIScale',{Parent=
-card,Scale=0.92})local content=Primitives.Create('Frame',{Name='Content',Parent=
-card,Size=UDim2.new(1,0,0,0),AutomaticSize=Enum.AutomaticSize.Y,
-BackgroundTransparency=1,BorderSizePixel=0,ZIndex=8})Primitives.Create(
-'UIPadding',{Parent=content,PaddingTop=UDim.new(0,26),PaddingBottom=UDim.new(0,
-22),PaddingLeft=UDim.new(0,26),PaddingRight=UDim.new(0,26)})Primitives.Create(
-'UIListLayout',{Parent=content,FillDirection=Enum.FillDirection.Vertical,
-SortOrder=Enum.SortOrder.LayoutOrder,HorizontalAlignment=Enum.
-HorizontalAlignment.Left,Padding=UDim.new(0,14)})self.Card=card self.CardScale=
-cardScale self.Content=content local topbar=Primitives.Create('Frame',{Name=
-'Topbar',Parent=content,Size=UDim2.new(1,0,0,0),AutomaticSize=Enum.AutomaticSize
-.Y,BackgroundTransparency=1,BorderSizePixel=0,LayoutOrder=1,ZIndex=9})Primitives
-.Create('UIListLayout',{Parent=topbar,FillDirection=Enum.FillDirection.
-Horizontal,SortOrder=Enum.SortOrder.LayoutOrder,VerticalAlignment=Enum.
-VerticalAlignment.Top,HorizontalAlignment=Enum.HorizontalAlignment.Left,Padding=
-UDim.new(0,12)})local badge=Primitives.Create('Frame',{Name='IconBadge',Parent=
-topbar,Size=UDim2.fromOffset(52,52),BackgroundColor3=Color3.new(1,1,1),
-BackgroundTransparency=0,BorderSizePixel=0,LayoutOrder=1,ZIndex=10})Primitives.
-Corner(badge,16)Theme:Bind(badge,'BackgroundColor3','AccentSoft')Primitives.
-Stroke(badge,'AccentBorder',1,0.4)local badgeIcon=Icon.Create({Parent=badge,Icon
-=self.Icon,Size=26,Color=self.IconColor})badgeIcon.Instance.AnchorPoint=Vector2.
-new(0.5,0.5)badgeIcon.Instance.Position=UDim2.fromScale(0.5,0.5)badgeIcon.
-Instance.ZIndex=11 local titleBlock=Primitives.Create('Frame',{Name='TitleBlock'
-,Parent=topbar,Size=Capabilities.UIFlexItem and UDim2.new(0,0,0,0)or UDim2.new(1
-,-130,0,0),AutomaticSize=Enum.AutomaticSize.Y,BackgroundTransparency=1,
-BorderSizePixel=0,LayoutOrder=2,ZIndex=10})if Capabilities.UIFlexItem then
-Primitives.Create('UIFlexItem',{Parent=titleBlock,FlexMode=Enum.UIFlexMode.Fill}
-)end Primitives.Create('UIListLayout',{Parent=titleBlock,FillDirection=Enum.
-FillDirection.Vertical,SortOrder=Enum.SortOrder.LayoutOrder,HorizontalAlignment=
-Enum.HorizontalAlignment.Left,VerticalAlignment=Enum.VerticalAlignment.Center,
-Padding=UDim.new(0,2)})local titleLabel=Primitives.Create('TextLabel',{Name=
-'Title',Parent=titleBlock,BackgroundTransparency=1,BorderSizePixel=0,Size=UDim2.
-new(1,0,0,0),AutomaticSize=Enum.AutomaticSize.Y,Text=tostring(self.Title),
-TextSize=22,FontFace=Fonts.Get('Bold'),TextColor3=Color3.new(1,1,1),
-TextXAlignment=Enum.TextXAlignment.Left,TextWrapped=true,LayoutOrder=1,ZIndex=10
-})Theme:Bind(titleLabel,'TextColor3','Text')if self.Author and self.Author~=''
-then local authorLabel=Primitives.Create('TextLabel',{Name='Author',Parent=
-titleBlock,BackgroundTransparency=1,BorderSizePixel=0,Size=UDim2.new(1,0,0,0),
-AutomaticSize=Enum.AutomaticSize.Y,Text=tostring(self.Author),TextSize=12,
-FontFace=Fonts.Get('Medium'),TextColor3=Color3.new(1,1,1),TextXAlignment=Enum.
-TextXAlignment.Left,TextWrapped=true,LayoutOrder=2,ZIndex=10})Theme:Bind(
-authorLabel,'TextColor3','TextMuted')end if props.CanClose~=false then local
-closeButton=Primitives.IconButton({Parent=topbar,Icon='lucide:x',Size=28,
-IconSize=14,Fill='White',FillExtra=1,Stroke='White',StrokeExtra=1,Color=
-'TextMuted',HoverFill='CardHover',HoverStroke='CardBorderHover',HoverColor=
-'Text',LayoutOrder=3,ZIndex=10,Name='Close',OnClick=function()self:Close()end})
-self.CloseButton=closeButton end local thumbnail=props.Thumbnail local
-thumbnailImage=nil if typeof(thumbnail)=='string'then thumbnailImage=thumbnail
-elseif typeof(thumbnail)=='table'and thumbnail.Enabled~=false and thumbnail.
-Image then thumbnailImage=thumbnail.Image end if thumbnailImage then local
-thumbFrame=Primitives.Create('Frame',{Name='Thumbnail',Parent=content,Size=UDim2
-.new(1,0,0,(typeof(thumbnail)=='table'and thumbnail.Height)or 140),
-BackgroundColor3=Color3.new(1,1,1),BackgroundTransparency=1,BorderSizePixel=0,
-ClipsDescendants=true,LayoutOrder=2,ZIndex=9})Primitives.Corner(thumbFrame,16)
-local image=Primitives.Create('ImageLabel',{Name='Image',Parent=thumbFrame,Size=
-UDim2.fromScale(1,1),BackgroundTransparency=1,BorderSizePixel=0,Image=
-thumbnailImage,ScaleType=Enum.ScaleType.Crop,ZIndex=10})Primitives.Corner(image,
-16)Primitives.Stroke(thumbFrame,'CardBorder',1,0)end if self.Body and self.Body
-~=''then local bodyLabel=Primitives.Create('TextLabel',{Name='Body',Parent=
-content,BackgroundTransparency=1,BorderSizePixel=0,Size=UDim2.new(1,0,0,0),
-AutomaticSize=Enum.AutomaticSize.Y,Text=tostring(self.Body),TextSize=13,FontFace
-=Fonts.Get('Regular'),TextColor3=Color3.new(1,1,1),TextXAlignment=Enum.
-TextXAlignment.Left,TextWrapped=true,LayoutOrder=3,ZIndex=9})Theme:Bind(
-bodyLabel,'TextColor3','TextSecondary')end local field=Primitives.Create('Frame'
-,{Name='KeyField',Parent=content,Size=UDim2.new(1,0,0,50),BackgroundColor3=
-Color3.new(1,1,1),BackgroundTransparency=0,BorderSizePixel=0,LayoutOrder=4,
-ZIndex=9})Primitives.Corner(field,14)Theme:Bind(field,'BackgroundColor3','Field'
-)local fieldStroke=Primitives.Stroke(field,'FieldBorder',1,0)local fieldIcon=
-Icon.Create({Parent=field,Icon='lucide:key-round',Size=18,Color='TextMuted'})
-fieldIcon.Instance.AnchorPoint=Vector2.new(0,0.5)fieldIcon.Instance.Position=
-UDim2.new(0,14,0.5,0)fieldIcon.Instance.ZIndex=10 local keyBox=Primitives.
-Create('TextBox',{Name='KeyBox',Parent=field,Size=UDim2.new(1,-56,1,0),Position=
-UDim2.new(0,42,0.5,0),AnchorPoint=Vector2.new(0,0.5),BackgroundTransparency=1,
-BorderSizePixel=0,Text='',PlaceholderText=self.Placeholder,PlaceholderColor3=
-Color3.new(1,1,1),TextColor3=Color3.new(1,1,1),TextSize=15,FontFace=Fonts.Get(
-'Medium'),TextXAlignment=Enum.TextXAlignment.Left,TextYAlignment=Enum.
-TextYAlignment.Center,ClearTextOnFocus=false,ZIndex=10})Theme:Bind(keyBox,
-'TextColor3','Text')Theme:Bind(keyBox,'PlaceholderColor3','Placeholder')self.
-Field=field self.FieldStroke=fieldStroke self.KeyBox=keyBox local status=
-Primitives.Create('TextLabel',{Name='Status',Parent=content,
-BackgroundTransparency=1,BorderSizePixel=0,Size=UDim2.new(1,0,0,0),AutomaticSize
-=Enum.AutomaticSize.Y,Text='',TextSize=12,FontFace=Fonts.Get('Medium'),
-TextColor3=Color3.new(1,1,1),TextXAlignment=Enum.TextXAlignment.Left,TextWrapped
-=true,Visible=false,LayoutOrder=5,ZIndex=9})self.Status=status local getKeyValue
-=self.GetKey local optionsRow=Primitives.Create('Frame',{Name='Options',Parent=
-content,Size=UDim2.new(1,0,0,30),BackgroundTransparency=1,BorderSizePixel=0,
-LayoutOrder=6,ZIndex=9})Primitives.Create('UIListLayout',{Parent=optionsRow,
+ZIndex=5})Primitives.Corner(card,26)Primitives.GradientFill(card,'PanelTop',
+'PanelBottom',125,'Panel')Primitives.Stroke(card,'CardBorder',1,0)Primitives.
+AddBlurLayer(card,26,'Heavy',5)Primitives.AddSheen(card,26,0.9,6)Primitives.
+TopHighlight(card,48,0.55,7)Primitives.Shadow(card,'Shadow',58,22,-16,-14,0.12)
+local cardScale=Primitives.Create('UIScale',{Parent=card,Scale=0.92})local
+content=Primitives.Create('Frame',{Name='Content',Parent=card,Size=UDim2.new(1,0
+,0,0),AutomaticSize=Enum.AutomaticSize.Y,BackgroundTransparency=1,
+BorderSizePixel=0,ZIndex=8})Primitives.Create('UIPadding',{Parent=content,
+PaddingTop=UDim.new(0,26),PaddingBottom=UDim.new(0,22),PaddingLeft=UDim.new(0,26
+),PaddingRight=UDim.new(0,26)})Primitives.Create('UIListLayout',{Parent=content,
+FillDirection=Enum.FillDirection.Vertical,SortOrder=Enum.SortOrder.LayoutOrder,
+HorizontalAlignment=Enum.HorizontalAlignment.Left,Padding=UDim.new(0,14)})self.
+Card=card self.CardScale=cardScale self.Content=content local topbar=Primitives.
+Create('Frame',{Name='Topbar',Parent=content,Size=UDim2.new(1,0,0,0),
+AutomaticSize=Enum.AutomaticSize.Y,BackgroundTransparency=1,BorderSizePixel=0,
+LayoutOrder=1,ZIndex=9})Primitives.Create('UIListLayout',{Parent=topbar,
 FillDirection=Enum.FillDirection.Horizontal,SortOrder=Enum.SortOrder.LayoutOrder
-,VerticalAlignment=Enum.VerticalAlignment.Center,HorizontalAlignment=Enum.
-HorizontalAlignment.Left,Padding=UDim.new(0,8)})local rememberHit=Primitives.
-Create('TextButton',{Name='Remember',Parent=optionsRow,Size=Capabilities.
-UIFlexItem and UDim2.new(0,0,1,0)or UDim2.new(1,getKeyValue~=nil and-118 or 0,1,
-0),BackgroundTransparency=1,BorderSizePixel=0,Text='',AutoButtonColor=false,
-LayoutOrder=1,ZIndex=10})if Capabilities.UIFlexItem then Primitives.Create(
-'UIFlexItem',{Parent=rememberHit,FlexMode=Enum.UIFlexMode.Fill})end local
-rememberBox=Primitives.Create('Frame',{Name='Box',Parent=rememberHit,Size=UDim2.
-fromOffset(22,22),Position=UDim2.new(0,0,0.5,0),AnchorPoint=Vector2.new(0,0.5),
+,VerticalAlignment=Enum.VerticalAlignment.Top,HorizontalAlignment=Enum.
+HorizontalAlignment.Left,Padding=UDim.new(0,12)})local badge=Primitives.Create(
+'Frame',{Name='IconBadge',Parent=topbar,Size=UDim2.fromOffset(52,52),
 BackgroundColor3=Color3.new(1,1,1),BackgroundTransparency=0,BorderSizePixel=0,
-ZIndex=11})Primitives.Corner(rememberBox,7)Primitives.Stroke(rememberBox,
-'SwitchBorder',1,0)local rememberCheck=Icon.Create({Parent=rememberBox,Icon=
-'lucide:check',Size=13,Color='TextOnAccent'})rememberCheck.Instance.AnchorPoint=
-Vector2.new(0.5,0.5)rememberCheck.Instance.Position=UDim2.fromScale(0.5,0.5)
-rememberCheck.Instance.ZIndex=12 local rememberLabel=Primitives.Create(
-'TextLabel',{Name='Label',Parent=rememberHit,BackgroundTransparency=1,
-BorderSizePixel=0,Size=UDim2.new(1,-30,1,0),Position=UDim2.new(0,30,0.5,0),
-AnchorPoint=Vector2.new(0,0.5),Text='Remember this key on this device',TextSize=
-12,FontFace=Fonts.Get('Medium'),TextColor3=Color3.new(1,1,1),TextXAlignment=Enum
-.TextXAlignment.Left,TextYAlignment=Enum.TextYAlignment.Center,TextTruncate=Enum
-.TextTruncate.AtEnd,ZIndex=11})Theme:Bind(rememberLabel,'TextColor3',
-'TextSecondary')self.RememberBox=rememberBox self.RememberCheck=rememberCheck
-self.RememberHit=rememberHit local getKeyButton=nil if getKeyValue~=nil then
-getKeyButton=Primitives.Button({Parent=optionsRow,Title=props.GetKeyTitle or
-'Get Key',Icon='lucide:external-link',Style='Ghost',Height=28,IconSize=14,
-TextSize=12,Radius=9,PaddingX=8,LayoutOrder=2,OnClick=function()local value=
-getKeyValue if typeof(value)=='function'then local ok,result=pcall(value)value=
-ok and result or nil end if typeof(value)~='string'or value==''then self:
-_SetStatus('No key link is configured.','Danger')return end if Filesystem.
-SetClipboard(value)then Haptic.Click()self:_SetStatus(
-'Key link copied to clipboard.','Success')else self:_SetStatus(
-'Clipboard unavailable. Key: '..value,'Accent')end end})getKeyButton.Instance.
-ZIndex=10 end self.GetKeyButton=getKeyButton local submitButton=Primitives.
-Button({Parent=content,Title=self.ButtonTitle,Icon='lucide:lock-open',Style=
-'Primary',FullWidth=true,Height=48,TextSize=15,IconSize=17,Radius=14,LayoutOrder
-=7,ZIndex=9,OnClick=function()self:Submit()end})self.SubmitButton=submitButton
-local footer=Primitives.Create('TextLabel',{Name='Footer',Parent=content,
+LayoutOrder=1,ZIndex=10})Primitives.Corner(badge,16)Theme:Bind(badge,
+'BackgroundColor3','AccentSoft')Primitives.Stroke(badge,'AccentBorder',1,0.4)
+local badgeIcon=Icon.Create({Parent=badge,Icon=self.Icon,Size=26,Color=self.
+IconColor})badgeIcon.Instance.AnchorPoint=Vector2.new(0.5,0.5)badgeIcon.Instance
+.Position=UDim2.fromScale(0.5,0.5)badgeIcon.Instance.ZIndex=11 local titleBlock=
+Primitives.Create('Frame',{Name='TitleBlock',Parent=topbar,Size=Capabilities.
+UIFlexItem and UDim2.new(0,0,0,0)or UDim2.new(1,-130,0,0),AutomaticSize=Enum.
+AutomaticSize.Y,BackgroundTransparency=1,BorderSizePixel=0,LayoutOrder=2,ZIndex=
+10})if Capabilities.UIFlexItem then Primitives.Create('UIFlexItem',{Parent=
+titleBlock,FlexMode=Enum.UIFlexMode.Fill})end Primitives.Create('UIListLayout',{
+Parent=titleBlock,FillDirection=Enum.FillDirection.Vertical,SortOrder=Enum.
+SortOrder.LayoutOrder,HorizontalAlignment=Enum.HorizontalAlignment.Left,
+VerticalAlignment=Enum.VerticalAlignment.Center,Padding=UDim.new(0,2)})local
+titleLabel=Primitives.Create('TextLabel',{Name='Title',Parent=titleBlock,
 BackgroundTransparency=1,BorderSizePixel=0,Size=UDim2.new(1,0,0,0),AutomaticSize
-=Enum.AutomaticSize.Y,Text=tostring(self.Footer),TextSize=11,FontFace=Fonts.Get(
-'Medium'),TextColor3=Color3.new(1,1,1),TextXAlignment=Enum.TextXAlignment.Center
-,TextWrapped=true,LayoutOrder=8,ZIndex=9})Theme:Bind(footer,'TextColor3',
-'TextMuted')local function ApplyRememberVisual()local on=self.RememberValue==
-true Theme:Bind(rememberBox,'BackgroundColor3',on and'Accent'or'SwitchOff')
-rememberCheck.Instance.Visible=on end self._ApplyRememberVisual=
-ApplyRememberVisual local function ApplyFieldStroke(token,thickness)local
-resolved=Theme:Get(token)Anim.Tween(fieldStroke,0.16,{Color=resolved.Color,
-Transparency=resolved.Transparency,Thickness=thickness or 1},Enum.EasingStyle.
-Quint,Enum.EasingDirection.Out)end self._ApplyFieldStroke=ApplyFieldStroke
-function self:_SetStatus(message,token)if message==nil or message==''then status
-.Visible=false status.Text=''return end Theme:Bind(status,'TextColor3',token or
-'TextSecondary')status.Text=tostring(message)status.Visible=true end function
-self:_Shake()local token={}self._ShakeToken=token task.spawn(function()local
-offsets={10,-8,6,-4,2,0}for _,offset in offsets do if self._ShakeToken~=token or
-self.Destroyed then return end Anim.Tween(card,0.045,{Position=UDim2.new(0.5,
-offset,0.5,0)},Enum.EasingStyle.Quad,Enum.EasingDirection.Out)task.wait(0.045)
-end if not self.Destroyed then card.Position=UDim2.fromScale(0.5,0.5)end end)end
-function self:_ValidateKey(key)if typeof(self.Validate)=='function'then local ok
-,accepted,message=pcall(self.Validate,key)if not ok then return false,
-'Verification failed. Try again.'end if accepted==true or accepted==key then
-return true,nil end return false,typeof(message)=='string'and message~=''and
-message or nil end if typeof(self.OnKey)=='function'then local ok,accepted,
-message=pcall(self.OnKey,key)if not ok then return false,
+=Enum.AutomaticSize.Y,Text=tostring(self.Title),TextSize=22,FontFace=Fonts.Get(
+'Bold'),TextColor3=Color3.new(1,1,1),TextXAlignment=Enum.TextXAlignment.Left,
+TextWrapped=true,LayoutOrder=1,ZIndex=10})Theme:Bind(titleLabel,'TextColor3',
+'Text')if self.Author and self.Author~=''then local authorLabel=Primitives.
+Create('TextLabel',{Name='Author',Parent=titleBlock,BackgroundTransparency=1,
+BorderSizePixel=0,Size=UDim2.new(1,0,0,0),AutomaticSize=Enum.AutomaticSize.Y,
+Text=tostring(self.Author),TextSize=12,FontFace=Fonts.Get('Medium'),TextColor3=
+Color3.new(1,1,1),TextXAlignment=Enum.TextXAlignment.Left,TextWrapped=true,
+LayoutOrder=2,ZIndex=10})Theme:Bind(authorLabel,'TextColor3','TextMuted')end if
+props.CanClose~=false then local closeButton=Primitives.IconButton({Parent=
+topbar,Icon='lucide:x',Size=28,IconSize=14,Fill='White',FillExtra=1,Stroke=
+'White',StrokeExtra=1,Color='TextMuted',HoverFill='CardHover',HoverStroke=
+'CardBorderHover',HoverColor='Text',LayoutOrder=3,ZIndex=10,Name='Close',OnClick
+=function()self:Close()end})self.CloseButton=closeButton end local thumbnail=
+props.Thumbnail local thumbnailImage=nil if typeof(thumbnail)=='string'then
+thumbnailImage=thumbnail elseif typeof(thumbnail)=='table'and thumbnail.Enabled
+~=false and thumbnail.Image then thumbnailImage=thumbnail.Image end if
+thumbnailImage then local thumbFrame=Primitives.Create('Frame',{Name='Thumbnail'
+,Parent=content,Size=UDim2.new(1,0,0,(typeof(thumbnail)=='table'and thumbnail.
+Height)or 140),BackgroundColor3=Color3.new(1,1,1),BackgroundTransparency=1,
+BorderSizePixel=0,ClipsDescendants=true,LayoutOrder=2,ZIndex=9})Primitives.
+Corner(thumbFrame,16)local image=Primitives.Create('ImageLabel',{Name='Image',
+Parent=thumbFrame,Size=UDim2.fromScale(1,1),BackgroundTransparency=1,
+BorderSizePixel=0,Image=thumbnailImage,ScaleType=Enum.ScaleType.Crop,ZIndex=10})
+Primitives.Corner(image,16)Primitives.Stroke(thumbFrame,'CardBorder',1,0)end if
+self.Body and self.Body~=''then local bodyLabel=Primitives.Create('TextLabel',{
+Name='Body',Parent=content,BackgroundTransparency=1,BorderSizePixel=0,Size=UDim2
+.new(1,0,0,0),AutomaticSize=Enum.AutomaticSize.Y,Text=tostring(self.Body),
+TextSize=13,FontFace=Fonts.Get('Regular'),TextColor3=Color3.new(1,1,1),
+TextXAlignment=Enum.TextXAlignment.Left,TextWrapped=true,LayoutOrder=3,ZIndex=9}
+)Theme:Bind(bodyLabel,'TextColor3','TextSecondary')end local field=Primitives.
+Create('Frame',{Name='KeyField',Parent=content,Size=UDim2.new(1,0,0,50),
+BackgroundColor3=Color3.new(1,1,1),BackgroundTransparency=0,BorderSizePixel=0,
+LayoutOrder=4,ZIndex=9})Primitives.Corner(field,14)Theme:Bind(field,
+'BackgroundColor3','Field')local fieldStroke=Primitives.Stroke(field,
+'FieldBorder',1,0)local fieldIcon=Icon.Create({Parent=field,Icon=
+'lucide:key-round',Size=18,Color='TextMuted'})fieldIcon.Instance.AnchorPoint=
+Vector2.new(0,0.5)fieldIcon.Instance.Position=UDim2.new(0,14,0.5,0)fieldIcon.
+Instance.ZIndex=10 local keyBox=Primitives.Create('TextBox',{Name='KeyBox',
+Parent=field,Size=UDim2.new(1,-56,1,0),Position=UDim2.new(0,42,0.5,0),
+AnchorPoint=Vector2.new(0,0.5),BackgroundTransparency=1,BorderSizePixel=0,Text=
+'',PlaceholderText=self.Placeholder,PlaceholderColor3=Color3.new(1,1,1),
+TextColor3=Color3.new(1,1,1),TextSize=15,FontFace=Fonts.Get('Medium'),
+TextXAlignment=Enum.TextXAlignment.Left,TextYAlignment=Enum.TextYAlignment.
+Center,ClearTextOnFocus=false,ZIndex=10})Theme:Bind(keyBox,'TextColor3','Text')
+Theme:Bind(keyBox,'PlaceholderColor3','Placeholder')self.Field=field self.
+FieldStroke=fieldStroke self.KeyBox=keyBox local status=Primitives.Create(
+'TextLabel',{Name='Status',Parent=content,BackgroundTransparency=1,
+BorderSizePixel=0,Size=UDim2.new(1,0,0,0),AutomaticSize=Enum.AutomaticSize.Y,
+Text='',TextSize=12,FontFace=Fonts.Get('Medium'),TextColor3=Color3.new(1,1,1),
+TextXAlignment=Enum.TextXAlignment.Left,TextWrapped=true,Visible=false,
+LayoutOrder=5,ZIndex=9})self.Status=status local getKeyValue=self.GetKey local
+optionsRow=Primitives.Create('Frame',{Name='Options',Parent=content,Size=UDim2.
+new(1,0,0,30),BackgroundTransparency=1,BorderSizePixel=0,LayoutOrder=6,ZIndex=9}
+)Primitives.Create('UIListLayout',{Parent=optionsRow,FillDirection=Enum.
+FillDirection.Horizontal,SortOrder=Enum.SortOrder.LayoutOrder,VerticalAlignment=
+Enum.VerticalAlignment.Center,HorizontalAlignment=Enum.HorizontalAlignment.Left,
+Padding=UDim.new(0,8)})local rememberHit=Primitives.Create('TextButton',{Name=
+'Remember',Parent=optionsRow,Size=Capabilities.UIFlexItem and UDim2.new(0,0,1,0)
+or UDim2.new(1,getKeyValue~=nil and-118 or 0,1,0),BackgroundTransparency=1,
+BorderSizePixel=0,Text='',AutoButtonColor=false,LayoutOrder=1,ZIndex=10})if
+Capabilities.UIFlexItem then Primitives.Create('UIFlexItem',{Parent=rememberHit,
+FlexMode=Enum.UIFlexMode.Fill})end local rememberBox=Primitives.Create('Frame',{
+Name='Box',Parent=rememberHit,Size=UDim2.fromOffset(22,22),Position=UDim2.new(0,
+0,0.5,0),AnchorPoint=Vector2.new(0,0.5),BackgroundColor3=Color3.new(1,1,1),
+BackgroundTransparency=0,BorderSizePixel=0,ZIndex=11})Primitives.Corner(
+rememberBox,7)Primitives.Stroke(rememberBox,'SwitchBorder',1,0)local
+rememberCheck=Icon.Create({Parent=rememberBox,Icon='lucide:check',Size=13,Color=
+'TextOnAccent'})rememberCheck.Instance.AnchorPoint=Vector2.new(0.5,0.5)
+rememberCheck.Instance.Position=UDim2.fromScale(0.5,0.5)rememberCheck.Instance.
+ZIndex=12 local rememberLabel=Primitives.Create('TextLabel',{Name='Label',Parent
+=rememberHit,BackgroundTransparency=1,BorderSizePixel=0,Size=UDim2.new(1,-30,1,0
+),Position=UDim2.new(0,30,0.5,0),AnchorPoint=Vector2.new(0,0.5),Text=
+'Remember this key on this device',TextSize=12,FontFace=Fonts.Get('Medium'),
+TextColor3=Color3.new(1,1,1),TextXAlignment=Enum.TextXAlignment.Left,
+TextYAlignment=Enum.TextYAlignment.Center,TextTruncate=Enum.TextTruncate.AtEnd,
+ZIndex=11})Theme:Bind(rememberLabel,'TextColor3','TextSecondary')self.
+RememberBox=rememberBox self.RememberCheck=rememberCheck self.RememberHit=
+rememberHit local getKeyButton=nil if getKeyValue~=nil then getKeyButton=
+Primitives.Button({Parent=optionsRow,Title=props.GetKeyTitle or'Get Key',Icon=
+'lucide:external-link',Style='Ghost',Height=28,IconSize=14,TextSize=12,Radius=9,
+PaddingX=8,LayoutOrder=2,OnClick=function()local value=getKeyValue if typeof(
+value)=='function'then local ok,result=pcall(value)value=ok and result or nil
+end if typeof(value)~='string'or value==''then self:_SetStatus(
+'No key link is configured.','Danger')return end if Filesystem.SetClipboard(
+value)then Haptic.Click()self:_SetStatus('Key link copied to clipboard.',
+'Success')else self:_SetStatus('Clipboard unavailable. Key: '..value,'Accent')
+end end})getKeyButton.Instance.ZIndex=10 end self.GetKeyButton=getKeyButton
+local submitButton=Primitives.Button({Parent=content,Title=self.ButtonTitle,Icon
+='lucide:lock-open',Style='Primary',FullWidth=true,Height=48,TextSize=15,
+IconSize=17,Radius=14,LayoutOrder=7,ZIndex=9,OnClick=function()self:Submit()end}
+)self.SubmitButton=submitButton local footer=Primitives.Create('TextLabel',{Name
+='Footer',Parent=content,BackgroundTransparency=1,BorderSizePixel=0,Size=UDim2.
+new(1,0,0,0),AutomaticSize=Enum.AutomaticSize.Y,Text=tostring(self.Footer),
+TextSize=11,FontFace=Fonts.Get('Medium'),TextColor3=Color3.new(1,1,1),
+TextXAlignment=Enum.TextXAlignment.Center,TextWrapped=true,LayoutOrder=8,ZIndex=
+9})Theme:Bind(footer,'TextColor3','TextMuted')local function ApplyRememberVisual
+()local on=self.RememberValue==true Theme:Bind(rememberBox,'BackgroundColor3',on
+and'Accent'or'SwitchOff')rememberCheck.Instance.Visible=on end self.
+_ApplyRememberVisual=ApplyRememberVisual local function ApplyFieldStroke(token,
+thickness)local resolved=Theme:Get(token)Anim.Tween(fieldStroke,0.16,{Color=
+resolved.Color,Transparency=resolved.Transparency,Thickness=thickness or 1},Enum
+.EasingStyle.Quint,Enum.EasingDirection.Out)end self._ApplyFieldStroke=
+ApplyFieldStroke function self:_SetStatus(message,token)if message==nil or
+message==''then status.Visible=false status.Text=''return end Theme:Bind(status,
+'TextColor3',token or'TextSecondary')status.Text=tostring(message)status.Visible
+=true end function self:_Shake()local token={}self._ShakeToken=token task.spawn(
+function()local offsets={10,-8,6,-4,2,0}for _,offset in offsets do if self.
+_ShakeToken~=token or self.Destroyed then return end Anim.Tween(card,0.045,{
+Position=UDim2.new(0.5,offset,0.5,0)},Enum.EasingStyle.Quad,Enum.EasingDirection
+.Out)task.wait(0.045)end if not self.Destroyed then card.Position=UDim2.
+fromScale(0.5,0.5)end end)end function self:_ValidateKey(key)if typeof(self.
+Validate)=='function'then local ok,accepted,message=pcall(self.Validate,key)if
+not ok then return false,'Verification failed. Try again.'end if accepted==true
+or accepted==key then return true,nil end return false,typeof(message)=='string'
+and message~=''and message or nil end if typeof(self.OnKey)=='function'then
+local ok,accepted,message=pcall(self.OnKey,key)if not ok then return false,
 'Verification failed. Try again.'end if accepted==true then return true,nil end
 return false,typeof(message)=='string'and message~=''and message or nil end for
 _,valid in self.Keys do if key==tostring(valid)then return true,nil end end
@@ -1437,56 +1452,56 @@ handle:Hide()end end})button.Instance.ZIndex=5 end end if not persistent then
 local bar=Primitives.Create('Frame',{Name='Duration',Parent=card,AnchorPoint=
 Vector2.new(0,1),Position=UDim2.new(0,0,1,0),Size=UDim2.new(1,0,0,2.5),
 BackgroundColor3=Color3.new(1,1,1),BackgroundTransparency=0,BorderSizePixel=0,
-ZIndex=8})Theme:Bind(bar,'BackgroundColor3',iconToken)Primitives.Gradient(bar,
-iconToken,'Accent2',0)local ok,tween=pcall(function()local info=TweenInfo.new(
-duration,Enum.EasingStyle.Linear)local created=Services.TweenService:Create(bar,
-info,{Size=UDim2.new(0,0,0,2.5)})created:Play()return created end)if ok then
-handle._ProgressTween=tween end end function handle:_DestroySlot()if slot.Parent
-then Theme:Cleanup(slot)slot:Destroy()end local index=table.find(controller.Live
-,handle)if index then table.remove(controller.Live,index)end end function handle
-:Hide()if self.Closed then return end self.Closed=true if self._ProgressTween
-then pcall(function()self._ProgressTween:Cancel()end)end if useCanvas then Anim.
-Tween(card,0.22,{GroupTransparency=1},Enum.EasingStyle.Quad,Enum.EasingDirection
-.Out)else Anim.Tween(card,0.22,{BackgroundTransparency=1})end Anim.Scale(
-cardScale,0.94,0.22,Enum.EasingStyle.Quad,Enum.EasingDirection.Out)task.delay(
-0.22,function()handle:_DestroySlot()end)return handle end function handle:
-Dismiss()return handle:Hide()end card.MouseEnter:Connect(function()handle.
-Hovered=true if handle._ProgressTween then pcall(function()handle._ProgressTween
-:Pause()end)end end)card.MouseLeave:Connect(function()handle.Hovered=false if
-handle._ProgressTween and not handle.Closed then pcall(function()handle.
-_ProgressTween:Play()end)end end)table.insert(self.Live,handle)while#self.Live>
-self.MaxLive do local oldest=self.Live[1]if oldest==handle then break end oldest
-:Hide()table.remove(self.Live,1)end if useCanvas then Anim.Tween(card,0.34,{
-GroupTransparency=0},Enum.EasingStyle.Quint,Enum.EasingDirection.Out)end Anim.
-Scale(cardScale,1,0.38,Enum.EasingStyle.Back,Enum.EasingDirection.Out)Haptic.
-Notify()if not persistent then task.spawn(function()local remaining=duration
-while remaining>0 and not handle.Closed do local dt=task.wait(0.05)if not handle
-.Hovered then remaining-=dt end end if not handle.Closed then handle:Hide()end
-end)end return handle end function Notification:Toast(props,sourceWindow)props=
-props or{}local toast=table.clone(props)toast.Title=props.Title or'Toast'toast.
-Content=props.Content or props.Subtitle toast.Duration=props.Duration or 3
-return self:Push(toast,sourceWindow)end function Notification:Clear()for index=#
-self.Live,1,-1 do local handle=self.Live[index]if handle and not handle.Closed
-then handle:Hide()end end table.clear(self.Live)end function Notification:
-Destroy()self:Clear()if self.ScreenGui then Theme:Cleanup(self.ScreenGui)self.
-ScreenGui:Destroy()self.ScreenGui=nil end end return Notification end function
-__FLINT_BUNDLE.o()local v=__FLINT_BUNDLE.cache.o if not v then v={c=__modImpl()}
-__FLINT_BUNDLE.cache.o=v end return v.c end end do local function __modImpl()
-local Filesystem=__FLINT_BUNDLE.e()local Services=__FLINT_BUNDLE.c()local Util=
-__FLINT_BUNDLE.h()local Config={}function Config.SanitizePath(path)if typeof(
-path)~='string'then return nil end path=Util.Trim(path)if path==''then return
-nil end path=string.gsub(path,'\\','/')if not string.match(path,'%.json$')then
-path=path..'.json'end return path end function Config.Init(window,props)props=
-props or{}local folderName=Util.SanitizeFileName(window.Title,'FlintUI')local
-folder='FlintUI/configs/'..folderName local defaultPath='FlintUI/'..folderName..
-'.json'local config={AutoSave=props.AutoSave==true or props.Auto==true,AutoLoad=
-props.AutoLoad==true,Path=Config.SanitizePath(props.Path)or defaultPath,Folder=
-folder}function config:Save(name)return Config.Save(window,name)end function
-config:Load(name)return Config.Load(window,name)end function config:Reset()
-return Config.Reset(window)end function config:List()return Config.List(window)
-end function config:Delete(name)return Config.Delete(window,name)end function
-config:SetPath(path)local sanitized=Config.SanitizePath(path)if sanitized then
-self.Path=sanitized end return self end window.Config=config return config end
+ZIndex=8})Primitives.GradientFill(bar,iconToken,'Accent2',0)local ok,tween=
+pcall(function()local info=TweenInfo.new(duration,Enum.EasingStyle.Linear)local
+created=Services.TweenService:Create(bar,info,{Size=UDim2.new(0,0,0,2.5)})
+created:Play()return created end)if ok then handle._ProgressTween=tween end end
+function handle:_DestroySlot()if slot.Parent then Theme:Cleanup(slot)slot:
+Destroy()end local index=table.find(controller.Live,handle)if index then table.
+remove(controller.Live,index)end end function handle:Hide()if self.Closed then
+return end self.Closed=true if self._ProgressTween then pcall(function()self.
+_ProgressTween:Cancel()end)end if useCanvas then Anim.Tween(card,0.22,{
+GroupTransparency=1},Enum.EasingStyle.Quad,Enum.EasingDirection.Out)else Anim.
+Tween(card,0.22,{BackgroundTransparency=1})end Anim.Scale(cardScale,0.94,0.22,
+Enum.EasingStyle.Quad,Enum.EasingDirection.Out)task.delay(0.22,function()handle:
+_DestroySlot()end)return handle end function handle:Dismiss()return handle:Hide(
+)end card.MouseEnter:Connect(function()handle.Hovered=true if handle.
+_ProgressTween then pcall(function()handle._ProgressTween:Pause()end)end end)
+card.MouseLeave:Connect(function()handle.Hovered=false if handle._ProgressTween
+and not handle.Closed then pcall(function()handle._ProgressTween:Play()end)end
+end)table.insert(self.Live,handle)while#self.Live>self.MaxLive do local oldest=
+self.Live[1]if oldest==handle then break end oldest:Hide()table.remove(self.Live
+,1)end if useCanvas then Anim.Tween(card,0.34,{GroupTransparency=0},Enum.
+EasingStyle.Quint,Enum.EasingDirection.Out)end Anim.Scale(cardScale,1,0.38,Enum.
+EasingStyle.Back,Enum.EasingDirection.Out)Haptic.Notify()if not persistent then
+task.spawn(function()local remaining=duration while remaining>0 and not handle.
+Closed do local dt=task.wait(0.05)if not handle.Hovered then remaining-=dt end
+end if not handle.Closed then handle:Hide()end end)end return handle end
+function Notification:Toast(props,sourceWindow)props=props or{}local toast=table
+.clone(props)toast.Title=props.Title or'Toast'toast.Content=props.Content or
+props.Subtitle toast.Duration=props.Duration or 3 return self:Push(toast,
+sourceWindow)end function Notification:Clear()for index=#self.Live,1,-1 do local
+handle=self.Live[index]if handle and not handle.Closed then handle:Hide()end end
+table.clear(self.Live)end function Notification:Destroy()self:Clear()if self.
+ScreenGui then Theme:Cleanup(self.ScreenGui)self.ScreenGui:Destroy()self.
+ScreenGui=nil end end return Notification end function __FLINT_BUNDLE.o()local v
+=__FLINT_BUNDLE.cache.o if not v then v={c=__modImpl()}__FLINT_BUNDLE.cache.o=v
+end return v.c end end do local function __modImpl()local Filesystem=
+__FLINT_BUNDLE.e()local Services=__FLINT_BUNDLE.c()local Util=__FLINT_BUNDLE.h()
+local Config={}function Config.SanitizePath(path)if typeof(path)~='string'then
+return nil end path=Util.Trim(path)if path==''then return nil end path=string.
+gsub(path,'\\','/')if not string.match(path,'%.json$')then path=path..'.json'end
+return path end function Config.Init(window,props)props=props or{}local
+folderName=Util.SanitizeFileName(window.Title,'FlintUI')local folder=
+'FlintUI/configs/'..folderName local defaultPath='FlintUI/'..folderName..'.json'
+local config={AutoSave=props.AutoSave==true or props.Auto==true,AutoLoad=props.
+AutoLoad==true,Path=Config.SanitizePath(props.Path)or defaultPath,Folder=folder}
+function config:Save(name)return Config.Save(window,name)end function config:
+Load(name)return Config.Load(window,name)end function config:Reset()return
+Config.Reset(window)end function config:List()return Config.List(window)end
+function config:Delete(name)return Config.Delete(window,name)end function config
+:SetPath(path)local sanitized=Config.SanitizePath(path)if sanitized then self.
+Path=sanitized end return self end window.Config=config return config end
 function Config.Read(window)local config=window.Config if not config or not
 config.Path then return false end local raw=Filesystem.Read(config.Path)if not
 raw or raw==''then return false end local ok,data=pcall(function()return
@@ -1570,40 +1585,48 @@ local Haptic=__FLINT_BUNDLE.d()local Primitives=__FLINT_BUNDLE.m()local Signal=
 __FLINT_BUNDLE.f()local Theme=__FLINT_BUNDLE.j()local Util=__FLINT_BUNDLE.h()
 local Base={}local inheritedMethods={'SetEnabled','Lock','Unlock','IsLocked',
 'Reset','ApplyVisible','SetVisible','SetSectionHidden','SetTitle',
-'SetDescription','SetIcon','Destroy'}function Base.Init(self,ctx,kind,props,
-defaultValue,fallbackTitle)for _,name in inheritedMethods do if self[name]==nil
-then self[name]=Base[name]end end props=props or{}self.Kind=kind self.Window=ctx
-.Window self.Tab=ctx.Tab self.Host=ctx.Host or ctx.Tab self._Parent=ctx.Parent
-self.Title=props.Title or props.Name or fallbackTitle or kind self.Description=
-props.Description or props.Content self.Icon=props.Icon self.Enabled=props.
-Enabled~=false and props.Locked~=true and props.Locked~='true'and props.Disabled
-~=true self.LockReason=typeof(props.Locked)=='string'and props.Locked or nil
-self._UserVisible=true self._SectionHidden=false self.OnChanged=Signal.new(kind
-..'Changed')self.DefaultValue=defaultValue self.Value=defaultValue self.value=
-defaultValue self.Callback=props.OnChanged or props.Callback or props.OnChange
-or props.OnSwitch or props.OnToggle self.Flag=self.Window:_ResolveFlag(props,
-self.Title)return self end function Base.BuildCard(self,options)options=options
-or{}options.Parent=options.Parent or self._Parent options.Title=options.Title~=
-nil and options.Title or self.Title options.Description=options.Description~=nil
-and options.Description or self.Description options.Icon=options.Icon~=nil and
-options.Icon or self.Icon local card=Primitives.Card(options)self.Card=card self
-.Instance=card.Instance self.HoverState=card.HoverState return card end function
-Base.Notify(self,silent,...)self.value=self.Value self.OnChanged:Fire(self.Value
-,...)if not silent then if self.Callback then Util.SafeCall(self.Kind..
-'.Callback',self.Callback,self.Value,...)end if self.Window then self.Window:
-_Persist(self)end end end function Base.Dim(self,dim)if not self.Card then
-return end Primitives.SetDim(self.Card.Title,dim,0)Primitives.SetDim(self.Card.
-Description,dim,Theme:Get('TextSecondary').Transparency)if self.Card.Icon then
-self.Card.Icon:SetColor(dim and'TextMuted'or(self.IconColor or'Accent'))end end
-function Base.SetEnabled(self,enabled,reason)enabled=enabled==true if self.
-Enabled==enabled and self.LockReason==reason then return self end self.Enabled=
-enabled self.Locked=not enabled self.LockReason=reason if self.HoverState then
-self.HoverState.disabled=not enabled if not enabled and self.HoverState.
-ApplyHover then self.HoverState.ApplyHover(false,true)end end if self.Instance
-then self.Instance.Active=enabled end Base.Dim(self,not enabled)if self.
-OnEnabledChanged then self:OnEnabledChanged(enabled)end return self end function
-Base.Lock(self,reason)return self:SetEnabled(false,reason or'Locked')end
-function Base.Unlock(self)return self:SetEnabled(true,nil)end function Base.
+'SetDescription','SetIcon','SetTooltip','Destroy'}function Base.Init(self,ctx,
+kind,props,defaultValue,fallbackTitle)for _,name in inheritedMethods do if self[
+name]==nil then self[name]=Base[name]end end props=props or{}self.Kind=kind self
+.Window=ctx.Window self.Tab=ctx.Tab self.Host=ctx.Host or ctx.Tab self._Parent=
+ctx.Parent self.Title=props.Title or props.Name or fallbackTitle or kind self.
+Description=props.Description or props.Content self.Icon=props.Icon self.
+TooltipText=props.Tooltip self.Enabled=props.Enabled~=false and props.Locked~=
+true and props.Locked~='true'and props.Disabled~=true self.LockReason=typeof(
+props.Locked)=='string'and props.Locked or nil self._UserVisible=true self.
+_SectionHidden=false self.OnChanged=Signal.new(kind..'Changed')self.DefaultValue
+=defaultValue self.Value=defaultValue self.value=defaultValue self.Callback=
+props.OnChanged or props.Callback or props.OnChange or props.OnSwitch or props.
+OnToggle self.Flag=self.Window:_ResolveFlag(props,self.Title)return self end
+function Base.BuildCard(self,options)options=options or{}options.Parent=options.
+Parent or self._Parent options.Title=options.Title~=nil and options.Title or
+self.Title options.Description=options.Description~=nil and options.Description
+or self.Description options.Icon=options.Icon~=nil and options.Icon or self.Icon
+local card=Primitives.Card(options)self.Card=card self.Instance=card.Instance
+self.HoverState=card.HoverState if self.TooltipText and self.Window and self.
+Window.AttachTooltip then self._TooltipBinding=self.Window:AttachTooltip(card.
+Instance,function()return self.TooltipText end)end return card end function Base
+.SetTooltip(self,text)self.TooltipText=text if text and text~=''and not self.
+_TooltipBinding and self.Instance and self.Window and self.Window.AttachTooltip
+then self._TooltipBinding=self.Window:AttachTooltip(self.Instance,function()
+return self.TooltipText end)elseif(text==nil or text=='')and self.
+_TooltipBinding then self._TooltipBinding.Disconnect()self._TooltipBinding=nil
+end return self end function Base.Notify(self,silent,...)self.value=self.Value
+self.OnChanged:Fire(self.Value,...)if not silent then if self.Callback then Util
+.SafeCall(self.Kind..'.Callback',self.Callback,self.Value,...)end if self.Window
+then self.Window:_Persist(self)end end end function Base.Dim(self,dim)if not
+self.Card then return end Primitives.SetDim(self.Card.Title,dim,0)Primitives.
+SetDim(self.Card.Description,dim,Theme:Get('TextSecondary').Transparency)if self
+.Card.Icon then self.Card.Icon:SetColor(dim and'TextMuted'or(self.IconColor or
+'Accent'))end end function Base.SetEnabled(self,enabled,reason)enabled=enabled==
+true if self.Enabled==enabled and self.LockReason==reason then return self end
+self.Enabled=enabled self.Locked=not enabled self.LockReason=reason if self.
+HoverState then self.HoverState.disabled=not enabled if not enabled and self.
+HoverState.ApplyHover then self.HoverState.ApplyHover(false,true)end end if self
+.Instance then self.Instance.Active=enabled end Base.Dim(self,not enabled)if
+self.OnEnabledChanged then self:OnEnabledChanged(enabled)end return self end
+function Base.Lock(self,reason)return self:SetEnabled(false,reason or'Locked')
+end function Base.Unlock(self)return self:SetEnabled(true,nil)end function Base.
 IsLocked(self)return not self.Enabled end function Base.Reset(self)if self.
 Deserialize and typeof(self.DefaultValue)=='table'then self:Set(Util.DeepCopy(
 self.DefaultValue),true)else self:Set(self.DefaultValue,true)end return self end
@@ -1627,17 +1650,18 @@ TextYAlignment=Enum.TextYAlignment.Top,TextWrapped=true,LayoutOrder=2,ZIndex=2})
 Theme:Bind(desc,'TextColor3','TextSecondary')self.Card.Description=desc end
 return self end function Base.SetIcon(self,icon)self.Icon=icon if self.Card and
 self.Card.Icon then self.Card.Icon:Set(icon)end return self end function Base.
-Destroy(self)self._Destroyed=true if self.OnChanged then self.OnChanged:
-DisconnectAll()end if self.Window and self.Flag and self.Window._Registry[self.
-Flag]==self then self.Window._Registry[self.Flag]=nil end if self.Instance then
-Theme:Cleanup(self.Instance)if self.Instance.Parent then self.Instance:Destroy()
-end end end function Base.Register(self)if self.Window then self.Window:
-_RegisterControl(self,self.Flag)end return self end function Base.Click()Haptic.
-Click()end return Base end function __FLINT_BUNDLE.r()local v=__FLINT_BUNDLE.
-cache.r if not v then v={c=__modImpl()}__FLINT_BUNDLE.cache.r=v end return v.c
-end end do local function __modImpl()local Anim=__FLINT_BUNDLE.k()local
-Capabilities=__FLINT_BUNDLE.a()local Fonts=__FLINT_BUNDLE.b()local Haptic=
-__FLINT_BUNDLE.d()local Icon=__FLINT_BUNDLE.l()local Primitives=__FLINT_BUNDLE.
+Destroy(self)self._Destroyed=true if self._TooltipBinding then self.
+_TooltipBinding.Disconnect()self._TooltipBinding=nil end if self.OnChanged then
+self.OnChanged:DisconnectAll()end if self.Window and self.Flag and self.Window.
+_Registry[self.Flag]==self then self.Window._Registry[self.Flag]=nil end if self
+.Instance then Theme:Cleanup(self.Instance)if self.Instance.Parent then self.
+Instance:Destroy()end end end function Base.Register(self)if self.Window then
+self.Window:_RegisterControl(self,self.Flag)end return self end function Base.
+Click()Haptic.Click()end return Base end function __FLINT_BUNDLE.r()local v=
+__FLINT_BUNDLE.cache.r if not v then v={c=__modImpl()}__FLINT_BUNDLE.cache.r=v
+end return v.c end end do local function __modImpl()local Anim=__FLINT_BUNDLE.k(
+)local Capabilities=__FLINT_BUNDLE.a()local Fonts=__FLINT_BUNDLE.b()local Haptic
+=__FLINT_BUNDLE.d()local Icon=__FLINT_BUNDLE.l()local Primitives=__FLINT_BUNDLE.
 m()local Theme=__FLINT_BUNDLE.j()local Util=__FLINT_BUNDLE.h()local Base=
 __FLINT_BUNDLE.r()local Actions={}local buttonVariants={Glass={fill='Card',
 hoverFill='CardHover',stroke='CardBorder',hoverStroke='CardBorderHover',title=
@@ -2106,47 +2130,362 @@ Base.Dim(self,not self.Enabled)Base.Register(self)return self end return
 Colorpicker end function __FLINT_BUNDLE.u()local v=__FLINT_BUNDLE.cache.u if not
 v then v={c=__modImpl()}__FLINT_BUNDLE.cache.u=v end return v.c end end do
 local function __modImpl()local Anim=__FLINT_BUNDLE.k()local Capabilities=
-__FLINT_BUNDLE.a()local Filesystem=__FLINT_BUNDLE.e()local Fonts=__FLINT_BUNDLE.
-b()local Haptic=__FLINT_BUNDLE.d()local Icon=__FLINT_BUNDLE.l()local Pointer=
-__FLINT_BUNDLE.q()local Primitives=__FLINT_BUNDLE.m()local Services=
-__FLINT_BUNDLE.c()local Theme=__FLINT_BUNDLE.j()local Util=__FLINT_BUNDLE.h()
-local Base=__FLINT_BUNDLE.r()local Display={}local function AttachVisibility(
-handle,root)handle._UserVisible=true handle._SectionHidden=false function handle
-.ApplyVisible()root.Visible=handle._UserVisible~=false and not handle.
-_SectionHidden end function handle.SetVisible(_,visible)handle._UserVisible=
-visible~=false handle.ApplyVisible()return handle end function handle.
-SetSectionHidden(_,hidden)handle._SectionHidden=hidden==true handle.
-ApplyVisible()return handle end function handle.SetEnabled()return handle end
-function handle.Lock()return handle end function handle.Unlock()return handle
-end function handle.IsLocked()return false end return handle end function
-Display.Paragraph(ctx,props)props=props or{}local root=Primitives.Create('Frame'
-,{Name='Paragraph',Size=UDim2.new(1,0,0,0),AutomaticSize=Enum.AutomaticSize.Y,
-BackgroundTransparency=1,BorderSizePixel=0,LayoutOrder=ctx.Order})Primitives.
-Create('UIPadding',{Parent=root,PaddingTop=UDim.new(0,2),PaddingBottom=UDim.new(
-0,2),PaddingLeft=UDim.new(0,4),PaddingRight=UDim.new(0,4)})Primitives.Create(
-'UIListLayout',{Parent=root,FillDirection=Enum.FillDirection.Vertical,SortOrder=
-Enum.SortOrder.LayoutOrder,HorizontalAlignment=Enum.HorizontalAlignment.Left,
-Padding=UDim.new(0,3)})local handle={Kind='Paragraph',Instance=root,Window=ctx.
-Window}local titleText=props.Title or props.Name local bodyText=props.Content or
-props.Text local title=nil if titleText then local row=Primitives.Create('Frame'
-,{Name='Heading',Parent=root,Size=UDim2.new(1,0,0,0),AutomaticSize=Enum.
-AutomaticSize.Y,BackgroundTransparency=1,BorderSizePixel=0,LayoutOrder=1})
-Primitives.Create('UIListLayout',{Parent=row,FillDirection=Enum.FillDirection.
-Horizontal,SortOrder=Enum.SortOrder.LayoutOrder,VerticalAlignment=Enum.
-VerticalAlignment.Center,HorizontalAlignment=Enum.HorizontalAlignment.Left,
-Padding=UDim.new(0,8)})local hasIcon=props.Icon~=nil and props.Icon~=''if
-hasIcon then local icon=Icon.Create({Parent=row,Icon=props.Icon,Size=17,Color=
-props.IconColor or'Accent',LayoutOrder=1})handle.Icon=icon end title=Primitives.
-Create('TextLabel',{Name='Title',Parent=row,BackgroundTransparency=1,
-BorderSizePixel=0,Size=Capabilities.UIFlexItem and UDim2.new(0,0,0,0)or UDim2.
-new(1,hasIcon and-25 or 0,0,0),AutomaticSize=Enum.AutomaticSize.Y,Text=tostring(
-titleText),TextSize=props.TextSize or 15,FontFace=Fonts.Get('SemiBold'),
-TextColor3=Color3.new(1,1,1),TextXAlignment=Enum.TextXAlignment.Left,
-TextYAlignment=Enum.TextYAlignment.Center,TextWrapped=true,LayoutOrder=2})if
-Capabilities.UIFlexItem then Primitives.Create('UIFlexItem',{Parent=title,
-FlexMode=Enum.UIFlexMode.Fill})end Theme:Bind(title,'TextColor3',props.
-TitleColor or'Text')handle.TitleLabel=title end local body=nil if bodyText then
-body=Primitives.Create('TextLabel',{Name='Content',Parent=root,
+__FLINT_BUNDLE.a()local Fonts=__FLINT_BUNDLE.b()local Haptic=__FLINT_BUNDLE.d()
+local Icon=__FLINT_BUNDLE.l()local Primitives=__FLINT_BUNDLE.m()local Theme=
+__FLINT_BUNDLE.j()local Layout={}local methodMap={{'Section','Section'},{
+'Paragraph','Paragraph'},{'Text','Paragraph'},{'Label','Label'},{'Divider',
+'Divider'},{'Separator','Divider'},{'Space','Space'},{'Button','Button'},{
+'ButtonGroup','ButtonGroup'},{'Switch','Toggle'},{'Toggle','Toggle'},{'Checkbox'
+,'Checkbox'},{'Slider','Slider'},{'Dropdown','Dropdown'},{'MultiDropdown',
+'MultiDropdown'},{'Input','Input'},{'Textbox','Input'},{'Colorpicker',
+'Colorpicker'},{'ColorPicker','Colorpicker'},{'Keybind','Keybind'},{'Progress',
+'Progress'},{'Code','Code'},{'Console','Console'},{'Image','Image'},{'Accordion'
+,'Accordion'},{'Group','Group'},{'Groupbox','Groupbox'},{'ScrollingFrame',
+'ScrollingFrame'},{'ScrollFrame','ScrollingFrame'},{'HStack','HStack'},{'VStack'
+,'VStack'},{'Stat','Stat'},{'Badge','Badge'},{'Viewport','Viewport'},{'Custom',
+'Custom'},{'Segmented','Segmented'},{'Chips','Chips'},{'Stepper','Stepper'},{
+'Callout','Callout'},{'KeyValue','KeyValue'},{'RangeSlider','RangeSlider'},{
+'Sparkline','Sparkline'},{'SearchBar','SearchBar'},{'ConfigManager',
+'ConfigManager'},{'ThemeManager','ThemeManager'}}function Layout.AttachMethods(
+container,skip)for _,pair in methodMap do local name,kind=pair[1],pair[2]local
+method=function(self,properties)return self:_Add(kind,properties or{})end if not
+(skip and skip[name])then container[name]=method end container['Create'..name]=
+method end return container end function Layout.Container(ctx,kind,props,config)
+props=props or{}config=config or{}local tab=ctx.Tab local window=ctx.Window
+local horizontal=config.Direction=='Horizontal'local gap=config.Gap or 8 local
+background=config.Background==true local root=Primitives.Create('Frame',{Name=
+kind,Size=UDim2.new(1,0,0,0),AutomaticSize=Enum.AutomaticSize.Y,BackgroundColor3
+=Color3.new(1,1,1),BackgroundTransparency=background and 0 or 1,BorderSizePixel=
+0,LayoutOrder=ctx.Order})local stroke=nil if background then Primitives.Corner(
+root,props.Radius or 16)Theme:Bind(root,'BackgroundColor3',props.Fill or'Card')
+stroke=Primitives.Stroke(root,'CardBorder',1,0)Primitives.Shade(root,0,0.08,90)
+Primitives.Create('UIPadding',{Parent=root,PaddingTop=UDim.new(0,props.PaddingY
+or 10),PaddingBottom=UDim.new(0,props.PaddingY or 10),PaddingLeft=UDim.new(0,
+props.PaddingX or 12),PaddingRight=UDim.new(0,props.PaddingX or 12)})end
+Primitives.Create('UIListLayout',{Parent=root,FillDirection=horizontal and Enum.
+FillDirection.Horizontal or Enum.FillDirection.Vertical,SortOrder=Enum.SortOrder
+.LayoutOrder,HorizontalAlignment=Enum.HorizontalAlignment.Left,VerticalAlignment
+=Enum.VerticalAlignment.Top,Padding=UDim.new(0,gap)})local container={Kind=kind,
+Instance=root,Parent=root,Window=window,Tab=tab,Elements={},Direction=horizontal
+and'Horizontal'or'Vertical',Horizontal=horizontal,Background=background,Stroke=
+stroke,_Gap=gap,_NextOrder=0,_UserVisible=true,_SectionHidden=false}function
+container:_Reflow()if not horizontal then return end local count=#self.Elements
+if count==0 then return end for _,element in self.Elements do if element.
+Instance then element.Instance.Size=UDim2.new(1/count,-(self._Gap*(count-1))/
+count,element.Instance.Size.Y.Scale,element.Instance.Size.Y.Offset)end end end
+function container:_Add(elementKind,properties)properties=properties or{}
+properties.LayoutOrder=properties.LayoutOrder or self._NextOrder self._NextOrder
++=10 local element=tab:_AddTo(self,elementKind,properties)if element then self.
+Elements[#self.Elements+1]=element if horizontal then if element.Instance then
+element.Instance.Size=UDim2.new(0,0,element.Instance.Size.Y.Scale,element.
+Instance.Size.Y.Offset)if Capabilities.UIFlexItem and element.Instance:
+FindFirstChildOfClass('UIFlexItem')==nil then Primitives.Create('UIFlexItem',{
+Parent=element.Instance,FlexMode=Enum.UIFlexMode.Fill})end end self:_Reflow()end
+end return element end function container:_RefreshVisibility()local collapsed=
+false for _,element in self.Elements do if element.Kind=='Section'then collapsed
+=element.Collapsed==true if element.SetSectionHidden then element:
+SetSectionHidden(false)end elseif element.SetSectionHidden then element:
+SetSectionHidden(collapsed)end if element._RefreshVisibility and element~=self
+then element:_RefreshVisibility()end end end function container:ApplyVisible()
+root.Visible=self._UserVisible~=false and not self._SectionHidden end function
+container:SetVisible(visible)self._UserVisible=visible~=false self:ApplyVisible(
+)return self end function container:SetSectionHidden(hidden)self._SectionHidden=
+hidden==true self:ApplyVisible()return self end function container:SetEnabled()
+return self end function container:Lock()return self end function container:
+Unlock()return self end function container:IsLocked()return false end function
+container:SetTitle(title)self.Title=tostring(title)if self.TitleLabel then self.
+TitleLabel.Text=self.Title end return self end function container:SetDescription
+(description)self.Description=description if self.DescriptionLabel then self.
+DescriptionLabel.Text=tostring(description or'')self.DescriptionLabel.Visible=
+description~=nil and description~=''end return self end function container:
+Destroy()for _,element in self.Elements do if element.Destroy then element:
+Destroy()end end Theme:Cleanup(root)if root.Parent then root:Destroy()end end
+Layout.AttachMethods(container)if ctx.Parent then root.Parent=ctx.Parent end
+return container end function Layout.Group(ctx,props)props=props or{}local
+direction=props.Direction or'Vertical'local horizontal=direction=='Horizontal'or
+direction=='horizontal'or direction=='row'or direction=='Row'local background=
+props.Background if background==nil then background=props.Fill~=nil end return
+Layout.Container(ctx,'Group',props,{Direction=horizontal and'Horizontal'or
+'Vertical',Gap=props.Gap or props.Padding or 8,Background=background==true})end
+function Layout.HStack(ctx,props)props=props or{}return Layout.Container(ctx,
+'HStack',props,{Direction='Horizontal',Gap=props.Gap or props.Padding or 8,
+Background=props.Background==true})end function Layout.VStack(ctx,props)props=
+props or{}return Layout.Container(ctx,'VStack',props,{Direction='Vertical',Gap=
+props.Gap or props.Padding or 8,Background=props.Background==true})end function
+Layout.Accordion(ctx,props)props=props or{}local window=ctx.Window local tab=ctx
+.Tab local initialOpened=props.Opened==true or props.DefaultOpen==true local
+root=Primitives.Create('Frame',{Name='Accordion',Size=UDim2.new(1,0,0,0),
+AutomaticSize=Enum.AutomaticSize.Y,BackgroundTransparency=1,BorderSizePixel=0,
+LayoutOrder=ctx.Order})Primitives.Create('UIListLayout',{Parent=root,
+FillDirection=Enum.FillDirection.Vertical,SortOrder=Enum.SortOrder.LayoutOrder,
+HorizontalAlignment=Enum.HorizontalAlignment.Left,Padding=UDim.new(0,0)})local
+header=Primitives.Create('TextButton',{Name='Header',Parent=root,Size=UDim2.new(
+1,0,0,0),AutomaticSize=Enum.AutomaticSize.Y,BackgroundColor3=Color3.new(1,1,1),
+BackgroundTransparency=0,BorderSizePixel=0,Text='',AutoButtonColor=false,
+LayoutOrder=1,ZIndex=3})Primitives.Corner(header,16)Theme:Bind(header,
+'BackgroundColor3','Card')local headerStroke=Primitives.Stroke(header,
+'CardBorder',1,0)Primitives.Shade(header,0,0.08,90)Primitives.Create('UIPadding'
+,{Parent=header,PaddingTop=UDim.new(0,12),PaddingBottom=UDim.new(0,12),
+PaddingLeft=UDim.new(0,16),PaddingRight=UDim.new(0,16)})local headerContent=
+Primitives.Create('Frame',{Name='Content',Parent=header,Size=UDim2.new(1,0,0,0),
+AutomaticSize=Enum.AutomaticSize.Y,BackgroundTransparency=1,BorderSizePixel=0,
+ZIndex=4})Primitives.Create('UIListLayout',{Parent=headerContent,FillDirection=
+Enum.FillDirection.Horizontal,SortOrder=Enum.SortOrder.LayoutOrder,
+VerticalAlignment=Enum.VerticalAlignment.Center,HorizontalAlignment=Enum.
+HorizontalAlignment.Left,Padding=UDim.new(0,10)})local iconWidth=0 if props.Icon
+then local badge=Primitives.Create('Frame',{Name='IconBadge',Parent=
+headerContent,Size=UDim2.fromOffset(34,34),BackgroundColor3=Color3.new(1,1,1),
+BackgroundTransparency=0,BorderSizePixel=0,LayoutOrder=1,ZIndex=5})Primitives.
+Corner(badge,10)Theme:Bind(badge,'BackgroundColor3','AccentSoft')local icon=Icon
+.Create({Parent=badge,Icon=props.Icon,Size=18,Color=props.IconColor or'Accent'})
+icon.Instance.AnchorPoint=Vector2.new(0.5,0.5)icon.Instance.Position=UDim2.
+fromScale(0.5,0.5)icon.Instance.ZIndex=6 iconWidth=34 end local titleBlock=
+Primitives.Create('Frame',{Name='TitleBlock',Parent=headerContent,Size=
+Capabilities.UIFlexItem and UDim2.new(0,0,0,0)or UDim2.new(1,-(iconWidth+26),0,0
+),AutomaticSize=Enum.AutomaticSize.Y,BackgroundTransparency=1,BorderSizePixel=0,
+LayoutOrder=2,ZIndex=5})if Capabilities.UIFlexItem then Primitives.Create(
+'UIFlexItem',{Parent=titleBlock,FlexMode=Enum.UIFlexMode.Fill})end Primitives.
+Create('UIListLayout',{Parent=titleBlock,FillDirection=Enum.FillDirection.
+Vertical,SortOrder=Enum.SortOrder.LayoutOrder,HorizontalAlignment=Enum.
+HorizontalAlignment.Left,VerticalAlignment=Enum.VerticalAlignment.Center,Padding
+=UDim.new(0,2)})local title=Primitives.Create('TextLabel',{Name='Title',Parent=
+titleBlock,BackgroundTransparency=1,BorderSizePixel=0,Size=UDim2.new(1,0,0,0),
+AutomaticSize=Enum.AutomaticSize.Y,Text=tostring(props.Title or props.Name or
+'Accordion'),TextSize=15,FontFace=Fonts.Get('SemiBold'),TextColor3=Color3.new(1,
+1,1),TextXAlignment=Enum.TextXAlignment.Left,TextWrapped=true,LayoutOrder=1,
+ZIndex=5})Theme:Bind(title,'TextColor3','Text')local description=nil if props.
+Description and props.Description~=''then description=Primitives.Create(
+'TextLabel',{Name='Description',Parent=titleBlock,BackgroundTransparency=1,
+BorderSizePixel=0,Size=UDim2.new(1,0,0,0),AutomaticSize=Enum.AutomaticSize.Y,
+Text=tostring(props.Description),TextSize=12,FontFace=Fonts.Get('Regular'),
+TextColor3=Color3.new(1,1,1),TextXAlignment=Enum.TextXAlignment.Left,TextWrapped
+=true,LayoutOrder=2,ZIndex=5})Theme:Bind(description,'TextColor3',
+'TextSecondary')end local chevron=Icon.Create({Parent=headerContent,Icon=
+'lucide:chevron-down',Size=16,Color='TextMuted',LayoutOrder=3,Name='Chevron'})
+chevron.Instance.ZIndex=5 chevron.Instance.Rotation=initialOpened and 180 or 0
+local clip=Primitives.Create('Frame',{Name='Clip',Parent=root,Size=UDim2.new(1,0
+,0,0),BackgroundTransparency=1,BorderSizePixel=0,ClipsDescendants=true,
+LayoutOrder=2})Primitives.Create('UIPadding',{Parent=clip,PaddingTop=UDim.new(0,
+8)})local body=Primitives.Create('Frame',{Name='Body',Parent=clip,Size=UDim2.
+new(1,0,0,0),AutomaticSize=Enum.AutomaticSize.Y,BackgroundTransparency=1,
+BorderSizePixel=0})local bodyLayout=Primitives.Create('UIListLayout',{Parent=
+body,FillDirection=Enum.FillDirection.Vertical,SortOrder=Enum.SortOrder.
+LayoutOrder,HorizontalAlignment=Enum.HorizontalAlignment.Left,Padding=UDim.new(0
+,8)})local container=Layout.Container({Tab=tab,Window=window,Parent=body,Order=0
+},'Accordion',props,{Direction='Vertical',Gap=8,Background=false})container.
+Instance=root container.Parent=body container.Header=header container.TitleLabel
+=title container.DescriptionLabel=description container.Chevron=chevron
+container.Body=body container.Clip=clip container.Opened=initialOpened container
+.Value=initialOpened container.value=initialOpened container.DefaultValue=
+initialOpened container.OnChanged=__FLINT_BUNDLE.f().new('AccordionChanged')
+container.Callback=props.OnChanged or props.OnChange or props.Callback or props.
+OnToggle container.Flag=typeof(props.Flag)=='string'and props.Flag or nil
+local function ContentHeight()local height=bodyLayout.AbsoluteContentSize.Y
+return math.max(height+8,8)end local resizeConn=bodyLayout:
+GetPropertyChangedSignal('AbsoluteContentSize'):Connect(function()if container.
+Opened and clip.Parent then clip.Size=UDim2.new(1,0,0,ContentHeight())end end)
+function container:_UpdateClip(animate)local target=self.Opened and
+ContentHeight()or 0 if animate then Anim.Tween(clip,0.28,{Size=UDim2.new(1,0,0,
+target)},Enum.EasingStyle.Quint,Enum.EasingDirection.Out)else clip.Size=UDim2.
+new(1,0,0,target)end end function container:_OnChildAdded()if self.Opened then
+task.defer(function()if self.Opened and clip.Parent then self:_UpdateClip(false)
+end end)end end function container:SetOpened(opened,silent)opened=opened==true
+if self.Opened==opened then return self end self.Opened=opened self.Value=opened
+self.value=opened Anim.Tween(chevron.Instance,0.26,{Rotation=opened and 180 or 0
+},Enum.EasingStyle.Quint,Enum.EasingDirection.Out)self:_UpdateClip(true)self.
+OnChanged:Fire(opened)if not silent then Haptic.Click()if typeof(self.Callback)
+=='function'then __FLINT_BUNDLE.h().SafeCall('Accordion.Callback',self.Callback,
+opened)end if window then window:_Persist(self)end end return self end function
+container:Open()return self:SetOpened(true)end function container:Close()return
+self:SetOpened(false)end function container:Toggle()return self:SetOpened(not
+self.Opened)end function container:Set(value,silent)return self:SetOpened(value
+==true,silent)end function container:Reset()return self:SetOpened(self.
+DefaultValue==true,true)end function container:Serialize()return self.Opened end
+function container:Deserialize(value)return value==true end header.MouseEnter:
+Connect(function()local fill=Theme:Get('CardHover')local border=Theme:Get(
+'CardBorderHover')Anim.Tween(header,0.16,{BackgroundColor3=fill.Color,
+BackgroundTransparency=fill.Transparency})Anim.Tween(headerStroke,0.16,{Color=
+border.Color,Transparency=border.Transparency})end)header.MouseLeave:Connect(
+function()local fill=Theme:Get('Card')local border=Theme:Get('CardBorder')Anim.
+Tween(header,0.16,{BackgroundColor3=fill.Color,BackgroundTransparency=fill.
+Transparency})Anim.Tween(headerStroke,0.16,{Color=border.Color,Transparency=
+border.Transparency})end)header.Activated:Connect(function()container:Toggle()
+end)local originalAdd=container._Add function container:_Add(elementKind,
+properties)local element=originalAdd(self,elementKind,properties)if element then
+container:_OnChildAdded()end return element end local originalDestroy=container.
+Destroy function container:Destroy()if resizeConn then resizeConn:Disconnect()
+resizeConn=nil end self.OnChanged:DisconnectAll()originalDestroy(self)end Layout
+.AttachMethods(container,{Toggle=true})container:_UpdateClip(false)if container.
+Flag then window:_RegisterControl(container,container.Flag)end if ctx.Parent
+then root.Parent=ctx.Parent end return container end return Layout end function
+__FLINT_BUNDLE.v()local v=__FLINT_BUNDLE.cache.v if not v then v={c=__modImpl()}
+__FLINT_BUNDLE.cache.v=v end return v.c end end do local function __modImpl()
+local Anim=__FLINT_BUNDLE.k()local Capabilities=__FLINT_BUNDLE.a()local Fonts=
+__FLINT_BUNDLE.b()local Haptic=__FLINT_BUNDLE.d()local Icon=__FLINT_BUNDLE.l()
+local Primitives=__FLINT_BUNDLE.m()local Signal=__FLINT_BUNDLE.f()local Theme=
+__FLINT_BUNDLE.j()local Layout=__FLINT_BUNDLE.v()local Containers={}function
+Containers.Groupbox(ctx,props)props=props or{}local window=ctx.Window local tab=
+ctx.Tab local collapsible=props.Collapsible==true or props.Collapsed==true local
+collapsed=props.Collapsed==true local titleText=props.Title or props.Name or
+'Groupbox'local gap=props.Gap or props.Padding or 8 local root=Primitives.
+Create('Frame',{Name='Groupbox_'..tostring(titleText),Size=UDim2.new(1,0,0,0),
+AutomaticSize=Enum.AutomaticSize.Y,BackgroundColor3=Color3.new(1,1,1),
+BackgroundTransparency=0,BorderSizePixel=0,ClipsDescendants=true,LayoutOrder=ctx
+.Order})Primitives.Corner(root,props.Radius or 16)Theme:Bind(root,
+'BackgroundColor3',props.Fill or'Card')Primitives.Stroke(root,'CardBorder',1,0)
+Primitives.Shade(root,0,0.08,90)Primitives.TopHighlight(root,32,0.62,3)
+Primitives.Create('UIListLayout',{Parent=root,FillDirection=Enum.FillDirection.
+Vertical,SortOrder=Enum.SortOrder.LayoutOrder,HorizontalAlignment=Enum.
+HorizontalAlignment.Left,Padding=UDim.new(0,0)})local header=Primitives.Create(
+collapsible and'TextButton'or'Frame',{Name='Header',Parent=root,Size=UDim2.new(1
+,0,0,38),BackgroundTransparency=1,BorderSizePixel=0,Text=collapsible and''or nil
+,AutoButtonColor=false,Active=collapsible,LayoutOrder=1,ZIndex=3})Primitives.
+Create('UIPadding',{Parent=header,PaddingLeft=UDim.new(0,14),PaddingRight=UDim.
+new(0,14)})Primitives.Create('UIListLayout',{Parent=header,FillDirection=Enum.
+FillDirection.Horizontal,SortOrder=Enum.SortOrder.LayoutOrder,VerticalAlignment=
+Enum.VerticalAlignment.Center,HorizontalAlignment=Enum.HorizontalAlignment.Left,
+Padding=UDim.new(0,8)})if props.Icon then local icon=Icon.Create({Parent=header,
+Icon=props.Icon,Size=15,Color=props.IconColor or'Accent',LayoutOrder=1})icon.
+Instance.ZIndex=4 end local titleLabel=Primitives.Create('TextLabel',{Name=
+'Title',Parent=header,BackgroundTransparency=1,BorderSizePixel=0,Size=
+Capabilities.UIFlexItem and UDim2.new(0,0,1,0)or UDim2.new(1,-60,1,0),Text=
+tostring(titleText),TextSize=13,FontFace=Fonts.Get('SemiBold'),TextColor3=Color3
+.new(1,1,1),TextXAlignment=Enum.TextXAlignment.Left,TextYAlignment=Enum.
+TextYAlignment.Center,LayoutOrder=2,ZIndex=4})if Capabilities.UIFlexItem then
+Primitives.Create('UIFlexItem',{Parent=titleLabel,FlexMode=Enum.UIFlexMode.Fill}
+)end Theme:Bind(titleLabel,'TextColor3','Text')if props.Badge then Primitives.
+Pill({Parent=header,Text=tostring(props.Badge),Fill='AccentSoft',Stroke=
+'AccentBorder',TextColor='Accent',Height=18,TextSize=10,PaddingX=7,LayoutOrder=3
+,ZIndex=4})end local chevron=nil if collapsible then chevron=Icon.Create({Parent
+=header,Icon='lucide:chevron-down',Size=14,Color='TextMuted',LayoutOrder=4,Name=
+'Chevron'})chevron.Instance.Rotation=collapsed and 0 or 180 chevron.Instance.
+ZIndex=4 end local separator=Primitives.Create('Frame',{Name='Separator',Parent=
+root,Size=UDim2.new(1,-20,0,1),BackgroundColor3=Color3.new(1,1,1),
+BackgroundTransparency=0,BorderSizePixel=0,LayoutOrder=2,Visible=not collapsed})
+Theme:Bind(separator,'BackgroundColor3','Separator')local body=Primitives.
+Create('Frame',{Name='Body',Parent=root,Size=UDim2.new(1,0,0,0),AutomaticSize=
+Enum.AutomaticSize.Y,BackgroundTransparency=1,BorderSizePixel=0,LayoutOrder=3,
+Visible=not collapsed})Primitives.Create('UIPadding',{Parent=body,PaddingTop=
+UDim.new(0,10),PaddingBottom=UDim.new(0,12),PaddingLeft=UDim.new(0,12),
+PaddingRight=UDim.new(0,12)})Primitives.Create('UIListLayout',{Parent=body,
+FillDirection=Enum.FillDirection.Vertical,SortOrder=Enum.SortOrder.LayoutOrder,
+HorizontalAlignment=Enum.HorizontalAlignment.Left,Padding=UDim.new(0,gap)})local
+container=Layout.Container({Tab=tab,Window=window,Parent=nil,Order=0},'Groupbox'
+,props,{Direction='Vertical',Gap=gap,Background=false})local layoutRoot=
+container.Instance container.Instance=root container.Parent=body container.
+Header=header container.TitleLabel=titleLabel container.Body=body container.
+Title=tostring(titleText)container.Collapsible=collapsible container.Collapsed=
+collapsed container.OnChanged=Signal.new('GroupboxChanged')function container:
+ApplyVisible()root.Visible=self._UserVisible~=false and not self._SectionHidden
+end function container:Destroy()for _,element in self.Elements do if element.
+Destroy then element:Destroy()end end Theme:Cleanup(root)if layoutRoot and
+layoutRoot.Destroy then layoutRoot:Destroy()end if root.Parent then root:
+Destroy()end end function container:SetCollapsed(state)state=state==true if self
+.Collapsed==state then return self end self.Collapsed=state body.Visible=not
+state separator.Visible=not state if chevron then Anim.Tween(chevron.Instance,
+0.22,{Rotation=state and 0 or 180},Enum.EasingStyle.Quint,Enum.EasingDirection.
+Out)end Haptic.Click()self.OnChanged:Fire(state)return self end function
+container:Open()return self:SetCollapsed(false)end function container:Close()
+return self:SetCollapsed(true)end function container:Toggle()return self:
+SetCollapsed(not self.Collapsed)end if collapsible then header.Activated:
+Connect(function()container:Toggle()end)end Layout.AttachMethods(container,{
+Toggle=collapsible and true or false})if ctx.Parent then root.Parent=ctx.Parent
+end return container end function Containers.ScrollingFrame(ctx,props)props=
+props or{}local window=ctx.Window local tab=ctx.Tab local height=props.Height or
+220 local background=props.Background~=false local gap=props.Gap or props.
+Padding or 8 local wrapper=Primitives.Create('Frame',{Name='ScrollingContainer',
+Size=UDim2.new(1,0,0,height),BackgroundColor3=Color3.new(1,1,1),
+BackgroundTransparency=background and 0 or 1,BorderSizePixel=0,ClipsDescendants=
+true,LayoutOrder=ctx.Order})if background then Primitives.Corner(wrapper,props.
+Radius or 16)Theme:Bind(wrapper,'BackgroundColor3',props.Fill or'Card')
+Primitives.Stroke(wrapper,'CardBorder',1,0)end local scroll=Primitives.Create(
+'ScrollingFrame',{Name='Scroll',Parent=wrapper,Size=UDim2.fromScale(1,1),
+BackgroundTransparency=1,BorderSizePixel=0,CanvasSize=UDim2.new(0,0,0,0),
+AutomaticCanvasSize=Enum.AutomaticSize.Y,ScrollingDirection=Enum.
+ScrollingDirection.Y,ScrollBarThickness=0,ScrollBarImageTransparency=1,
+ClipsDescendants=true,ElasticBehavior=Enum.ElasticBehavior.Never})Primitives.
+Create('UIPadding',{Parent=scroll,PaddingTop=UDim.new(0,props.PaddingY or 10),
+PaddingBottom=UDim.new(0,props.PaddingY or 10),PaddingLeft=UDim.new(0,props.
+PaddingX or 10),PaddingRight=UDim.new(0,(props.PaddingX or 10)+6)})Primitives.
+Create('UIListLayout',{Parent=scroll,FillDirection=Enum.FillDirection.Vertical,
+SortOrder=Enum.SortOrder.LayoutOrder,HorizontalAlignment=Enum.
+HorizontalAlignment.Left,Padding=UDim.new(0,gap)})local thumb=Primitives.Create(
+'Frame',{Name='ScrollThumb',Parent=wrapper,AnchorPoint=Vector2.new(1,0),Position
+=UDim2.new(1,-5,0,8),Size=UDim2.new(0,4,0,36),BackgroundColor3=Color3.new(1,1,1)
+,BackgroundTransparency=1,BorderSizePixel=0,Visible=false,ZIndex=12})Primitives.
+Corner(thumb,999)Theme:Bind(thumb,'BackgroundColor3','ScrollThumb')local
+thumbToken=0 local function UpdateThumb(show)local winH=scroll.
+AbsoluteWindowSize.Y local canvasH=scroll.AbsoluteCanvasSize.Y if winH<=0 or
+canvasH<=winH+2 then thumb.Visible=false return end local maxScroll=math.max(
+canvasH-winH,1)local ratio=math.clamp(scroll.CanvasPosition.Y/maxScroll,0,1)
+local track=math.max(winH-16,10)local thumbH=math.clamp((winH/canvasH)*track,20,
+track)thumb.Visible=true thumb.Size=UDim2.new(0,4,0,thumbH)thumb.Position=UDim2.
+new(1,-5,0,8+ratio*(track-thumbH))if show then thumbToken+=1 local token=
+thumbToken thumb.BackgroundTransparency=0.35 task.delay(0.9,function()if
+thumbToken==token and thumb.Parent then Anim.Tween(thumb,0.3,{
+BackgroundTransparency=1})end end)end end scroll:GetPropertyChangedSignal(
+'CanvasPosition'):Connect(function()UpdateThumb(true)end)scroll:
+GetPropertyChangedSignal('AbsoluteCanvasSize'):Connect(function()UpdateThumb(
+false)end)scroll:GetPropertyChangedSignal('AbsoluteWindowSize'):Connect(function
+()UpdateThumb(false)end)local container=Layout.Container({Tab=tab,Window=window,
+Parent=nil,Order=0},'ScrollingFrame',props,{Direction='Vertical',Gap=gap,
+Background=false})local layoutRoot=container.Instance container.Instance=wrapper
+container.Parent=scroll container.Scroll=scroll container.Height=height function
+container:ApplyVisible()wrapper.Visible=self._UserVisible~=false and not self.
+_SectionHidden end function container:Destroy()for _,element in self.Elements do
+if element.Destroy then element:Destroy()end end Theme:Cleanup(wrapper)if
+layoutRoot and layoutRoot.Destroy then layoutRoot:Destroy()end if wrapper.Parent
+then wrapper:Destroy()end end function container:SetHeight(newHeight)self.Height
+=tonumber(newHeight)or self.Height wrapper.Size=UDim2.new(1,0,0,self.Height)
+UpdateThumb(false)return self end function container:ScrollToTop()Anim.Tween(
+scroll,0.25,{CanvasPosition=Vector2.new(0,0)})return self end function container
+:ScrollToBottom()local maxY=math.max(0,scroll.AbsoluteCanvasSize.Y-scroll.
+AbsoluteWindowSize.Y)Anim.Tween(scroll,0.25,{CanvasPosition=Vector2.new(0,maxY)}
+)return self end Layout.AttachMethods(container)if ctx.Parent then wrapper.
+Parent=ctx.Parent end return container end return Containers end function
+__FLINT_BUNDLE.w()local v=__FLINT_BUNDLE.cache.w if not v then v={c=__modImpl()}
+__FLINT_BUNDLE.cache.w=v end return v.c end end do local function __modImpl()
+local Anim=__FLINT_BUNDLE.k()local Capabilities=__FLINT_BUNDLE.a()local
+Filesystem=__FLINT_BUNDLE.e()local Fonts=__FLINT_BUNDLE.b()local Haptic=
+__FLINT_BUNDLE.d()local Icon=__FLINT_BUNDLE.l()local Pointer=__FLINT_BUNDLE.q()
+local Primitives=__FLINT_BUNDLE.m()local Services=__FLINT_BUNDLE.c()local Theme=
+__FLINT_BUNDLE.j()local Util=__FLINT_BUNDLE.h()local Base=__FLINT_BUNDLE.r()
+local Display={}local function AttachVisibility(handle,root)handle._UserVisible=
+true handle._SectionHidden=false function handle.ApplyVisible()root.Visible=
+handle._UserVisible~=false and not handle._SectionHidden end function handle.
+SetVisible(_,visible)handle._UserVisible=visible~=false handle.ApplyVisible()
+return handle end function handle.SetSectionHidden(_,hidden)handle.
+_SectionHidden=hidden==true handle.ApplyVisible()return handle end function
+handle.SetEnabled()return handle end function handle.Lock()return handle end
+function handle.Unlock()return handle end function handle.IsLocked()return false
+end return handle end function Display.Paragraph(ctx,props)props=props or{}local
+root=Primitives.Create('Frame',{Name='Paragraph',Size=UDim2.new(1,0,0,0),
+AutomaticSize=Enum.AutomaticSize.Y,BackgroundTransparency=1,BorderSizePixel=0,
+LayoutOrder=ctx.Order})Primitives.Create('UIPadding',{Parent=root,PaddingTop=
+UDim.new(0,2),PaddingBottom=UDim.new(0,2),PaddingLeft=UDim.new(0,4),PaddingRight
+=UDim.new(0,4)})Primitives.Create('UIListLayout',{Parent=root,FillDirection=Enum
+.FillDirection.Vertical,SortOrder=Enum.SortOrder.LayoutOrder,HorizontalAlignment
+=Enum.HorizontalAlignment.Left,Padding=UDim.new(0,3)})local handle={Kind=
+'Paragraph',Instance=root,Window=ctx.Window}local titleText=props.Title or props
+.Name local bodyText=props.Content or props.Text local title=nil if titleText
+then local row=Primitives.Create('Frame',{Name='Heading',Parent=root,Size=UDim2.
+new(1,0,0,0),AutomaticSize=Enum.AutomaticSize.Y,BackgroundTransparency=1,
+BorderSizePixel=0,LayoutOrder=1})Primitives.Create('UIListLayout',{Parent=row,
+FillDirection=Enum.FillDirection.Horizontal,SortOrder=Enum.SortOrder.LayoutOrder
+,VerticalAlignment=Enum.VerticalAlignment.Center,HorizontalAlignment=Enum.
+HorizontalAlignment.Left,Padding=UDim.new(0,8)})local hasIcon=props.Icon~=nil
+and props.Icon~=''if hasIcon then local icon=Icon.Create({Parent=row,Icon=props.
+Icon,Size=17,Color=props.IconColor or'Accent',LayoutOrder=1})handle.Icon=icon
+end title=Primitives.Create('TextLabel',{Name='Title',Parent=row,
+BackgroundTransparency=1,BorderSizePixel=0,Size=Capabilities.UIFlexItem and
+UDim2.new(0,0,0,0)or UDim2.new(1,hasIcon and-25 or 0,0,0),AutomaticSize=Enum.
+AutomaticSize.Y,Text=tostring(titleText),TextSize=props.TextSize or 15,FontFace=
+Fonts.Get('SemiBold'),TextColor3=Color3.new(1,1,1),TextXAlignment=Enum.
+TextXAlignment.Left,TextYAlignment=Enum.TextYAlignment.Center,TextWrapped=true,
+LayoutOrder=2})if Capabilities.UIFlexItem then Primitives.Create('UIFlexItem',{
+Parent=title,FlexMode=Enum.UIFlexMode.Fill})end Theme:Bind(title,'TextColor3',
+props.TitleColor or'Text')handle.TitleLabel=title end local body=nil if bodyText
+then body=Primitives.Create('TextLabel',{Name='Content',Parent=root,
 BackgroundTransparency=1,BorderSizePixel=0,Size=UDim2.new(1,0,0,0),AutomaticSize
 =Enum.AutomaticSize.Y,Text=tostring(bodyText),TextSize=props.ContentSize or 13,
 FontFace=Fonts.Get('Regular'),TextColor3=Color3.new(1,1,1),TextXAlignment=Enum.
@@ -2181,8 +2520,20 @@ value)handle.Text=tostring(value or'')label.Text=props.Uppercase and string.
 upper(handle.Text)or handle.Text return handle end function handle.Destroy()if
 label.Parent then label:Destroy()end end AttachVisibility(handle,label)if ctx.
 Parent then label.Parent=ctx.Parent end return handle end function Display.
-Divider(ctx,props)props=props or{}local root=Primitives.Create('Frame',{Name=
-'Divider',Size=UDim2.new(1,0,0,0),AutomaticSize=Enum.AutomaticSize.Y,
+Divider(ctx,props)props=props or{}local vertical=props.Orientation=='Vertical'or
+props.Direction=='Vertical'or props.Vertical==true if vertical then local root=
+Primitives.Create('Frame',{Name='VerticalDivider',Size=UDim2.new(0,props.Spacing
+or 9,0,props.Height or 28),BackgroundTransparency=1,BorderSizePixel=0,
+LayoutOrder=ctx.Order})local line=Primitives.Create('Frame',{Name='Line',Parent=
+root,AnchorPoint=Vector2.new(0.5,0.5),Position=UDim2.fromScale(0.5,0.5),Size=
+UDim2.new(0,1,1,-4),BackgroundColor3=Color3.new(1,1,1),BackgroundTransparency=0,
+BorderSizePixel=0})Theme:Bind(line,'BackgroundColor3','Separator')local handle={
+Kind='Divider',Instance=root,Window=ctx.Window,Orientation='Vertical'}function
+handle.SetHeight(_,h)root.Size=UDim2.new(0,props.Spacing or 9,0,tonumber(h)or 28
+)return handle end function handle.Destroy()Theme:Cleanup(root)if root.Parent
+then root:Destroy()end end AttachVisibility(handle,root)if ctx.Parent then root.
+Parent=ctx.Parent end return handle end local root=Primitives.Create('Frame',{
+Name='Divider',Size=UDim2.new(1,0,0,0),AutomaticSize=Enum.AutomaticSize.Y,
 BackgroundTransparency=1,BorderSizePixel=0,LayoutOrder=ctx.Order})Primitives.
 Create('UIPadding',{Parent=root,PaddingTop=UDim.new(0,props.Spacing or 8),
 PaddingBottom=UDim.new(0,props.Spacing or 8),PaddingLeft=UDim.new(0,4),
@@ -2407,16 +2758,15 @@ BorderSizePixel=0,LayoutOrder=index})Primitives.Corner(segment,999)Theme:Bind(
 segment,'BackgroundColor3','Track')local stepFill=Primitives.Create('Frame',{
 Name='Fill',Parent=segment,Size=UDim2.fromScale(1,1),BackgroundColor3=Color3.
 new(1,1,1),BackgroundTransparency=0,BorderSizePixel=0,ZIndex=2})Primitives.
-Corner(stepFill,999)Theme:Bind(stepFill,'BackgroundColor3','Accent')Primitives.
-Gradient(stepFill,'Accent','Accent2',0)stepFills[index]=stepFill end end
-local function BuildTrack()track=Primitives.Create('Frame',{Name='Track',Parent=
-card.Body,Size=UDim2.new(1,0,0,8),BackgroundColor3=Color3.new(1,1,1),
-BackgroundTransparency=0,BorderSizePixel=0,ClipsDescendants=true})Primitives.
-Corner(track,999)Theme:Bind(track,'BackgroundColor3','Track')fill=Primitives.
-Create('Frame',{Name='Fill',Parent=track,Size=UDim2.new(0,0,1,0),
+Corner(stepFill,999)Primitives.GradientFill(stepFill,'Accent','Accent2',0)
+stepFills[index]=stepFill end end local function BuildTrack()track=Primitives.
+Create('Frame',{Name='Track',Parent=card.Body,Size=UDim2.new(1,0,0,8),
 BackgroundColor3=Color3.new(1,1,1),BackgroundTransparency=0,BorderSizePixel=0,
-ZIndex=2})Primitives.Corner(fill,999)Theme:Bind(fill,'BackgroundColor3','Accent'
-)Primitives.Gradient(fill,'Accent','Accent2',0)end if self.Steps then
+ClipsDescendants=true})Primitives.Corner(track,999)Theme:Bind(track,
+'BackgroundColor3','Track')fill=Primitives.Create('Frame',{Name='Fill',Parent=
+track,Size=UDim2.new(0,0,1,0),BackgroundColor3=Color3.new(1,1,1),
+BackgroundTransparency=0,BorderSizePixel=0,ZIndex=2})Primitives.Corner(fill,999)
+Primitives.GradientFill(fill,'Accent','Accent2',0)end if self.Steps then
 BuildSteps()else BuildTrack()end function self:_StopSweep()if self._SweepTween
 then pcall(function()self._SweepTween:Cancel()end)self._SweepTween=nil end end
 function self:_StartSweep()if not fill then return end self:_StopSweep()fill.
@@ -2615,8 +2965,8 @@ handle.Pitch+delta.Y*0.012,-1.25,1.25)UpdateCamera()end,End=function()handle.
 _LastCursor=nil end})if window then window:_Track({Disconnect=function()drag.
 Disconnect()end})end handle:SetObject(props.Object)UpdateCamera()
 AttachVisibility(handle,root)if ctx.Parent then root.Parent=ctx.Parent end
-return handle end return Display end function __FLINT_BUNDLE.v()local v=
-__FLINT_BUNDLE.cache.v if not v then v={c=__modImpl()}__FLINT_BUNDLE.cache.v=v
+return handle end return Display end function __FLINT_BUNDLE.x()local v=
+__FLINT_BUNDLE.cache.x if not v then v={c=__modImpl()}__FLINT_BUNDLE.cache.x=v
 end return v.c end end do local function __modImpl()local Anim=__FLINT_BUNDLE.k(
 )local Fonts=__FLINT_BUNDLE.b()local Haptic=__FLINT_BUNDLE.d()local Icon=
 __FLINT_BUNDLE.l()local Primitives=__FLINT_BUNDLE.m()local Theme=__FLINT_BUNDLE.
@@ -2839,8 +3189,8 @@ Anim.Tween(triggerStroke,0.14,{Color=accent.Color,Transparency=math.clamp(accent
 self._IsOpen then ApplyTriggerStroke(false)end end)if self.Window and self.
 Window._Dropdowns then self.Window._Dropdowns[self]=true end self:
 _RefreshDisplay()Base.Dim(self,not self.Enabled)Base.Register(self)return self
-end return Dropdown end function __FLINT_BUNDLE.w()local v=__FLINT_BUNDLE.cache.
-w if not v then v={c=__modImpl()}__FLINT_BUNDLE.cache.w=v end return v.c end end
+end return Dropdown end function __FLINT_BUNDLE.y()local v=__FLINT_BUNDLE.cache.
+y if not v then v={c=__modImpl()}__FLINT_BUNDLE.cache.y=v end return v.c end end
 do local function __modImpl()local Anim=__FLINT_BUNDLE.k()local Capabilities=
 __FLINT_BUNDLE.a()local Filesystem=__FLINT_BUNDLE.e()local Fonts=__FLINT_BUNDLE.
 b()local Haptic=__FLINT_BUNDLE.d()local Icon=__FLINT_BUNDLE.l()local Pointer=
@@ -2887,65 +3237,65 @@ Create('UIPadding',{Parent=bar,PaddingTop=UDim.new(0,3),PaddingBottom=UDim.new(0
 BackgroundTransparency=1,BorderSizePixel=0,ZIndex=3})local indicator=Primitives.
 Create('Frame',{Name='Indicator',Parent=track,Size=UDim2.new(0.5,0,1,0),Position
 =UDim2.fromScale(0,0),BackgroundColor3=Color3.new(1,1,1),BackgroundTransparency=
-0,BorderSizePixel=0,ZIndex=3})Primitives.Corner(indicator,8)Theme:Bind(indicator
-,'BackgroundColor3','Accent')Primitives.Gradient(indicator,'Accent','Accent2',90
-)Primitives.Shadow(indicator,'Accent',10,2,0,0,0.55)local buttonsRow=Primitives.
-Create('Frame',{Name='Buttons',Parent=track,Size=UDim2.fromScale(1,1),
-BackgroundTransparency=1,BorderSizePixel=0,ZIndex=4})self.Bar=bar self.Indicator
-=indicator local function SelectedIndex()for index,option in self.Options do if
-option.Value==self.Value then return index end end return 0 end local function
-ApplyVisual(animate)local count=#self.Options local selectedIdx=SelectedIndex()
-if count==0 or selectedIdx==0 then indicator.Visible=false else indicator.
-Visible=true local targetSize=UDim2.new(1/count,0,1,0)local targetPos=UDim2.new(
-(selectedIdx-1)/count,0,0,0)if animate then Anim.Tween(indicator,0.24,{Size=
-targetSize,Position=targetPos},Enum.EasingStyle.Quint,Enum.EasingDirection.Out)
-else indicator.Size=targetSize indicator.Position=targetPos end end for index,
-entry in self._Buttons do local active=index==selectedIdx local colorToken=
-active and'TextOnAccent'or'TextSecondary'local resolved=Theme:Get(colorToken)if
-animate then Anim.Tween(entry.Label,0.16,{TextColor3=resolved.Color,
-TextTransparency=self.Enabled and resolved.Transparency or 0.45})else entry.
-Label.TextColor3=resolved.Color entry.Label.TextTransparency=self.Enabled and
-resolved.Transparency or 0.45 end if entry.Icon then entry.Icon:SetColor(
-colorToken)end end end local function Rebuild()for _,child in buttonsRow:
-GetChildren()do if child:IsA('GuiObject')then Theme:Cleanup(child)child:Destroy(
-)end end table.clear(self._Buttons)local count=#self.Options if count==0 then
-ApplyVisual(false)return end for index,option in self.Options do local btn=
-Primitives.Create('TextButton',{Name='Segment_'..option.Value,Parent=buttonsRow,
-Size=UDim2.new(1/count,0,1,0),Position=UDim2.new((index-1)/count,0,0,0),
-BackgroundTransparency=1,BorderSizePixel=0,Text='',AutoButtonColor=false,Active=
-self.Enabled,ZIndex=5})local inner=Primitives.Create('Frame',{Name='Inner',
-Parent=btn,Size=UDim2.fromScale(1,1),BackgroundTransparency=1,BorderSizePixel=0,
-ZIndex=5})Primitives.Create('UIListLayout',{Parent=inner,FillDirection=Enum.
-FillDirection.Horizontal,SortOrder=Enum.SortOrder.LayoutOrder,
-HorizontalAlignment=Enum.HorizontalAlignment.Center,VerticalAlignment=Enum.
-VerticalAlignment.Center,Padding=UDim.new(0,5)})local iconHandle=nil if option.
-Icon then iconHandle=Icon.Create({Parent=inner,Icon=option.Icon,Size=14,Color=
-'TextSecondary',LayoutOrder=1})iconHandle.Instance.ZIndex=6 end local label=
-Primitives.Create('TextLabel',{Name='Label',Parent=inner,BackgroundTransparency=
-1,BorderSizePixel=0,Size=UDim2.new(0,0,1,0),AutomaticSize=Enum.AutomaticSize.X,
-Text=option.Title,TextSize=12,FontFace=Fonts.Get('SemiBold'),TextColor3=Color3.
-new(1,1,1),TextXAlignment=Enum.TextXAlignment.Center,TextYAlignment=Enum.
-TextYAlignment.Center,TextTruncate=Enum.TextTruncate.AtEnd,LayoutOrder=2,ZIndex=
-6})btn.Activated:Connect(function()if not self.Enabled then return end Haptic.
-Click()self:Set(option.Value,false)end)self._Buttons[index]={Button=btn,Label=
-label,Icon=iconHandle}end ApplyVisual(false)end function self:Set(value,silent)
-local str=tostring(value or'')local valid=false for _,option in self.Options do
-if option.Value==str then valid=true break end end if not valid then return self
-end local changed=self.Value~=str self.Value=str self.value=str ApplyVisual(true
-)if changed or not silent then Base.Notify(self,silent)end return self end
-function self:Get()return self.Value end function self:Refresh(newOptions)self.
-Options=NormalizeOptions(newOptions)local found=false for _,option in self.
-Options do if option.Value==self.Value then found=true break end end if not
-found then self.Value=self.Options[1]and self.Options[1].Value or''self.value=
-self.Value end Rebuild()return self end function self:Serialize()return self.
-Value end function self:Deserialize(value)return tostring(value or'')end
-function self:OnEnabledChanged(enabled)for _,entry in self._Buttons do entry.
-Button.Active=enabled end ApplyVisual(false)end local themeConn=Theme.OnChange:
-Connect(function()if not self._Destroyed then ApplyVisual(false)end end)if self.
-Window then self.Window:_Track(themeConn)end function self:Destroy()if themeConn
-then themeConn:Disconnect()themeConn=nil end Base.Destroy(self)end Rebuild()Base
-.Dim(self,not self.Enabled)Base.Register(self)return self end function Extras.
-Chips(ctx,props)props=props or{}local self=setmetatable({},{__index=Base})local
+0,BorderSizePixel=0,ZIndex=3})Primitives.Corner(indicator,8)Primitives.
+GradientFill(indicator,'Accent','Accent2',90)Primitives.Shadow(indicator,
+'Accent',10,2,0,0,0.55)local buttonsRow=Primitives.Create('Frame',{Name=
+'Buttons',Parent=track,Size=UDim2.fromScale(1,1),BackgroundTransparency=1,
+BorderSizePixel=0,ZIndex=4})self.Bar=bar self.Indicator=indicator local function
+SelectedIndex()for index,option in self.Options do if option.Value==self.Value
+then return index end end return 0 end local function ApplyVisual(animate)local
+count=#self.Options local selectedIdx=SelectedIndex()if count==0 or selectedIdx
+==0 then indicator.Visible=false else indicator.Visible=true local targetSize=
+UDim2.new(1/count,0,1,0)local targetPos=UDim2.new((selectedIdx-1)/count,0,0,0)if
+animate then Anim.Tween(indicator,0.24,{Size=targetSize,Position=targetPos},Enum
+.EasingStyle.Quint,Enum.EasingDirection.Out)else indicator.Size=targetSize
+indicator.Position=targetPos end end for index,entry in self._Buttons do local
+active=index==selectedIdx local colorToken=active and'TextOnAccent'or
+'TextSecondary'local resolved=Theme:Get(colorToken)if animate then Anim.Tween(
+entry.Label,0.16,{TextColor3=resolved.Color,TextTransparency=self.Enabled and
+resolved.Transparency or 0.45})else entry.Label.TextColor3=resolved.Color entry.
+Label.TextTransparency=self.Enabled and resolved.Transparency or 0.45 end if
+entry.Icon then entry.Icon:SetColor(colorToken)end end end local function
+Rebuild()for _,child in buttonsRow:GetChildren()do if child:IsA('GuiObject')then
+Theme:Cleanup(child)child:Destroy()end end table.clear(self._Buttons)local count
+=#self.Options if count==0 then ApplyVisual(false)return end for index,option in
+self.Options do local btn=Primitives.Create('TextButton',{Name='Segment_'..
+option.Value,Parent=buttonsRow,Size=UDim2.new(1/count,0,1,0),Position=UDim2.new(
+(index-1)/count,0,0,0),BackgroundTransparency=1,BorderSizePixel=0,Text='',
+AutoButtonColor=false,Active=self.Enabled,ZIndex=5})local inner=Primitives.
+Create('Frame',{Name='Inner',Parent=btn,Size=UDim2.fromScale(1,1),
+BackgroundTransparency=1,BorderSizePixel=0,ZIndex=5})Primitives.Create(
+'UIListLayout',{Parent=inner,FillDirection=Enum.FillDirection.Horizontal,
+SortOrder=Enum.SortOrder.LayoutOrder,HorizontalAlignment=Enum.
+HorizontalAlignment.Center,VerticalAlignment=Enum.VerticalAlignment.Center,
+Padding=UDim.new(0,5)})local iconHandle=nil if option.Icon then iconHandle=Icon.
+Create({Parent=inner,Icon=option.Icon,Size=14,Color='TextSecondary',LayoutOrder=
+1})iconHandle.Instance.ZIndex=6 end local label=Primitives.Create('TextLabel',{
+Name='Label',Parent=inner,BackgroundTransparency=1,BorderSizePixel=0,Size=UDim2.
+new(0,0,1,0),AutomaticSize=Enum.AutomaticSize.X,Text=option.Title,TextSize=12,
+FontFace=Fonts.Get('SemiBold'),TextColor3=Color3.new(1,1,1),TextXAlignment=Enum.
+TextXAlignment.Center,TextYAlignment=Enum.TextYAlignment.Center,TextTruncate=
+Enum.TextTruncate.AtEnd,LayoutOrder=2,ZIndex=6})btn.Activated:Connect(function()
+if not self.Enabled then return end Haptic.Click()self:Set(option.Value,false)
+end)self._Buttons[index]={Button=btn,Label=label,Icon=iconHandle}end
+ApplyVisual(false)end function self:Set(value,silent)local str=tostring(value or
+'')local valid=false for _,option in self.Options do if option.Value==str then
+valid=true break end end if not valid then return self end local changed=self.
+Value~=str self.Value=str self.value=str ApplyVisual(true)if changed or not
+silent then Base.Notify(self,silent)end return self end function self:Get()
+return self.Value end function self:Refresh(newOptions)self.Options=
+NormalizeOptions(newOptions)local found=false for _,option in self.Options do if
+option.Value==self.Value then found=true break end end if not found then self.
+Value=self.Options[1]and self.Options[1].Value or''self.value=self.Value end
+Rebuild()return self end function self:Serialize()return self.Value end function
+self:Deserialize(value)return tostring(value or'')end function self:
+OnEnabledChanged(enabled)for _,entry in self._Buttons do entry.Button.Active=
+enabled end ApplyVisual(false)end local themeConn=Theme.OnChange:Connect(
+function()if not self._Destroyed then ApplyVisual(false)end end)if self.Window
+then self.Window:_Track(themeConn)end function self:Destroy()if themeConn then
+themeConn:Disconnect()themeConn=nil end Base.Destroy(self)end Rebuild()Base.Dim(
+self,not self.Enabled)Base.Register(self)return self end function Extras.Chips(
+ctx,props)props=props or{}local self=setmetatable({},{__index=Base})local
 options=NormalizeOptions(props.Options or{})local multi=props.Multi~=false local
 initial if multi then initial={}local src=props.Selected or props.Value if
 typeof(src)=='table'then local seen={}for _,item in src do local str=tostring(
@@ -3216,80 +3566,79 @@ Vector2.new(0,0.5),Position=UDim2.new(0,0,0.5,0),BackgroundColor3=Color3.new(1,1
 :Bind(rail,'BackgroundColor3','Track')local fill=Primitives.Create('Frame',{Name
 ='Fill',Parent=rail,Size=UDim2.new(1,0,1,0),Position=UDim2.new(0,0,0,0),
 BackgroundColor3=Color3.new(1,1,1),BackgroundTransparency=0,BorderSizePixel=0,
-ZIndex=2})Primitives.Corner(fill,999)Theme:Bind(fill,'BackgroundColor3','Accent'
-)Primitives.Gradient(fill,'Accent','Accent2',0)local function MakeKnob(name)
-local knob=Primitives.Create('Frame',{Name=name,Parent=body,Size=UDim2.
-fromOffset(18,18),AnchorPoint=Vector2.new(0.5,0.5),Position=UDim2.new(0,0,0.5,0)
-,BackgroundColor3=Color3.new(1,1,1),BackgroundTransparency=0,BorderSizePixel=0,
-ZIndex=4})Primitives.Corner(knob,999)Theme:Bind(knob,'BackgroundColor3','Knob')
-Primitives.Stroke(knob,'AccentBorder',2,0)local s=Primitives.Create('UIScale',{
-Parent=knob,Scale=1})return knob,s end local lowKnob,lowScale=MakeKnob('LowKnob'
-)local highKnob,highScale=MakeKnob('HighKnob')local hitbox=Primitives.Create(
-'TextButton',{Name='RangeHit',Parent=body,Size=UDim2.fromScale(1,1),
-BackgroundTransparency=1,BorderSizePixel=0,Text='',AutoButtonColor=false,ZIndex=
-6})self.Body=body self.Hitbox=hitbox local function Ratio(val)local span=self.
-Max-self.Min if span<=0 then return 0 end return math.clamp((val-self.Min)/span,
-0,1)end local function ApplyVisual(animate)local rLow=Ratio(self.Value.Min)local
-rHigh=Ratio(self.Value.Max)local fillPos=UDim2.new(rLow,0,0,0)local fillSize=
-UDim2.new(math.max(rHigh-rLow,0),0,1,0)local pLow=UDim2.new(rLow,0,0.5,0)local
-pHigh=UDim2.new(rHigh,0,0.5,0)if animate then Anim.Tween(fill,0.08,{Position=
-fillPos,Size=fillSize})Anim.Tween(lowKnob,0.08,{Position=pLow})Anim.Tween(
-highKnob,0.08,{Position=pHigh})else fill.Position=fillPos fill.Size=fillSize
-lowKnob.Position=pLow highKnob.Position=pHigh end valueLabel.Text=Util.
-FormatNumber(self.Value.Min,self.Decimals)..self.Suffix..' \u{2013} '..Util.
-FormatNumber(self.Value.Max,self.Decimals)..self.Suffix end local function
-UpdateFromX(x,animate)local sizeX=body.AbsoluteSize.X if sizeX<=0 then return
-end local ratio=math.clamp((x-body.AbsolutePosition.X)/sizeX,0,1)local val=Util.
-RoundToStep(self.Min+ratio*(self.Max-self.Min),self.Min,self.Max,self.Step)local
-nextMin,nextMax=self.Value.Min,self.Value.Max if self.DraggingThumb=='low'then
-nextMin=math.min(val,nextMax)else nextMax=math.max(val,nextMin)end if nextMin==
-self.Value.Min and nextMax==self.Value.Max then return end self.Value={Min=
-nextMin,Max=nextMax}self.value=self.Value ApplyVisual(animate)Base.Notify(self,
-false,true)end local drag=Pointer.Bind({Target=hitbox,CanStart=function()return
-self.Enabled end,Start=function(_,cursor)local sizeX=body.AbsoluteSize.X local
-ratio=sizeX>0 and math.clamp((cursor.X-body.AbsolutePosition.X)/sizeX,0,1)or 0
-local dLow=math.abs(ratio-Ratio(self.Value.Min))local dHigh=math.abs(ratio-
-Ratio(self.Value.Max))self.DraggingThumb=dLow<=dHigh and'low'or'high'Anim.Scale(
-self.DraggingThumb=='low'and lowScale or highScale,1.18,0.14)UpdateFromX(cursor.
-X,true)end,Move=function(cursor)if self.DraggingThumb then UpdateFromX(cursor.X,
-true)end end,End=function()if not self.DraggingThumb then return end Anim.Scale(
-lowScale,1,0.16)Anim.Scale(highScale,1,0.16)self.DraggingThumb=nil Haptic.Click(
-)Base.Notify(self,false,false)end})if self.Window then self.Window:_Track({
-Disconnect=function()drag.Disconnect()end})end function self:Set(value,silent)
-local nLow,nHigh=self.Value.Min,self.Value.Max if typeof(value)=='table'then
-nLow=value.Min or value[1]or nLow nHigh=value.Max or value[2]or nHigh end nLow=
-Util.RoundToStep(nLow,self.Min,self.Max,self.Step)nHigh=Util.RoundToStep(nHigh,
-self.Min,self.Max,self.Step)if nLow>nHigh then nLow,nHigh=nHigh,nLow end self.
-Value={Min=nLow,Max=nHigh}self.value=self.Value ApplyVisual(true)if not silent
-then Base.Notify(self,false,false)end return self end function self:Get()return
-self.Value end function self:Serialize()return{Min=self.Value.Min,Max=self.Value
-.Max}end function self:Deserialize(value)if typeof(value)=='table'then return{
-Min=tonumber(value.Min or value[1])or self.Min,Max=tonumber(value.Max or value[2
-])or self.Max}end return{Min=self.Min,Max=self.Max}end function self:
-OnEnabledChanged(enabled)hitbox.Active=enabled end function self:Destroy()drag.
-Disconnect()Base.Destroy(self)end ApplyVisual(false)Base.Dim(self,not self.
-Enabled)Base.Register(self)return self end function Extras.Sparkline(ctx,props)
-props=props or{}local values={}if typeof(props.Values)=='table'then for _,v in
-props.Values do values[#values+1]=tonumber(v)or 0 end end local maxPoints=math.
-max(2,math.floor(props.MaxPoints or 28))local suffix=props.Suffix or''local
-decimals=props.Decimals local height=props.Height or 64 local root=Primitives.
-Create('Frame',{Name='Sparkline',Size=UDim2.new(1,0,0,0),AutomaticSize=Enum.
-AutomaticSize.Y,BackgroundColor3=Color3.new(1,1,1),BackgroundTransparency=0,
-BorderSizePixel=0,LayoutOrder=ctx.Order})Primitives.Corner(root,16)Theme:Bind(
-root,'BackgroundColor3','Card')Primitives.Stroke(root,'CardBorder',1,0)
-Primitives.Shade(root,0,0.08,90)Primitives.Create('UIPadding',{Parent=root,
-PaddingTop=UDim.new(0,12),PaddingBottom=UDim.new(0,12),PaddingLeft=UDim.new(0,14
-),PaddingRight=UDim.new(0,14)})Primitives.Create('UIListLayout',{Parent=root,
-FillDirection=Enum.FillDirection.Vertical,SortOrder=Enum.SortOrder.LayoutOrder,
-HorizontalAlignment=Enum.HorizontalAlignment.Left,Padding=UDim.new(0,8)})local
-header=Primitives.Create('Frame',{Name='Header',Parent=root,Size=UDim2.new(1,0,0
-,22),BackgroundTransparency=1,BorderSizePixel=0,LayoutOrder=1})Primitives.
-Create('UIListLayout',{Parent=header,FillDirection=Enum.FillDirection.Horizontal
-,SortOrder=Enum.SortOrder.LayoutOrder,VerticalAlignment=Enum.VerticalAlignment.
-Center,Padding=UDim.new(0,8)})if props.Icon then Icon.Create({Parent=header,Icon
-=props.Icon,Size=15,Color=props.Color or'Accent',LayoutOrder=1})end local
-titleLabel=Primitives.Create('TextLabel',{Name='Title',Parent=header,
-BackgroundTransparency=1,BorderSizePixel=0,Size=Capabilities.UIFlexItem and
+ZIndex=2})Primitives.Corner(fill,999)Primitives.GradientFill(fill,'Accent',
+'Accent2',0)local function MakeKnob(name)local knob=Primitives.Create('Frame',{
+Name=name,Parent=body,Size=UDim2.fromOffset(18,18),AnchorPoint=Vector2.new(0.5,
+0.5),Position=UDim2.new(0,0,0.5,0),BackgroundColor3=Color3.new(1,1,1),
+BackgroundTransparency=0,BorderSizePixel=0,ZIndex=4})Primitives.Corner(knob,999)
+Theme:Bind(knob,'BackgroundColor3','Knob')Primitives.Stroke(knob,'AccentBorder',
+2,0)local s=Primitives.Create('UIScale',{Parent=knob,Scale=1})return knob,s end
+local lowKnob,lowScale=MakeKnob('LowKnob')local highKnob,highScale=MakeKnob(
+'HighKnob')local hitbox=Primitives.Create('TextButton',{Name='RangeHit',Parent=
+body,Size=UDim2.fromScale(1,1),BackgroundTransparency=1,BorderSizePixel=0,Text=
+'',AutoButtonColor=false,ZIndex=6})self.Body=body self.Hitbox=hitbox
+local function Ratio(val)local span=self.Max-self.Min if span<=0 then return 0
+end return math.clamp((val-self.Min)/span,0,1)end local function ApplyVisual(
+animate)local rLow=Ratio(self.Value.Min)local rHigh=Ratio(self.Value.Max)local
+fillPos=UDim2.new(rLow,0,0,0)local fillSize=UDim2.new(math.max(rHigh-rLow,0),0,1
+,0)local pLow=UDim2.new(rLow,0,0.5,0)local pHigh=UDim2.new(rHigh,0,0.5,0)if
+animate then Anim.Tween(fill,0.08,{Position=fillPos,Size=fillSize})Anim.Tween(
+lowKnob,0.08,{Position=pLow})Anim.Tween(highKnob,0.08,{Position=pHigh})else fill
+.Position=fillPos fill.Size=fillSize lowKnob.Position=pLow highKnob.Position=
+pHigh end valueLabel.Text=Util.FormatNumber(self.Value.Min,self.Decimals)..self.
+Suffix..' \u{2013} '..Util.FormatNumber(self.Value.Max,self.Decimals)..self.
+Suffix end local function UpdateFromX(x,animate)local sizeX=body.AbsoluteSize.X
+if sizeX<=0 then return end local ratio=math.clamp((x-body.AbsolutePosition.X)/
+sizeX,0,1)local val=Util.RoundToStep(self.Min+ratio*(self.Max-self.Min),self.Min
+,self.Max,self.Step)local nextMin,nextMax=self.Value.Min,self.Value.Max if self.
+DraggingThumb=='low'then nextMin=math.min(val,nextMax)else nextMax=math.max(val,
+nextMin)end if nextMin==self.Value.Min and nextMax==self.Value.Max then return
+end self.Value={Min=nextMin,Max=nextMax}self.value=self.Value ApplyVisual(
+animate)Base.Notify(self,false,true)end local drag=Pointer.Bind({Target=hitbox,
+CanStart=function()return self.Enabled end,Start=function(_,cursor)local sizeX=
+body.AbsoluteSize.X local ratio=sizeX>0 and math.clamp((cursor.X-body.
+AbsolutePosition.X)/sizeX,0,1)or 0 local dLow=math.abs(ratio-Ratio(self.Value.
+Min))local dHigh=math.abs(ratio-Ratio(self.Value.Max))self.DraggingThumb=dLow<=
+dHigh and'low'or'high'Anim.Scale(self.DraggingThumb=='low'and lowScale or
+highScale,1.18,0.14)UpdateFromX(cursor.X,true)end,Move=function(cursor)if self.
+DraggingThumb then UpdateFromX(cursor.X,true)end end,End=function()if not self.
+DraggingThumb then return end Anim.Scale(lowScale,1,0.16)Anim.Scale(highScale,1,
+0.16)self.DraggingThumb=nil Haptic.Click()Base.Notify(self,false,false)end})if
+self.Window then self.Window:_Track({Disconnect=function()drag.Disconnect()end})
+end function self:Set(value,silent)local nLow,nHigh=self.Value.Min,self.Value.
+Max if typeof(value)=='table'then nLow=value.Min or value[1]or nLow nHigh=value.
+Max or value[2]or nHigh end nLow=Util.RoundToStep(nLow,self.Min,self.Max,self.
+Step)nHigh=Util.RoundToStep(nHigh,self.Min,self.Max,self.Step)if nLow>nHigh then
+nLow,nHigh=nHigh,nLow end self.Value={Min=nLow,Max=nHigh}self.value=self.Value
+ApplyVisual(true)if not silent then Base.Notify(self,false,false)end return self
+end function self:Get()return self.Value end function self:Serialize()return{Min
+=self.Value.Min,Max=self.Value.Max}end function self:Deserialize(value)if
+typeof(value)=='table'then return{Min=tonumber(value.Min or value[1])or self.Min
+,Max=tonumber(value.Max or value[2])or self.Max}end return{Min=self.Min,Max=self
+.Max}end function self:OnEnabledChanged(enabled)hitbox.Active=enabled end
+function self:Destroy()drag.Disconnect()Base.Destroy(self)end ApplyVisual(false)
+Base.Dim(self,not self.Enabled)Base.Register(self)return self end function
+Extras.Sparkline(ctx,props)props=props or{}local values={}if typeof(props.Values
+)=='table'then for _,v in props.Values do values[#values+1]=tonumber(v)or 0 end
+end local maxPoints=math.max(2,math.floor(props.MaxPoints or 28))local suffix=
+props.Suffix or''local decimals=props.Decimals local height=props.Height or 64
+local root=Primitives.Create('Frame',{Name='Sparkline',Size=UDim2.new(1,0,0,0),
+AutomaticSize=Enum.AutomaticSize.Y,BackgroundColor3=Color3.new(1,1,1),
+BackgroundTransparency=0,BorderSizePixel=0,LayoutOrder=ctx.Order})Primitives.
+Corner(root,16)Theme:Bind(root,'BackgroundColor3','Card')Primitives.Stroke(root,
+'CardBorder',1,0)Primitives.Shade(root,0,0.08,90)Primitives.Create('UIPadding',{
+Parent=root,PaddingTop=UDim.new(0,12),PaddingBottom=UDim.new(0,12),PaddingLeft=
+UDim.new(0,14),PaddingRight=UDim.new(0,14)})Primitives.Create('UIListLayout',{
+Parent=root,FillDirection=Enum.FillDirection.Vertical,SortOrder=Enum.SortOrder.
+LayoutOrder,HorizontalAlignment=Enum.HorizontalAlignment.Left,Padding=UDim.new(0
+,8)})local header=Primitives.Create('Frame',{Name='Header',Parent=root,Size=
+UDim2.new(1,0,0,22),BackgroundTransparency=1,BorderSizePixel=0,LayoutOrder=1})
+Primitives.Create('UIListLayout',{Parent=header,FillDirection=Enum.FillDirection
+.Horizontal,SortOrder=Enum.SortOrder.LayoutOrder,VerticalAlignment=Enum.
+VerticalAlignment.Center,Padding=UDim.new(0,8)})if props.Icon then Icon.Create({
+Parent=header,Icon=props.Icon,Size=15,Color=props.Color or'Accent',LayoutOrder=1
+})end local titleLabel=Primitives.Create('TextLabel',{Name='Title',Parent=header
+,BackgroundTransparency=1,BorderSizePixel=0,Size=Capabilities.UIFlexItem and
 UDim2.new(0,0,1,0)or UDim2.new(1,-110,1,0),Text=tostring(props.Title or'Metric')
 ,TextSize=13,FontFace=Fonts.Get('SemiBold'),TextColor3=Color3.new(1,1,1),
 TextXAlignment=Enum.TextXAlignment.Left,LayoutOrder=2})if Capabilities.
@@ -3319,20 +3668,20 @@ local ratio=math.clamp((v-minV)/span,0.08,1)local bar=Primitives.Create('Frame',
 {Name='Bar_'..tostring(i),Parent=chart,Size=UDim2.new(1/count,-totalGap/count,
 ratio,0),BackgroundColor3=Color3.new(1,1,1),BackgroundTransparency=0,
 BorderSizePixel=0,LayoutOrder=i})Primitives.Corner(bar,3)local isLast=i==count
-Theme:Bind(bar,'BackgroundColor3',colorToken,isLast and 0 or 0.45)if isLast then
-Primitives.Gradient(bar,colorToken,'Accent2',90)end end local latest=values[
-count]readout.Text=Util.FormatNumber(latest,decimals)..suffix end function
-handle:Push(value)values[#values+1]=tonumber(value)or 0 while#values>self.
-MaxPoints do table.remove(values,1)end Render()return self end function handle:
-SetValues(newValues)table.clear(values)if typeof(newValues)=='table'then for _,v
-in newValues do values[#values+1]=tonumber(v)or 0 end end while#values>self.
+if isLast then Primitives.GradientFill(bar,colorToken,'Accent2',90)else Theme:
+Bind(bar,'BackgroundColor3',colorToken,0.45)end end local latest=values[count]
+readout.Text=Util.FormatNumber(latest,decimals)..suffix end function handle:Push
+(value)values[#values+1]=tonumber(value)or 0 while#values>self.MaxPoints do
+table.remove(values,1)end Render()return self end function handle:SetValues(
+newValues)table.clear(values)if typeof(newValues)=='table'then for _,v in
+newValues do values[#values+1]=tonumber(v)or 0 end end while#values>self.
 MaxPoints do table.remove(values,1)end Render()return self end function handle:
 Set(newValues)return self:SetValues(newValues)end function handle:Clear()table.
 clear(values)Render()return self end function handle:Destroy()Theme:Cleanup(root
 )if root.Parent then root:Destroy()end end Render()AttachVisibility(handle,root)
 if ctx.Parent then root.Parent=ctx.Parent end return handle end return Extras
-end function __FLINT_BUNDLE.x()local v=__FLINT_BUNDLE.cache.x if not v then v={c
-=__modImpl()}__FLINT_BUNDLE.cache.x=v end return v.c end end do local function
+end function __FLINT_BUNDLE.z()local v=__FLINT_BUNDLE.cache.z if not v then v={c
+=__modImpl()}__FLINT_BUNDLE.cache.z=v end return v.c end end do local function
 __modImpl()local Anim=__FLINT_BUNDLE.k()local Fonts=__FLINT_BUNDLE.b()local
 Haptic=__FLINT_BUNDLE.d()local Icon=__FLINT_BUNDLE.l()local Primitives=
 __FLINT_BUNDLE.m()local Theme=__FLINT_BUNDLE.j()local Util=__FLINT_BUNDLE.h()
@@ -3434,9 +3783,9 @@ Value end ApplyStroke()if self.HasError then self:_ShowError(nil)end end)textBox
 .FocusLost:Connect(function(enterPressed)self.Focused=false if not self.Enabled
 then ApplyStroke()return end self:_Commit(textBox.Text,enterPressed==true)
 ApplyStroke()end)self:_ShowError(nil)ApplyStroke()Base.Dim(self,not self.Enabled
-)Base.Register(self)return self end return Input end function __FLINT_BUNDLE.y()
-local v=__FLINT_BUNDLE.cache.y if not v then v={c=__modImpl()}__FLINT_BUNDLE.
-cache.y=v end return v.c end end do local function __modImpl()local Anim=
+)Base.Register(self)return self end return Input end function __FLINT_BUNDLE.A()
+local v=__FLINT_BUNDLE.cache.A if not v then v={c=__modImpl()}__FLINT_BUNDLE.
+cache.A=v end return v.c end end do local function __modImpl()local Anim=
 __FLINT_BUNDLE.k()local Fonts=__FLINT_BUNDLE.b()local Haptic=__FLINT_BUNDLE.d()
 local Primitives=__FLINT_BUNDLE.m()local Services=__FLINT_BUNDLE.c()local Theme=
 __FLINT_BUNDLE.j()local Util=__FLINT_BUNDLE.h()local Base=__FLINT_BUNDLE.r()
@@ -3536,229 +3885,147 @@ then self:_StopRecording()end end function self:Destroy()self._HoldToken=nil
 self:_StopRecording(false)if inputConnection then inputConnection:Disconnect()
 end if endConnection then endConnection:Disconnect()end Base.Destroy(self)end
 Base.Dim(self,not self.Enabled)Base.Register(self)return self end return Keybind
-end function __FLINT_BUNDLE.z()local v=__FLINT_BUNDLE.cache.z if not v then v={c
-=__modImpl()}__FLINT_BUNDLE.cache.z=v end return v.c end end do local function
-__modImpl()local Anim=__FLINT_BUNDLE.k()local Capabilities=__FLINT_BUNDLE.a()
-local Fonts=__FLINT_BUNDLE.b()local Haptic=__FLINT_BUNDLE.d()local Icon=
-__FLINT_BUNDLE.l()local Primitives=__FLINT_BUNDLE.m()local Theme=__FLINT_BUNDLE.
-j()local Layout={}local methodMap={{'Section','Section'},{'Paragraph',
-'Paragraph'},{'Text','Paragraph'},{'Label','Label'},{'Divider','Divider'},{
-'Space','Space'},{'Button','Button'},{'ButtonGroup','ButtonGroup'},{'Switch',
-'Toggle'},{'Toggle','Toggle'},{'Checkbox','Checkbox'},{'Slider','Slider'},{
-'Dropdown','Dropdown'},{'Input','Input'},{'Colorpicker','Colorpicker'},{
-'ColorPicker','Colorpicker'},{'Keybind','Keybind'},{'Progress','Progress'},{
-'Code','Code'},{'Console','Console'},{'Image','Image'},{'Accordion','Accordion'}
-,{'Group','Group'},{'HStack','HStack'},{'VStack','VStack'},{'Stat','Stat'},{
-'Badge','Badge'},{'Viewport','Viewport'},{'Custom','Custom'},{'Segmented',
-'Segmented'},{'Chips','Chips'},{'Stepper','Stepper'},{'Callout','Callout'},{
-'KeyValue','KeyValue'},{'RangeSlider','RangeSlider'},{'Sparkline','Sparkline'}}
-function Layout.AttachMethods(container,skip)for _,pair in methodMap do local
-name,kind=pair[1],pair[2]local method=function(self,properties)return self:_Add(
-kind,properties or{})end if not(skip and skip[name])then container[name]=method
-end container['Create'..name]=method end return container end function Layout.
-Container(ctx,kind,props,config)props=props or{}config=config or{}local tab=ctx.
-Tab local window=ctx.Window local horizontal=config.Direction=='Horizontal'local
-gap=config.Gap or 8 local background=config.Background==true local root=
-Primitives.Create('Frame',{Name=kind,Size=UDim2.new(1,0,0,0),AutomaticSize=Enum.
-AutomaticSize.Y,BackgroundColor3=Color3.new(1,1,1),BackgroundTransparency=
-background and 0 or 1,BorderSizePixel=0,LayoutOrder=ctx.Order})local stroke=nil
-if background then Primitives.Corner(root,props.Radius or 16)Theme:Bind(root,
-'BackgroundColor3',props.Fill or'Card')stroke=Primitives.Stroke(root,
-'CardBorder',1,0)Primitives.Shade(root,0,0.08,90)Primitives.Create('UIPadding',{
-Parent=root,PaddingTop=UDim.new(0,props.PaddingY or 10),PaddingBottom=UDim.new(0
-,props.PaddingY or 10),PaddingLeft=UDim.new(0,props.PaddingX or 12),PaddingRight
-=UDim.new(0,props.PaddingX or 12)})end Primitives.Create('UIListLayout',{Parent=
-root,FillDirection=horizontal and Enum.FillDirection.Horizontal or Enum.
-FillDirection.Vertical,SortOrder=Enum.SortOrder.LayoutOrder,HorizontalAlignment=
-Enum.HorizontalAlignment.Left,VerticalAlignment=Enum.VerticalAlignment.Top,
-Padding=UDim.new(0,gap)})local container={Kind=kind,Instance=root,Parent=root,
-Window=window,Tab=tab,Elements={},Direction=horizontal and'Horizontal'or
-'Vertical',Horizontal=horizontal,Background=background,Stroke=stroke,_Gap=gap,
-_NextOrder=0,_UserVisible=true,_SectionHidden=false}function container:_Reflow()
-if not horizontal then return end local count=#self.Elements if count==0 then
-return end for _,element in self.Elements do if element.Instance then element.
-Instance.Size=UDim2.new(1/count,-(self._Gap*(count-1))/count,element.Instance.
-Size.Y.Scale,element.Instance.Size.Y.Offset)end end end function container:_Add(
-elementKind,properties)properties=properties or{}properties.LayoutOrder=
-properties.LayoutOrder or self._NextOrder self._NextOrder+=10 local element=tab:
-_AddTo(self,elementKind,properties)if element then self.Elements[#self.Elements+
-1]=element if horizontal then if element.Instance then element.Instance.Size=
-UDim2.new(0,0,element.Instance.Size.Y.Scale,element.Instance.Size.Y.Offset)if
-Capabilities.UIFlexItem and element.Instance:FindFirstChildOfClass('UIFlexItem')
-==nil then Primitives.Create('UIFlexItem',{Parent=element.Instance,FlexMode=Enum
-.UIFlexMode.Fill})end end self:_Reflow()end end return element end function
-container:_RefreshVisibility()local collapsed=false for _,element in self.
-Elements do if element.Kind=='Section'then collapsed=element.Collapsed==true if
-element.SetSectionHidden then element:SetSectionHidden(false)end elseif element.
-SetSectionHidden then element:SetSectionHidden(collapsed)end if element.
-_RefreshVisibility and element~=self then element:_RefreshVisibility()end end
-end function container:ApplyVisible()root.Visible=self._UserVisible~=false and
-not self._SectionHidden end function container:SetVisible(visible)self.
-_UserVisible=visible~=false self:ApplyVisible()return self end function
-container:SetSectionHidden(hidden)self._SectionHidden=hidden==true self:
-ApplyVisible()return self end function container:SetEnabled()return self end
-function container:Lock()return self end function container:Unlock()return self
-end function container:IsLocked()return false end function container:SetTitle(
-title)self.Title=tostring(title)if self.TitleLabel then self.TitleLabel.Text=
-self.Title end return self end function container:SetDescription(description)
-self.Description=description if self.DescriptionLabel then self.DescriptionLabel
-.Text=tostring(description or'')self.DescriptionLabel.Visible=description~=nil
-and description~=''end return self end function container:Destroy()for _,element
-in self.Elements do if element.Destroy then element:Destroy()end end Theme:
-Cleanup(root)if root.Parent then root:Destroy()end end Layout.AttachMethods(
-container)if ctx.Parent then root.Parent=ctx.Parent end return container end
-function Layout.Group(ctx,props)props=props or{}local direction=props.Direction
-or'Vertical'local horizontal=direction=='Horizontal'or direction=='horizontal'or
-direction=='row'or direction=='Row'local background=props.Background if
-background==nil then background=props.Fill~=nil end return Layout.Container(ctx,
-'Group',props,{Direction=horizontal and'Horizontal'or'Vertical',Gap=props.Gap or
-props.Padding or 8,Background=background==true})end function Layout.HStack(ctx,
-props)props=props or{}return Layout.Container(ctx,'HStack',props,{Direction=
-'Horizontal',Gap=props.Gap or props.Padding or 8,Background=props.Background==
-true})end function Layout.VStack(ctx,props)props=props or{}return Layout.
-Container(ctx,'VStack',props,{Direction='Vertical',Gap=props.Gap or props.
-Padding or 8,Background=props.Background==true})end function Layout.Accordion(
-ctx,props)props=props or{}local window=ctx.Window local tab=ctx.Tab local
-initialOpened=props.Opened==true or props.DefaultOpen==true local root=
-Primitives.Create('Frame',{Name='Accordion',Size=UDim2.new(1,0,0,0),
-AutomaticSize=Enum.AutomaticSize.Y,BackgroundTransparency=1,BorderSizePixel=0,
-LayoutOrder=ctx.Order})Primitives.Create('UIListLayout',{Parent=root,
-FillDirection=Enum.FillDirection.Vertical,SortOrder=Enum.SortOrder.LayoutOrder,
-HorizontalAlignment=Enum.HorizontalAlignment.Left,Padding=UDim.new(0,0)})local
-header=Primitives.Create('TextButton',{Name='Header',Parent=root,Size=UDim2.new(
-1,0,0,0),AutomaticSize=Enum.AutomaticSize.Y,BackgroundColor3=Color3.new(1,1,1),
-BackgroundTransparency=0,BorderSizePixel=0,Text='',AutoButtonColor=false,
-LayoutOrder=1,ZIndex=3})Primitives.Corner(header,16)Theme:Bind(header,
-'BackgroundColor3','Card')local headerStroke=Primitives.Stroke(header,
-'CardBorder',1,0)Primitives.Shade(header,0,0.08,90)Primitives.Create('UIPadding'
-,{Parent=header,PaddingTop=UDim.new(0,12),PaddingBottom=UDim.new(0,12),
-PaddingLeft=UDim.new(0,16),PaddingRight=UDim.new(0,16)})local headerContent=
-Primitives.Create('Frame',{Name='Content',Parent=header,Size=UDim2.new(1,0,0,0),
-AutomaticSize=Enum.AutomaticSize.Y,BackgroundTransparency=1,BorderSizePixel=0,
-ZIndex=4})Primitives.Create('UIListLayout',{Parent=headerContent,FillDirection=
-Enum.FillDirection.Horizontal,SortOrder=Enum.SortOrder.LayoutOrder,
-VerticalAlignment=Enum.VerticalAlignment.Center,HorizontalAlignment=Enum.
-HorizontalAlignment.Left,Padding=UDim.new(0,10)})local iconWidth=0 if props.Icon
-then local badge=Primitives.Create('Frame',{Name='IconBadge',Parent=
-headerContent,Size=UDim2.fromOffset(34,34),BackgroundColor3=Color3.new(1,1,1),
-BackgroundTransparency=0,BorderSizePixel=0,LayoutOrder=1,ZIndex=5})Primitives.
-Corner(badge,10)Theme:Bind(badge,'BackgroundColor3','AccentSoft')local icon=Icon
-.Create({Parent=badge,Icon=props.Icon,Size=18,Color=props.IconColor or'Accent'})
-icon.Instance.AnchorPoint=Vector2.new(0.5,0.5)icon.Instance.Position=UDim2.
-fromScale(0.5,0.5)icon.Instance.ZIndex=6 iconWidth=34 end local titleBlock=
-Primitives.Create('Frame',{Name='TitleBlock',Parent=headerContent,Size=
-Capabilities.UIFlexItem and UDim2.new(0,0,0,0)or UDim2.new(1,-(iconWidth+26),0,0
-),AutomaticSize=Enum.AutomaticSize.Y,BackgroundTransparency=1,BorderSizePixel=0,
-LayoutOrder=2,ZIndex=5})if Capabilities.UIFlexItem then Primitives.Create(
-'UIFlexItem',{Parent=titleBlock,FlexMode=Enum.UIFlexMode.Fill})end Primitives.
-Create('UIListLayout',{Parent=titleBlock,FillDirection=Enum.FillDirection.
-Vertical,SortOrder=Enum.SortOrder.LayoutOrder,HorizontalAlignment=Enum.
-HorizontalAlignment.Left,VerticalAlignment=Enum.VerticalAlignment.Center,Padding
-=UDim.new(0,2)})local title=Primitives.Create('TextLabel',{Name='Title',Parent=
-titleBlock,BackgroundTransparency=1,BorderSizePixel=0,Size=UDim2.new(1,0,0,0),
-AutomaticSize=Enum.AutomaticSize.Y,Text=tostring(props.Title or props.Name or
-'Accordion'),TextSize=15,FontFace=Fonts.Get('SemiBold'),TextColor3=Color3.new(1,
-1,1),TextXAlignment=Enum.TextXAlignment.Left,TextWrapped=true,LayoutOrder=1,
-ZIndex=5})Theme:Bind(title,'TextColor3','Text')local description=nil if props.
-Description and props.Description~=''then description=Primitives.Create(
-'TextLabel',{Name='Description',Parent=titleBlock,BackgroundTransparency=1,
-BorderSizePixel=0,Size=UDim2.new(1,0,0,0),AutomaticSize=Enum.AutomaticSize.Y,
-Text=tostring(props.Description),TextSize=12,FontFace=Fonts.Get('Regular'),
-TextColor3=Color3.new(1,1,1),TextXAlignment=Enum.TextXAlignment.Left,TextWrapped
-=true,LayoutOrder=2,ZIndex=5})Theme:Bind(description,'TextColor3',
-'TextSecondary')end local chevron=Icon.Create({Parent=headerContent,Icon=
-'lucide:chevron-down',Size=16,Color='TextMuted',LayoutOrder=3,Name='Chevron'})
-chevron.Instance.ZIndex=5 chevron.Instance.Rotation=initialOpened and 180 or 0
-local clip=Primitives.Create('Frame',{Name='Clip',Parent=root,Size=UDim2.new(1,0
-,0,0),BackgroundTransparency=1,BorderSizePixel=0,ClipsDescendants=true,
-LayoutOrder=2})Primitives.Create('UIPadding',{Parent=clip,PaddingTop=UDim.new(0,
-8)})local body=Primitives.Create('Frame',{Name='Body',Parent=clip,Size=UDim2.
-new(1,0,0,0),AutomaticSize=Enum.AutomaticSize.Y,BackgroundTransparency=1,
-BorderSizePixel=0})local bodyLayout=Primitives.Create('UIListLayout',{Parent=
-body,FillDirection=Enum.FillDirection.Vertical,SortOrder=Enum.SortOrder.
-LayoutOrder,HorizontalAlignment=Enum.HorizontalAlignment.Left,Padding=UDim.new(0
-,8)})local container=Layout.Container({Tab=tab,Window=window,Parent=body,Order=0
-},'Accordion',props,{Direction='Vertical',Gap=8,Background=false})container.
-Instance=root container.Parent=body container.Header=header container.TitleLabel
-=title container.DescriptionLabel=description container.Chevron=chevron
-container.Body=body container.Clip=clip container.Opened=initialOpened container
-.Value=initialOpened container.value=initialOpened container.DefaultValue=
-initialOpened container.OnChanged=__FLINT_BUNDLE.f().new('AccordionChanged')
-container.Callback=props.OnChanged or props.OnChange or props.Callback or props.
-OnToggle container.Flag=typeof(props.Flag)=='string'and props.Flag or nil
-local function ContentHeight()local height=bodyLayout.AbsoluteContentSize.Y
-return math.max(height+8,8)end local resizeConn=bodyLayout:
-GetPropertyChangedSignal('AbsoluteContentSize'):Connect(function()if container.
-Opened and clip.Parent then clip.Size=UDim2.new(1,0,0,ContentHeight())end end)
-function container:_UpdateClip(animate)local target=self.Opened and
-ContentHeight()or 0 if animate then Anim.Tween(clip,0.28,{Size=UDim2.new(1,0,0,
-target)},Enum.EasingStyle.Quint,Enum.EasingDirection.Out)else clip.Size=UDim2.
-new(1,0,0,target)end end function container:_OnChildAdded()if self.Opened then
-task.defer(function()if self.Opened and clip.Parent then self:_UpdateClip(false)
-end end)end end function container:SetOpened(opened,silent)opened=opened==true
-if self.Opened==opened then return self end self.Opened=opened self.Value=opened
-self.value=opened Anim.Tween(chevron.Instance,0.26,{Rotation=opened and 180 or 0
-},Enum.EasingStyle.Quint,Enum.EasingDirection.Out)self:_UpdateClip(true)self.
-OnChanged:Fire(opened)if not silent then Haptic.Click()if typeof(self.Callback)
-=='function'then __FLINT_BUNDLE.h().SafeCall('Accordion.Callback',self.Callback,
-opened)end if window then window:_Persist(self)end end return self end function
-container:Open()return self:SetOpened(true)end function container:Close()return
-self:SetOpened(false)end function container:Toggle()return self:SetOpened(not
-self.Opened)end function container:Set(value,silent)return self:SetOpened(value
-==true,silent)end function container:Reset()return self:SetOpened(self.
-DefaultValue==true,true)end function container:Serialize()return self.Opened end
-function container:Deserialize(value)return value==true end header.MouseEnter:
-Connect(function()local fill=Theme:Get('CardHover')local border=Theme:Get(
-'CardBorderHover')Anim.Tween(header,0.16,{BackgroundColor3=fill.Color,
-BackgroundTransparency=fill.Transparency})Anim.Tween(headerStroke,0.16,{Color=
-border.Color,Transparency=border.Transparency})end)header.MouseLeave:Connect(
-function()local fill=Theme:Get('Card')local border=Theme:Get('CardBorder')Anim.
-Tween(header,0.16,{BackgroundColor3=fill.Color,BackgroundTransparency=fill.
-Transparency})Anim.Tween(headerStroke,0.16,{Color=border.Color,Transparency=
-border.Transparency})end)header.Activated:Connect(function()container:Toggle()
-end)local originalAdd=container._Add function container:_Add(elementKind,
-properties)local element=originalAdd(self,elementKind,properties)if element then
-container:_OnChildAdded()end return element end local originalDestroy=container.
-Destroy function container:Destroy()if resizeConn then resizeConn:Disconnect()
-resizeConn=nil end self.OnChanged:DisconnectAll()originalDestroy(self)end Layout
-.AttachMethods(container,{Toggle=true})container:_UpdateClip(false)if container.
-Flag then window:_RegisterControl(container,container.Flag)end if ctx.Parent
-then root.Parent=ctx.Parent end return container end return Layout end function
-__FLINT_BUNDLE.A()local v=__FLINT_BUNDLE.cache.A if not v then v={c=__modImpl()}
-__FLINT_BUNDLE.cache.A=v end return v.c end end do local function __modImpl()
-local Anim=__FLINT_BUNDLE.k()local Capabilities=__FLINT_BUNDLE.a()local Fonts=
-__FLINT_BUNDLE.b()local Haptic=__FLINT_BUNDLE.d()local Icon=__FLINT_BUNDLE.l()
-local Primitives=__FLINT_BUNDLE.m()local Signal=__FLINT_BUNDLE.f()local Theme=
-__FLINT_BUNDLE.j()local Section={}Section.__index=Section function Section.new(
-ctx,props)props=props or{}local window=ctx.Window local tab=ctx.Tab local self=
-setmetatable({Kind='Section',Title=props.Title or props.Name or'Section',Icon=
-props.Icon,Collapsible=props.Collapsible==true or props.Collapsed==true,
-Collapsed=props.Collapsed==true,DefaultValue=props.Collapsed==true,Window=window
-,Tab=tab,Host=ctx.Host or tab,OnChanged=Signal.new('SectionChanged'),
-_UserVisible=true,_SectionHidden=false},Section)self.Value=self.Collapsed self.
-value=self.Collapsed local initialCollapsed=self.Collapsed self.Flag=window:
-_ResolveFlag(props,self.Title,props.Flag,props.Save)local root=Primitives.
-Create('Frame',{Name='Section_'..self.Title,Size=UDim2.new(1,0,0,0),
-AutomaticSize=Enum.AutomaticSize.Y,BackgroundTransparency=1,BorderSizePixel=0,
-LayoutOrder=ctx.Order})self.Instance=root local header=Primitives.Create(self.
-Collapsible and'TextButton'or'Frame',{Name='Header',Parent=root,Size=UDim2.new(1
-,0,0,30),BackgroundTransparency=1,BorderSizePixel=0,Text='',AutoButtonColor=
-false,Active=self.Collapsible})self.Header=header Primitives.Create('UIPadding',
-{Parent=header,PaddingTop=UDim.new(0,6),PaddingBottom=UDim.new(0,2),PaddingLeft=
-UDim.new(0,4),PaddingRight=UDim.new(0,4)})Primitives.Create('UIListLayout',{
-Parent=header,FillDirection=Enum.FillDirection.Horizontal,SortOrder=Enum.
-SortOrder.LayoutOrder,VerticalAlignment=Enum.VerticalAlignment.Center,
-HorizontalAlignment=Enum.HorizontalAlignment.Left,Padding=UDim.new(0,6)})if self
-.Icon then local icon=Icon.Create({Parent=header,Icon=self.Icon,Size=14,Color=
-'TextMuted',LayoutOrder=1,Name='SectionIcon'})self.IconHandle=icon end local
-label=Primitives.Create('TextLabel',{Name='Label',Parent=header,
-BackgroundTransparency=1,BorderSizePixel=0,Size=UDim2.new(0,0,1,0),AutomaticSize
-=Enum.AutomaticSize.X,Text=string.upper(self.Title),TextSize=11,FontFace=Fonts.
-Get('SemiBold'),TextColor3=Color3.new(1,1,1),TextXAlignment=Enum.TextXAlignment.
-Left,TextYAlignment=Enum.TextYAlignment.Center,LayoutOrder=2})Theme:Bind(label,
-'TextColor3','TextMuted')self.Label=label if self.Collapsible then if
-Capabilities.UIFlexItem then local spacer=Primitives.Create('Frame',{Name=
-'Spacer',Parent=header,BackgroundTransparency=1,Size=UDim2.new(0,0,1,0),
+end function __FLINT_BUNDLE.B()local v=__FLINT_BUNDLE.cache.B if not v then v={c
+=__modImpl()}__FLINT_BUNDLE.cache.B=v end return v.c end end do local function
+__modImpl()local Fonts=__FLINT_BUNDLE.b()local Haptic=__FLINT_BUNDLE.d()local
+Icon=__FLINT_BUNDLE.l()local Primitives=__FLINT_BUNDLE.m()local Theme=
+__FLINT_BUNDLE.j()local Util=__FLINT_BUNDLE.h()local Containers=__FLINT_BUNDLE.
+w()local Managers={}function Managers.SearchBar(ctx,props)props=props or{}local
+window=ctx.Window local host=ctx.Host or ctx.Tab local filterSiblings=props.
+Filter~=false local root=Primitives.Create('Frame',{Name='SearchBar',Size=UDim2.
+new(1,0,0,40),BackgroundColor3=Color3.new(1,1,1),BackgroundTransparency=0,
+BorderSizePixel=0,LayoutOrder=ctx.Order})Primitives.Corner(root,12)Theme:Bind(
+root,'BackgroundColor3','Field')local stroke=Primitives.Stroke(root,
+'FieldBorder',1,0)local searchIcon=Icon.Create({Parent=root,Icon=props.Icon or
+'lucide:search',Size=15,Color='TextMuted',Name='Icon'})searchIcon.Instance.
+AnchorPoint=Vector2.new(0,0.5)searchIcon.Instance.Position=UDim2.new(0,12,0.5,0)
+local textBox=Primitives.Create('TextBox',{Name='SearchBox',Parent=root,Size=
+UDim2.new(1,-68,1,0),Position=UDim2.new(0,34,0.5,0),AnchorPoint=Vector2.new(0,
+0.5),BackgroundTransparency=1,BorderSizePixel=0,Text='',PlaceholderText=props.
+Placeholder or'Filter elements...',PlaceholderColor3=Color3.new(1,1,1),
+TextColor3=Color3.new(1,1,1),TextSize=13,FontFace=Fonts.Get('Medium'),
+TextXAlignment=Enum.TextXAlignment.Left,TextYAlignment=Enum.TextYAlignment.
+Center,ClearTextOnFocus=false})Theme:Bind(textBox,'TextColor3','Text')Theme:
+Bind(textBox,'PlaceholderColor3','Placeholder')local clearBtn=Primitives.
+IconButton({Parent=root,Icon='lucide:x',Size=22,IconSize=12,Fill='White',
+FillExtra=1,Stroke='White',StrokeExtra=1,Color='TextMuted',HoverFill='CardHover'
+,HoverColor='Text',Name='Clear'})clearBtn.Instance.AnchorPoint=Vector2.new(1,0.5
+)clearBtn.Instance.Position=UDim2.new(1,-8,0.5,0)clearBtn.Instance.Visible=false
+local handle={Kind='SearchBar',Instance=root,TextBox=textBox,Window=window,Value
+='',_UserVisible=true,_SectionHidden=false}local function ApplyFilter(query)
+handle.Value=query clearBtn.Instance.Visible=query~=''local q=string.lower(Util.
+Trim(query))if filterSiblings and host and host.Elements then for _,element in
+host.Elements do if element~=handle and element.Kind~='Section'and element.
+SetVisible then if q==''then element:SetVisible(true)else local hay=string.
+lower(tostring(element.Title or'')..' '..tostring(element.Description or'')..' '
+..tostring(element.Kind or''))element:SetVisible(string.find(hay,q,1,true)~=nil)
+end end end end local cb=props.OnChange or props.OnSearch or props.Callback if
+typeof(cb)=='function'then Util.SafeCall('SearchBar.OnChange',cb,query)end end
+textBox:GetPropertyChangedSignal('Text'):Connect(function()ApplyFilter(textBox.
+Text)end)textBox.Focused:Connect(function()Theme:Bind(stroke,'Color',
+'FieldFocus')end)textBox.FocusLost:Connect(function()Theme:Bind(stroke,'Color',
+'FieldBorder')end)clearBtn.Instance.Activated:Connect(function()Haptic.Click()
+textBox.Text=''ApplyFilter('')end)function handle:Set(text)textBox.Text=
+tostring(text or'')return self end function handle:Get()return self.Value end
+function handle:Clear()return self:Set('')end function handle:ApplyVisible()root
+.Visible=self._UserVisible~=false and not self._SectionHidden end function
+handle:SetVisible(v)self._UserVisible=v~=false self:ApplyVisible()return self
+end function handle:SetSectionHidden(h)self._SectionHidden=h==true self:
+ApplyVisible()return self end function handle:SetEnabled(e)textBox.TextEditable=
+e~=false return self end function handle:Destroy()Theme:Cleanup(root)if root.
+Parent then root:Destroy()end end if ctx.Parent then root.Parent=ctx.Parent end
+return handle end function Managers.ThemeManager(ctx,props)props=props or{}local
+group=Containers.Groupbox(ctx,{Title=props.Title or'Theme Manager',Icon=props.
+Icon or'lucide:palette',Badge=props.Badge,Collapsible=props.Collapsible,
+Collapsed=props.Collapsed})group.Kind='ThemeManager'local themeDropdown=group:
+CreateDropdown({Title='Theme',Icon='lucide:layers',Options=Theme:GetThemes(),
+Selected=Theme.Current,ForgetState=true,OnChange=function(value)if value and
+value~=''then Theme:SetTheme(value)end end})local accentDropdown=group:
+CreateDropdown({Title='Accent',Icon='lucide:sparkles',Options=Theme:GetAccents()
+,Selected=Theme.AccentName or'Blue',ForgetState=true,OnChange=function(value)if
+value and value~=''then Theme:SetAccent(value)end end})local hexInput=group:
+CreateInput({Title='Custom Accent Hex',Placeholder='#0A84FF',Value='',Icon=
+'lucide:hash',ForgetState=true,OnChange=function(value)local trimmed=Util.Trim(
+value)if trimmed~=''then Theme:SetAccent(trimmed)end end})group:CreateButton({
+Title='Toggle Light / Dark',Icon='lucide:sun-moon',Variant='Secondary',OnClick=
+function()Theme:ToggleTheme()end})local conn=Theme.OnChange:Connect(function(
+newTheme)if themeDropdown and themeDropdown.Set then themeDropdown:Set(newTheme,
+true)end if accentDropdown and accentDropdown.Set and Theme.AccentName then
+accentDropdown:Set(Theme.AccentName,true)end end)if ctx.Window then ctx.Window:
+_Track(conn)end local origDestroy=group.Destroy function group:Destroy()if conn
+then conn:Disconnect()conn=nil end origDestroy(self)end group.ThemeDropdown=
+themeDropdown group.AccentDropdown=accentDropdown group.HexInput=hexInput return
+group end function Managers.ConfigManager(ctx,props)props=props or{}local window
+=ctx.Window local group=Containers.Groupbox(ctx,{Title=props.Title or
+'Config Manager',Icon=props.Icon or'lucide:save',Badge=props.Badge,Collapsible=
+props.Collapsible,Collapsed=props.Collapsed})group.Kind='ConfigManager'local
+selectedProfile=''local nameInput=group:CreateInput({Title='Profile Name',
+Placeholder='default',Value='',Icon='lucide:file-text',ForgetState=true})local
+profilesDropdown=group:CreateDropdown({Title='Saved Profiles',Icon=
+'lucide:folder',Options=window and window:ListConfigs()or{},Placeholder=
+'Select a profile',AllowNone=true,ForgetState=true,OnChange=function(value)
+selectedProfile=value or''end})local function RefreshProfiles()if window and
+profilesDropdown then profilesDropdown:Refresh(window:ListConfigs())end end
+local function ActiveName()local typed=Util.Trim(nameInput.Value or'')if typed~=
+''then return typed end if selectedProfile~=''then return selectedProfile end
+return nil end group:CreateButtonGroup({Actions={{Title='Save',Icon=
+'lucide:save',Style='Primary',OnClick=function()if not window then return end
+local name=ActiveName()local ok,err=window:Save(name)RefreshProfiles()window:
+Notify({Title=ok and'Config Saved'or'Save Failed',Content=ok and('Saved '..(name
+or'default config')..'.')or tostring(err),Variant=ok and'Success'or'Danger',
+Duration=3})end},{Title='Load',Icon='lucide:download',Style='Secondary',OnClick=
+function()if not window then return end local name=ActiveName()local ok,err=
+window:Load(name)window:Notify({Title=ok and'Config Loaded'or'Load Failed',
+Content=ok and('Loaded '..(name or'default config')..'.')or tostring(err),
+Variant=ok and'Success'or'Warning',Duration=3})end}}})group:CreateButtonGroup({
+Actions={{Title='Refresh',Icon='lucide:refresh',Style='Secondary',OnClick=
+function()RefreshProfiles()end},{Title='Delete',Icon='lucide:trash',Style=
+'Danger',OnClick=function()if not window then return end local name=ActiveName()
+if not name then return end window:DeleteConfig(name)selectedProfile=''
+RefreshProfiles()window:Notify({Title='Config Deleted',Content=
+'Removed profile '..name..'.',Variant='Info',Duration=3})end},{Title='Reset',
+Icon='lucide:rotate-ccw',Style='Ghost',OnClick=function()if window then window:
+Reset()window:Notify({Title='Defaults Restored',Content=
+'All controls reset to default values.',Variant='Info',Duration=3})end end}}})if
+window and window.Config then group:CreateToggle({Title='Auto Save',Icon=
+'lucide:zap',Value=window.Config.AutoSave==true,ForgetState=true,OnSwitch=
+function(enabled)window.Config.AutoSave=enabled end})end group.NameInput=
+nameInput group.ProfilesDropdown=profilesDropdown group.Refresh=RefreshProfiles
+return group end return Managers end function __FLINT_BUNDLE.C()local v=
+__FLINT_BUNDLE.cache.C if not v then v={c=__modImpl()}__FLINT_BUNDLE.cache.C=v
+end return v.c end end do local function __modImpl()local Anim=__FLINT_BUNDLE.k(
+)local Capabilities=__FLINT_BUNDLE.a()local Fonts=__FLINT_BUNDLE.b()local Haptic
+=__FLINT_BUNDLE.d()local Icon=__FLINT_BUNDLE.l()local Primitives=__FLINT_BUNDLE.
+m()local Signal=__FLINT_BUNDLE.f()local Theme=__FLINT_BUNDLE.j()local Section={}
+Section.__index=Section function Section.new(ctx,props)props=props or{}local
+window=ctx.Window local tab=ctx.Tab local self=setmetatable({Kind='Section',
+Title=props.Title or props.Name or'Section',Icon=props.Icon,Collapsible=props.
+Collapsible==true or props.Collapsed==true,Collapsed=props.Collapsed==true,
+DefaultValue=props.Collapsed==true,Window=window,Tab=tab,Host=ctx.Host or tab,
+OnChanged=Signal.new('SectionChanged'),_UserVisible=true,_SectionHidden=false},
+Section)self.Value=self.Collapsed self.value=self.Collapsed local
+initialCollapsed=self.Collapsed self.Flag=window:_ResolveFlag(props,self.Title,
+props.Flag,props.Save)local root=Primitives.Create('Frame',{Name='Section_'..
+self.Title,Size=UDim2.new(1,0,0,0),AutomaticSize=Enum.AutomaticSize.Y,
+BackgroundTransparency=1,BorderSizePixel=0,LayoutOrder=ctx.Order})self.Instance=
+root local header=Primitives.Create(self.Collapsible and'TextButton'or'Frame',{
+Name='Header',Parent=root,Size=UDim2.new(1,0,0,30),BackgroundTransparency=1,
+BorderSizePixel=0,Text='',AutoButtonColor=false,Active=self.Collapsible})self.
+Header=header Primitives.Create('UIPadding',{Parent=header,PaddingTop=UDim.new(0
+,6),PaddingBottom=UDim.new(0,2),PaddingLeft=UDim.new(0,4),PaddingRight=UDim.new(
+0,4)})Primitives.Create('UIListLayout',{Parent=header,FillDirection=Enum.
+FillDirection.Horizontal,SortOrder=Enum.SortOrder.LayoutOrder,VerticalAlignment=
+Enum.VerticalAlignment.Center,HorizontalAlignment=Enum.HorizontalAlignment.Left,
+Padding=UDim.new(0,6)})if self.Icon then local icon=Icon.Create({Parent=header,
+Icon=self.Icon,Size=14,Color='TextMuted',LayoutOrder=1,Name='SectionIcon'})self.
+IconHandle=icon end local label=Primitives.Create('TextLabel',{Name='Label',
+Parent=header,BackgroundTransparency=1,BorderSizePixel=0,Size=UDim2.new(0,0,1,0)
+,AutomaticSize=Enum.AutomaticSize.X,Text=string.upper(self.Title),TextSize=11,
+FontFace=Fonts.Get('SemiBold'),TextColor3=Color3.new(1,1,1),TextXAlignment=Enum.
+TextXAlignment.Left,TextYAlignment=Enum.TextYAlignment.Center,LayoutOrder=2})
+Theme:Bind(label,'TextColor3','TextMuted')self.Label=label if self.Collapsible
+then if Capabilities.UIFlexItem then local spacer=Primitives.Create('Frame',{
+Name='Spacer',Parent=header,BackgroundTransparency=1,Size=UDim2.new(0,0,1,0),
 LayoutOrder=3})Primitives.Create('UIFlexItem',{Parent=spacer,FlexMode=Enum.
 UIFlexMode.Fill})end local chevron=Icon.Create({Parent=header,Icon=
 'lucide:chevron-down',Size=14,Color='TextMuted',LayoutOrder=4,Name='Chevron'})
@@ -3795,8 +4062,8 @@ Section:Destroy()self._Destroyed=true self.OnChanged:DisconnectAll()if self.
 Window and self.Flag and self.Window._Registry[self.Flag]==self then self.Window
 ._Registry[self.Flag]=nil end if self.Instance then Theme:Cleanup(self.Instance)
 if self.Instance.Parent then self.Instance:Destroy()end end end return Section
-end function __FLINT_BUNDLE.B()local v=__FLINT_BUNDLE.cache.B if not v then v={c
-=__modImpl()}__FLINT_BUNDLE.cache.B=v end return v.c end end do local function
+end function __FLINT_BUNDLE.D()local v=__FLINT_BUNDLE.cache.D if not v then v={c
+=__modImpl()}__FLINT_BUNDLE.cache.D=v end return v.c end end do local function
 __modImpl()local Anim=__FLINT_BUNDLE.k()local Haptic=__FLINT_BUNDLE.d()local
 Pointer=__FLINT_BUNDLE.q()local Primitives=__FLINT_BUNDLE.m()local Theme=
 __FLINT_BUNDLE.j()local Util=__FLINT_BUNDLE.h()local Base=__FLINT_BUNDLE.r()
@@ -3833,58 +4100,58 @@ Color3.new(1,1,1),BackgroundTransparency=0,BorderSizePixel=0,Active=false})
 Primitives.Corner(rail,999)Theme:Bind(rail,'BackgroundColor3','Track')local fill
 =Primitives.Create('Frame',{Name='Fill',Parent=rail,Size=UDim2.new(0,0,1,0),
 BackgroundColor3=Color3.new(1,1,1),BackgroundTransparency=0,BorderSizePixel=0,
-Active=false,ZIndex=2})Primitives.Corner(fill,999)Theme:Bind(fill,
-'BackgroundColor3','Accent')Primitives.Gradient(fill,'Accent','Accent2',0)local
-knob=Primitives.Create('Frame',{Name='Knob',Parent=body,Size=UDim2.fromOffset(20
-,20),AnchorPoint=Vector2.new(0.5,0.5),Position=UDim2.new(0,0,0.5,0),
-BackgroundColor3=Color3.new(1,1,1),BackgroundTransparency=0,BorderSizePixel=0,
-ZIndex=4})Primitives.Corner(knob,999)Theme:Bind(knob,'BackgroundColor3','Knob')
-local knobStroke=Primitives.Stroke(knob,'AccentBorder',2,0)Primitives.Shadow(
-knob,'Accent',14,0,0,0,0.35)local knobScale=Primitives.Create('UIScale',{Parent=
-knob,Scale=1})self.Rail=rail self.Fill=fill self.Knob=knob self.KnobStroke=
-knobStroke self.KnobScale=knobScale local hitbox=Primitives.Create('TextButton',
-{Name='SliderHit',Parent=body,Size=UDim2.fromScale(1,1),BackgroundTransparency=1
-,BorderSizePixel=0,Text='',AutoButtonColor=false,ZIndex=6})self.Hitbox=hitbox
-local function Ratio()local spanValue=self.Max-self.Min if spanValue<=0 then
-return 0 end return math.clamp((self.Value-self.Min)/spanValue,0,1)end function
-self:_ReadoutText()if typeof(self.Format)=='function'then local ok,formatted=
-pcall(self.Format,self.Value,self.Min,self.Max)if ok and typeof(formatted)==
-'string'then return formatted end end return Util.FormatNumber(self.Value,self.
-Decimals)..self.Suffix end function self:_ApplyVisual(animate,fast)local ratio=
-Ratio()local targetSize=UDim2.new(ratio,0,1,0)local targetPosition=UDim2.new(
-ratio,0,0.5,0)if animate then local duration=fast and 0.05 or 0.16 Anim.Tween(
-fill,duration,{Size=targetSize},Enum.EasingStyle.Quint,Enum.EasingDirection.Out)
-Anim.Tween(knob,duration,{Position=targetPosition},Enum.EasingStyle.Quint,Enum.
-EasingDirection.Out)else fill.Size=targetSize knob.Position=targetPosition end
-valueLabel.Text=self:_ReadoutText()end function self:_ValueFromX(x,animate,fast)
-local trackPosition=body.AbsolutePosition local trackSize=body.AbsoluteSize if
-trackSize.X<=0 then return false end local ratio=math.clamp((x-trackPosition.X)/
-trackSize.X,0,1)local raw=self.Min+ratio*(self.Max-self.Min)local nextValue=Util
-.RoundToStep(raw,self.Min,self.Max,self.Step)if nextValue==self.Value then self:
-_ApplyVisual(animate,fast)return false end self.Value=nextValue self.value=
-nextValue self:_ApplyVisual(animate,fast)Base.Notify(self,false,self.Dragging)
-return true end local drag drag=Pointer.Bind({Target=hitbox,CanStart=function()
-return self.Enabled end,Start=function(_,cursor)if not self.Enabled then return
-end self.Dragging=true Anim.Scale(knobScale,1.18,0.16,Enum.EasingStyle.Back,Enum
-.EasingDirection.Out)Anim.Tween(knobStroke,0.16,{Thickness=2.5})self:
-_ValueFromX(cursor.X,true,true)end,Move=function(cursor)if not self.Enabled or
-not self.Dragging then return end self:_ValueFromX(cursor.X,true,true)end,End=
-function()if not self.Dragging then return end self.Dragging=false Haptic.Click(
-)Anim.Scale(knobScale,1,0.2,Enum.EasingStyle.Back,Enum.EasingDirection.Out)Anim.
-Tween(knobStroke,0.16,{Thickness=2})self:_ApplyVisual(true,false)Base.Notify(
-self,false,false)end,Cancel=function()if self.Dragging then self.Dragging=false
-Anim.Scale(knobScale,1,0.2)end end})self._Drag=drag if self.Window then self.
-Window:_Track({Disconnect=function()drag.Disconnect()end})end hitbox.MouseEnter:
-Connect(function()if self.Enabled and not self.Dragging then Anim.Scale(
-knobScale,1.1,0.16)end end)hitbox.MouseLeave:Connect(function()if not self.
-Dragging then Anim.Scale(knobScale,1,0.16)end end)function self:Set(value,silent
-,dragging)local nextValue=Util.RoundToStep(tonumber(value)or self.Min,self.Min,
-self.Max,self.Step)local changed=nextValue~=self.Value self.Value=nextValue self
-.value=nextValue self:_ApplyVisual(true,false)if changed or not silent then Base
-.Notify(self,silent,dragging==true)end return self end function self:SetMin(
-value)value=tonumber(value)if not Util.IsFinite(value)then return self end self.
-Min=math.min(value,self.Max-self.Step)self.Value=Util.RoundToStep(self.Value,
-self.Min,self.Max,self.Step)self.value=self.Value self:_ApplyVisual(false,false)
+Active=false,ZIndex=2})Primitives.Corner(fill,999)Primitives.GradientFill(fill,
+'Accent','Accent2',0)local knob=Primitives.Create('Frame',{Name='Knob',Parent=
+body,Size=UDim2.fromOffset(20,20),AnchorPoint=Vector2.new(0.5,0.5),Position=
+UDim2.new(0,0,0.5,0),BackgroundColor3=Color3.new(1,1,1),BackgroundTransparency=0
+,BorderSizePixel=0,ZIndex=4})Primitives.Corner(knob,999)Theme:Bind(knob,
+'BackgroundColor3','Knob')local knobStroke=Primitives.Stroke(knob,'AccentBorder'
+,2,0)Primitives.Shadow(knob,'Accent',14,0,0,0,0.35)local knobScale=Primitives.
+Create('UIScale',{Parent=knob,Scale=1})self.Rail=rail self.Fill=fill self.Knob=
+knob self.KnobStroke=knobStroke self.KnobScale=knobScale local hitbox=Primitives
+.Create('TextButton',{Name='SliderHit',Parent=body,Size=UDim2.fromScale(1,1),
+BackgroundTransparency=1,BorderSizePixel=0,Text='',AutoButtonColor=false,ZIndex=
+6})self.Hitbox=hitbox local function Ratio()local spanValue=self.Max-self.Min if
+spanValue<=0 then return 0 end return math.clamp((self.Value-self.Min)/spanValue
+,0,1)end function self:_ReadoutText()if typeof(self.Format)=='function'then
+local ok,formatted=pcall(self.Format,self.Value,self.Min,self.Max)if ok and
+typeof(formatted)=='string'then return formatted end end return Util.
+FormatNumber(self.Value,self.Decimals)..self.Suffix end function self:
+_ApplyVisual(animate,fast)local ratio=Ratio()local targetSize=UDim2.new(ratio,0,
+1,0)local targetPosition=UDim2.new(ratio,0,0.5,0)if animate then local duration=
+fast and 0.05 or 0.16 Anim.Tween(fill,duration,{Size=targetSize},Enum.
+EasingStyle.Quint,Enum.EasingDirection.Out)Anim.Tween(knob,duration,{Position=
+targetPosition},Enum.EasingStyle.Quint,Enum.EasingDirection.Out)else fill.Size=
+targetSize knob.Position=targetPosition end valueLabel.Text=self:_ReadoutText()
+end function self:_ValueFromX(x,animate,fast)local trackPosition=body.
+AbsolutePosition local trackSize=body.AbsoluteSize if trackSize.X<=0 then return
+false end local ratio=math.clamp((x-trackPosition.X)/trackSize.X,0,1)local raw=
+self.Min+ratio*(self.Max-self.Min)local nextValue=Util.RoundToStep(raw,self.Min,
+self.Max,self.Step)if nextValue==self.Value then self:_ApplyVisual(animate,fast)
+return false end self.Value=nextValue self.value=nextValue self:_ApplyVisual(
+animate,fast)Base.Notify(self,false,self.Dragging)return true end local drag
+drag=Pointer.Bind({Target=hitbox,CanStart=function()return self.Enabled end,
+Start=function(_,cursor)if not self.Enabled then return end self.Dragging=true
+Anim.Scale(knobScale,1.18,0.16,Enum.EasingStyle.Back,Enum.EasingDirection.Out)
+Anim.Tween(knobStroke,0.16,{Thickness=2.5})self:_ValueFromX(cursor.X,true,true)
+end,Move=function(cursor)if not self.Enabled or not self.Dragging then return
+end self:_ValueFromX(cursor.X,true,true)end,End=function()if not self.Dragging
+then return end self.Dragging=false Haptic.Click()Anim.Scale(knobScale,1,0.2,
+Enum.EasingStyle.Back,Enum.EasingDirection.Out)Anim.Tween(knobStroke,0.16,{
+Thickness=2})self:_ApplyVisual(true,false)Base.Notify(self,false,false)end,
+Cancel=function()if self.Dragging then self.Dragging=false Anim.Scale(knobScale,
+1,0.2)end end})self._Drag=drag if self.Window then self.Window:_Track({
+Disconnect=function()drag.Disconnect()end})end hitbox.MouseEnter:Connect(
+function()if self.Enabled and not self.Dragging then Anim.Scale(knobScale,1.1,
+0.16)end end)hitbox.MouseLeave:Connect(function()if not self.Dragging then Anim.
+Scale(knobScale,1,0.16)end end)function self:Set(value,silent,dragging)local
+nextValue=Util.RoundToStep(tonumber(value)or self.Min,self.Min,self.Max,self.
+Step)local changed=nextValue~=self.Value self.Value=nextValue self.value=
+nextValue self:_ApplyVisual(true,false)if changed or not silent then Base.
+Notify(self,silent,dragging==true)end return self end function self:SetMin(value
+)value=tonumber(value)if not Util.IsFinite(value)then return self end self.Min=
+math.min(value,self.Max-self.Step)self.Value=Util.RoundToStep(self.Value,self.
+Min,self.Max,self.Step)self.value=self.Value self:_ApplyVisual(false,false)
 return self end function self:SetMax(value)value=tonumber(value)if not Util.
 IsFinite(value)then return self end self.Max=math.max(value,self.Min+self.Step)
 self.Value=Util.RoundToStep(self.Value,self.Min,self.Max,self.Step)self.value=
@@ -3896,8 +4163,8 @@ enabled)hitbox.Active=enabled hitbox.Visible=enabled self:_ApplyVisual(false,
 false)end function self:Destroy()if self._Drag then self._Drag.Disconnect()end
 Base.Destroy(self)end self:_ApplyVisual(false,false)Base.Dim(self,not self.
 Enabled)Base.Register(self)return self end return Slider end function
-__FLINT_BUNDLE.C()local v=__FLINT_BUNDLE.cache.C if not v then v={c=__modImpl()}
-__FLINT_BUNDLE.cache.C=v end return v.c end end do local function __modImpl()
+__FLINT_BUNDLE.E()local v=__FLINT_BUNDLE.cache.E if not v then v={c=__modImpl()}
+__FLINT_BUNDLE.cache.E=v end return v.c end end do local function __modImpl()
 local Anim=__FLINT_BUNDLE.k()local Haptic=__FLINT_BUNDLE.d()local Primitives=
 __FLINT_BUNDLE.m()local Theme=__FLINT_BUNDLE.j()local Base=__FLINT_BUNDLE.r()
 local Toggle={}Toggle.__index=Toggle function Toggle.new(ctx,props)props=props
@@ -3940,40 +4207,49 @@ Connect(function()self:_ApplyState(false)end)if self.Window then self.Window:
 _Track(self._ThemeConnection)end self:_ApplyState(false)card.Instance.Activated:
 Connect(function()if not self.Enabled then return end self:Toggle()end)Base.Dim(
 self,not self.Enabled)Base.Register(self)return self end return Toggle end
-function __FLINT_BUNDLE.D()local v=__FLINT_BUNDLE.cache.D if not v then v={c=
-__modImpl()}__FLINT_BUNDLE.cache.D=v end return v.c end end do local function
+function __FLINT_BUNDLE.F()local v=__FLINT_BUNDLE.cache.F if not v then v={c=
+__modImpl()}__FLINT_BUNDLE.cache.F=v end return v.c end end do local function
 __modImpl()local Actions=__FLINT_BUNDLE.s()local Checkbox=__FLINT_BUNDLE.t()
-local Colorpicker=__FLINT_BUNDLE.u()local Display=__FLINT_BUNDLE.v()local
-Dropdown=__FLINT_BUNDLE.w()local Extras=__FLINT_BUNDLE.x()local Input=
-__FLINT_BUNDLE.y()local Keybind=__FLINT_BUNDLE.z()local Layout=__FLINT_BUNDLE.A(
-)local Section=__FLINT_BUNDLE.B()local Slider=__FLINT_BUNDLE.C()local Toggle=
-__FLINT_BUNDLE.D()return{Section=Section.new,Paragraph=Display.Paragraph,Label=
-Display.Label,Divider=Display.Divider,Space=Display.Space,Badge=Display.Badge,
-Stat=Display.Stat,Progress=Display.Progress,Code=Display.Code,Console=Display.
-Console,Image=Display.Image,Viewport=Display.Viewport,Button=Actions.Button,
-ButtonGroup=Actions.ButtonGroup,Custom=Actions.Custom,Toggle=Toggle.new,Checkbox
-=Checkbox.new,Slider=Slider.new,Input=Input.new,Colorpicker=Colorpicker.new,
-Keybind=Keybind.new,Dropdown=Dropdown.new,Accordion=Layout.Accordion,Group=
-Layout.Group,HStack=Layout.HStack,VStack=Layout.VStack,Segmented=Extras.
+local Colorpicker=__FLINT_BUNDLE.u()local Containers=__FLINT_BUNDLE.w()local
+Display=__FLINT_BUNDLE.x()local Dropdown=__FLINT_BUNDLE.y()local Extras=
+__FLINT_BUNDLE.z()local Input=__FLINT_BUNDLE.A()local Keybind=__FLINT_BUNDLE.B()
+local Layout=__FLINT_BUNDLE.v()local Managers=__FLINT_BUNDLE.C()local Section=
+__FLINT_BUNDLE.D()local Slider=__FLINT_BUNDLE.E()local Toggle=__FLINT_BUNDLE.F()
+local function MultiDropdown(ctx,props)local p=props and table.clone(props)or{}p
+.Multi=true return Dropdown.new(ctx,p)end return{Section=Section.new,Paragraph=
+Display.Paragraph,Label=Display.Label,Divider=Display.Divider,Separator=Display.
+Divider,Space=Display.Space,Badge=Display.Badge,Stat=Display.Stat,Progress=
+Display.Progress,Code=Display.Code,Console=Display.Console,Image=Display.Image,
+Viewport=Display.Viewport,Button=Actions.Button,ButtonGroup=Actions.ButtonGroup,
+Custom=Actions.Custom,Toggle=Toggle.new,Checkbox=Checkbox.new,Slider=Slider.new,
+Input=Input.new,Textbox=Input.new,Colorpicker=Colorpicker.new,Keybind=Keybind.
+new,Dropdown=Dropdown.new,MultiDropdown=MultiDropdown,Accordion=Layout.Accordion
+,Group=Layout.Group,Groupbox=Containers.Groupbox,ScrollingFrame=Containers.
+ScrollingFrame,HStack=Layout.HStack,VStack=Layout.VStack,Segmented=Extras.
 Segmented,Chips=Extras.Chips,Stepper=Extras.Stepper,Callout=Extras.Callout,
 KeyValue=Extras.KeyValue,RangeSlider=Extras.RangeSlider,Sparkline=Extras.
-Sparkline}end function __FLINT_BUNDLE.E()local v=__FLINT_BUNDLE.cache.E if not v
-then v={c=__modImpl()}__FLINT_BUNDLE.cache.E=v end return v.c end end do
-local function __modImpl()local Anim=__FLINT_BUNDLE.k()local Fonts=
-__FLINT_BUNDLE.b()local Haptic=__FLINT_BUNDLE.d()local Icon=__FLINT_BUNDLE.l()
-local Primitives=__FLINT_BUNDLE.m()local Signal=__FLINT_BUNDLE.f()local Theme=
-__FLINT_BUNDLE.j()local Util=__FLINT_BUNDLE.h()local Elements=__FLINT_BUNDLE.E()
-local Tab={}Tab.__index=Tab local methodMap={{'Section','Section'},{'Paragraph',
-'Paragraph'},{'Text','Paragraph'},{'Label','Label'},{'Divider','Divider'},{
-'Space','Space'},{'Badge','Badge'},{'Stat','Stat'},{'Progress','Progress'},{
-'Code','Code'},{'Console','Console'},{'Image','Image'},{'Viewport','Viewport'},{
-'Button','Button'},{'ButtonGroup','ButtonGroup'},{'Custom','Custom'},{'Switch',
-'Toggle'},{'Toggle','Toggle'},{'Checkbox','Checkbox'},{'Slider','Slider'},{
-'Input','Input'},{'Colorpicker','Colorpicker'},{'ColorPicker','Colorpicker'},{
-'Keybind','Keybind'},{'Dropdown','Dropdown'},{'Accordion','Accordion'},{'Group',
-'Group'},{'HStack','HStack'},{'VStack','VStack'},{'Segmented','Segmented'},{
-'Chips','Chips'},{'Stepper','Stepper'},{'Callout','Callout'},{'KeyValue',
-'KeyValue'},{'RangeSlider','RangeSlider'},{'Sparkline','Sparkline'}}
+Sparkline,SearchBar=Managers.SearchBar,ConfigManager=Managers.ConfigManager,
+ThemeManager=Managers.ThemeManager}end function __FLINT_BUNDLE.G()local v=
+__FLINT_BUNDLE.cache.G if not v then v={c=__modImpl()}__FLINT_BUNDLE.cache.G=v
+end return v.c end end do local function __modImpl()local Anim=__FLINT_BUNDLE.k(
+)local Fonts=__FLINT_BUNDLE.b()local Haptic=__FLINT_BUNDLE.d()local Icon=
+__FLINT_BUNDLE.l()local Primitives=__FLINT_BUNDLE.m()local Signal=__FLINT_BUNDLE
+.f()local Theme=__FLINT_BUNDLE.j()local Util=__FLINT_BUNDLE.h()local Elements=
+__FLINT_BUNDLE.G()local Tab={}Tab.__index=Tab local methodMap={{'Section',
+'Section'},{'Paragraph','Paragraph'},{'Text','Paragraph'},{'Label','Label'},{
+'Divider','Divider'},{'Separator','Divider'},{'Space','Space'},{'Badge','Badge'}
+,{'Stat','Stat'},{'Progress','Progress'},{'Code','Code'},{'Console','Console'},{
+'Image','Image'},{'Viewport','Viewport'},{'Button','Button'},{'ButtonGroup',
+'ButtonGroup'},{'Custom','Custom'},{'Switch','Toggle'},{'Toggle','Toggle'},{
+'Checkbox','Checkbox'},{'Slider','Slider'},{'Input','Input'},{'Textbox','Input'}
+,{'Colorpicker','Colorpicker'},{'ColorPicker','Colorpicker'},{'Keybind',
+'Keybind'},{'Dropdown','Dropdown'},{'MultiDropdown','MultiDropdown'},{
+'Accordion','Accordion'},{'Group','Group'},{'Groupbox','Groupbox'},{
+'ScrollingFrame','ScrollingFrame'},{'ScrollFrame','ScrollingFrame'},{'HStack',
+'HStack'},{'VStack','VStack'},{'Segmented','Segmented'},{'Chips','Chips'},{
+'Stepper','Stepper'},{'Callout','Callout'},{'KeyValue','KeyValue'},{
+'RangeSlider','RangeSlider'},{'Sparkline','Sparkline'},{'SearchBar','SearchBar'}
+,{'ConfigManager','ConfigManager'},{'ThemeManager','ThemeManager'}}
 local function ResolveKind(kind)if kind=='Switch'then return'Toggle'elseif kind
 =='Text'then return'Paragraph'elseif kind=='ColorPicker'then return'Colorpicker'
 end return kind end function Tab.new(window,props)props=props or{}local self=
@@ -4193,23 +4469,146 @@ Clear()for i=#self.Elements,1,-1 do local element=self.Elements[i]if element and
 element.Destroy then element:Destroy()end end table.clear(self.Elements)if self.
 Window and self.Window.AllElements then for i=#self.Window.AllElements,1,-1 do
 if self.Window.AllElements[i].Tab==self then table.remove(self.Window.
-AllElements,i)end end end self._NextOrder=0 return self end function Tab:Destroy
-()if self._ThemeConnection then self._ThemeConnection:Disconnect()self.
-_ThemeConnection=nil end self.OnSelect:DisconnectAll()for _,element in self.
-Elements do if element.Destroy then element:Destroy()end end table.clear(self.
-Elements)if self.Item then Theme:Cleanup(self.Item)self.Item:Destroy()self.Item=
-nil end if self.Page then Theme:Cleanup(self.Page)self.Page:Destroy()self.Page=
-nil end end function Tab:Remove()self.Window:_RemoveTab(self)end return Tab end
-function __FLINT_BUNDLE.F()local v=__FLINT_BUNDLE.cache.F if not v then v={c=
-__modImpl()}__FLINT_BUNDLE.cache.F=v end return v.c end end do local function
-__modImpl()local Anim=__FLINT_BUNDLE.k()local Capabilities=__FLINT_BUNDLE.a()
-local Config=__FLINT_BUNDLE.p()local Filesystem=__FLINT_BUNDLE.e()local Fonts=
-__FLINT_BUNDLE.b()local Haptic=__FLINT_BUNDLE.d()local Icon=__FLINT_BUNDLE.l()
-local Pointer=__FLINT_BUNDLE.q()local Services=__FLINT_BUNDLE.c()local Theme=
-__FLINT_BUNDLE.j()local Util=__FLINT_BUNDLE.h()local Primitives=__FLINT_BUNDLE.
-m()local Tab=__FLINT_BUNDLE.F()local Window={}Window.__index=Window local
-kindIcons={Section='lucide:list',Paragraph='lucide:align-left',Label=
-'lucide:type',Divider='lucide:minus',Space='lucide:move-vertical',Badge=
+AllElements,i)end end end self._NextOrder=0 return self end function Tab:
+CreateSubTab(props)props=props or{}local tab=self if not self._SubTabs then self
+._SubTabs={}self._SelectedSubTab=nil local bar=Primitives.Create('Frame',{Name=
+'SubTabBar',Parent=self.Scroll,Size=UDim2.new(1,0,0,38),BackgroundColor3=Color3.
+new(1,1,1),BackgroundTransparency=0,BorderSizePixel=0,LayoutOrder=2})Primitives.
+Corner(bar,12)Theme:Bind(bar,'BackgroundColor3','Field')Primitives.Stroke(bar,
+'FieldBorder',1,0)Primitives.Create('UIPadding',{Parent=bar,PaddingTop=UDim.new(
+0,3),PaddingBottom=UDim.new(0,3),PaddingLeft=UDim.new(0,3),PaddingRight=UDim.
+new(0,3)})local track=Primitives.Create('Frame',{Name='Track',Parent=bar,Size=
+UDim2.fromScale(1,1),BackgroundTransparency=1,BorderSizePixel=0})local indicator
+=Primitives.Create('Frame',{Name='Indicator',Parent=track,Size=UDim2.new(1,0,1,0
+),Position=UDim2.fromScale(0,0),BackgroundColor3=Color3.new(1,1,1),
+BackgroundTransparency=0,BorderSizePixel=0,ZIndex=2})Primitives.Corner(indicator
+,9)Primitives.GradientFill(indicator,'Accent','Accent2',90)Primitives.Shadow(
+indicator,'Accent',10,2,0,0,0.55)local buttonsRow=Primitives.Create('Frame',{
+Name='Buttons',Parent=track,Size=UDim2.fromScale(1,1),BackgroundTransparency=1,
+BorderSizePixel=0,ZIndex=3})local pagesHolder=Primitives.Create('Frame',{Name=
+'SubTabPages',Parent=self.Scroll,Size=UDim2.new(1,0,0,0),AutomaticSize=Enum.
+AutomaticSize.Y,BackgroundTransparency=1,BorderSizePixel=0,LayoutOrder=3})self.
+_SubTabBar=bar self._SubTabButtonsRow=buttonsRow self._SubTabIndicator=indicator
+self._SubTabPages=pagesHolder end local titleText=tostring(props.Title or props.
+Name or('SubTab '..tostring(#self._SubTabs+1)))local page=Primitives.Create(
+'Frame',{Name='SubPage_'..titleText,Parent=self._SubTabPages,Size=UDim2.new(1,0,
+0,0),AutomaticSize=Enum.AutomaticSize.Y,BackgroundTransparency=1,BorderSizePixel
+=0,Visible=false})Primitives.Create('UIListLayout',{Parent=page,FillDirection=
+Enum.FillDirection.Vertical,SortOrder=Enum.SortOrder.LayoutOrder,
+HorizontalAlignment=Enum.HorizontalAlignment.Left,Padding=UDim.new(0,8)})local
+button=Primitives.Create('TextButton',{Name='SubTabBtn_'..titleText,Parent=self.
+_SubTabButtonsRow,Size=UDim2.new(1,0,1,0),BackgroundTransparency=1,
+BorderSizePixel=0,Text='',AutoButtonColor=false,ZIndex=4})local inner=Primitives
+.Create('Frame',{Name='Inner',Parent=button,Size=UDim2.fromScale(1,1),
+BackgroundTransparency=1,BorderSizePixel=0,ZIndex=4})Primitives.Create(
+'UIListLayout',{Parent=inner,FillDirection=Enum.FillDirection.Horizontal,
+SortOrder=Enum.SortOrder.LayoutOrder,HorizontalAlignment=Enum.
+HorizontalAlignment.Center,VerticalAlignment=Enum.VerticalAlignment.Center,
+Padding=UDim.new(0,5)})local iconHandle=nil if props.Icon then iconHandle=Icon.
+Create({Parent=inner,Icon=props.Icon,Size=14,Color='TextSecondary',LayoutOrder=1
+})iconHandle.Instance.ZIndex=5 end local label=Primitives.Create('TextLabel',{
+Name='Label',Parent=inner,BackgroundTransparency=1,BorderSizePixel=0,Size=UDim2.
+new(0,0,1,0),AutomaticSize=Enum.AutomaticSize.X,Text=titleText,TextSize=12,
+FontFace=Fonts.Get('SemiBold'),TextColor3=Color3.new(1,1,1),LayoutOrder=2,ZIndex
+=5})Theme:Bind(label,'TextColor3','TextSecondary')local subTab={Kind='SubTab',
+Title=titleText,Icon=props.Icon,Tab=tab,Window=tab.Window,Parent=page,Page=page,
+ButtonFrame=button,TitleLabel=label,IconView=iconHandle,Elements={},Selected=
+false,OnSelect=Signal.new('SubTabSelect'),_NextOrder=0}function subTab:_Add(
+elementKind,properties)properties=properties or{}properties.LayoutOrder=
+properties.LayoutOrder or self._NextOrder self._NextOrder+=10 local element=tab:
+_AddTo(self,elementKind,properties)if element then self.Elements[#self.Elements+
+1]=element end return element end function subTab:_RefreshVisibility()local
+collapsed=false for _,element in self.Elements do if element.Kind=='Section'then
+collapsed=element.Collapsed==true if element.SetSectionHidden then element:
+SetSectionHidden(false)end elseif element.SetSectionHidden then element:
+SetSectionHidden(collapsed)end if element._RefreshVisibility and element~=self
+then element:_RefreshVisibility()end end end for _,pair in methodMap do local
+name,kind=pair[1],pair[2]local method=function(s,properties)return s:_Add(kind,
+properties or{})end subTab[name]=method subTab['Create'..name]=method end
+local function LayoutSubTabs(animate)local count=#tab._SubTabs if count==0 then
+return end local selectedIdx=1 for idx,st in tab._SubTabs do st.ButtonFrame.Size
+=UDim2.new(1/count,0,1,0)st.ButtonFrame.Position=UDim2.new((idx-1)/count,0,0,0)
+local isSel=st==tab._SelectedSubTab if isSel then selectedIdx=idx end local
+token=isSel and'TextOnAccent'or'TextSecondary'Theme:Bind(st.TitleLabel,
+'TextColor3',token)if st.IconView then st.IconView:SetColor(token)end end local
+targetSize=UDim2.new(1/count,0,1,0)local targetPos=UDim2.new((selectedIdx-1)/
+count,0,0,0)if animate then Anim.Tween(tab._SubTabIndicator,0.22,{Size=
+targetSize,Position=targetPos},Enum.EasingStyle.Quint,Enum.EasingDirection.Out)
+else tab._SubTabIndicator.Size=targetSize tab._SubTabIndicator.Position=
+targetPos end end function subTab:Select(noAnimation)if tab._SelectedSubTab==
+self then return self end for _,other in tab._SubTabs do other.Selected=other==
+self other.Page.Visible=other==self end tab._SelectedSubTab=self LayoutSubTabs(
+not noAnimation)if not noAnimation then Haptic.Click()end self.OnSelect:Fire(
+true)return self end button.Activated:Connect(function()subTab:Select(false)end)
+function subTab:Destroy()for _,element in self.Elements do if element.Destroy
+then element:Destroy()end end table.clear(self.Elements)self.OnSelect:
+DisconnectAll()if self.Page then Theme:Cleanup(self.Page)if self.Page.Parent
+then self.Page:Destroy()end self.Page=nil end end tab._SubTabs[#tab._SubTabs+1]=
+subTab if not tab._SelectedSubTab then subTab:Select(true)else LayoutSubTabs(
+false)end return subTab end function Tab:SubTab(props)return self:CreateSubTab(
+props)end function Tab:Destroy()if self._ThemeConnection then self.
+_ThemeConnection:Disconnect()self._ThemeConnection=nil end self.OnSelect:
+DisconnectAll()for _,element in self.Elements do if element.Destroy then element
+:Destroy()end end table.clear(self.Elements)if self._SubTabs then for _,subTab
+in self._SubTabs do if subTab.Destroy then subTab:Destroy()end end table.clear(
+self._SubTabs)self._SubTabs=nil self._SelectedSubTab=nil end if self.Item then
+Theme:Cleanup(self.Item)self.Item:Destroy()self.Item=nil end if self.Page then
+Theme:Cleanup(self.Page)self.Page:Destroy()self.Page=nil end end function Tab:
+Remove()self.Window:_RemoveTab(self)end return Tab end function __FLINT_BUNDLE.H
+()local v=__FLINT_BUNDLE.cache.H if not v then v={c=__modImpl()}__FLINT_BUNDLE.
+cache.H=v end return v.c end end do local function __modImpl()local Anim=
+__FLINT_BUNDLE.k()local Fonts=__FLINT_BUNDLE.b()local Primitives=__FLINT_BUNDLE.
+m()local Services=__FLINT_BUNDLE.c()local Theme=__FLINT_BUNDLE.j()local Tooltip=
+{}Tooltip.__index=Tooltip function Tooltip.new(screenGui)local self=
+setmetatable({ScreenGui=screenGui,Frame=nil,Label=nil,Scale=nil,_Token=0,
+_ActiveTarget=nil,_Visible=false},Tooltip)local frame=Primitives.Create('Frame',
+{Name='FlintUI_Tooltip',Parent=screenGui,Size=UDim2.new(0,0,0,0),AutomaticSize=
+Enum.AutomaticSize.XY,BackgroundColor3=Color3.new(1,1,1),BackgroundTransparency=
+0,BorderSizePixel=0,Visible=false,ZIndex=9500})Primitives.Corner(frame,10)Theme:
+Bind(frame,'BackgroundColor3','Tooltip')Primitives.Stroke(frame,'CardBorder',1,0
+)Primitives.TopHighlight(frame,20,0.5,9501)Primitives.Shadow(frame,'Shadow',20,8
+,-4,-4,0.25)Primitives.Create('UIPadding',{Parent=frame,PaddingTop=UDim.new(0,6)
+,PaddingBottom=UDim.new(0,6),PaddingLeft=UDim.new(0,10),PaddingRight=UDim.new(0,
+10)})Primitives.Create('UISizeConstraint',{Parent=frame,MaxSize=Vector2.new(260,
+140)})local scale=Primitives.Create('UIScale',{Parent=frame,Scale=0.94})local
+label=Primitives.Create('TextLabel',{Name='Text',Parent=frame,
+BackgroundTransparency=1,BorderSizePixel=0,Size=UDim2.new(0,0,0,0),AutomaticSize
+=Enum.AutomaticSize.XY,Text='',TextSize=12,FontFace=Fonts.Get('Medium'),
+TextColor3=Color3.new(1,1,1),TextXAlignment=Enum.TextXAlignment.Left,
+TextYAlignment=Enum.TextYAlignment.Center,TextWrapped=true,ZIndex=9502})Theme:
+Bind(label,'TextColor3','TooltipText')self.Frame=frame self.Label=label self.
+Scale=scale return self end function Tooltip:Show(target,text)if not self.Frame
+or not text or text==''then return end self._Token+=1 local token=self._Token
+self._ActiveTarget=target self.Label.Text=tostring(text)task.delay(0.28,function
+()if self._Token~=token or self._ActiveTarget~=target or not self.Frame or not
+self.Frame.Parent then return end local vp=Services.Viewport()local mouseOk,
+mouse=pcall(function()return Services.UserInputService:GetMouseLocation()end)
+local posX=(mouseOk and mouse and mouse.X or 200)+14 local posY=(mouseOk and
+mouse and mouse.Y or 200)+18 if posX+260>vp.X-12 then posX=math.max(12,vp.X-272)
+end if posY+60>vp.Y-12 then posY=math.max(12,posY-64)end self.Frame.Position=
+UDim2.fromOffset(posX,posY)self.Frame.Visible=true self._Visible=true self.Scale
+.Scale=0.94 Anim.Scale(self.Scale,1,0.16,Enum.EasingStyle.Back,Enum.
+EasingDirection.Out)end)end function Tooltip:Hide(target)if target~=nil and self
+._ActiveTarget~=target then return end self._Token+=1 self._ActiveTarget=nil
+self._Visible=false if self.Frame then self.Frame.Visible=false end end function
+Tooltip:Attach(target,textProvider)if not target then return nil end local
+enterConn=target.MouseEnter:Connect(function()local text=typeof(textProvider)==
+'function'and textProvider()or textProvider if text and text~=''then self:Show(
+target,text)end end)local leaveConn=target.MouseLeave:Connect(function()self:
+Hide(target)end)return{Disconnect=function()enterConn:Disconnect()leaveConn:
+Disconnect()self:Hide(target)end}end function Tooltip:Destroy()self:Hide()if
+self.Frame then Theme:Cleanup(self.Frame)if self.Frame.Parent then self.Frame:
+Destroy()end self.Frame=nil end end return Tooltip end function __FLINT_BUNDLE.I
+()local v=__FLINT_BUNDLE.cache.I if not v then v={c=__modImpl()}__FLINT_BUNDLE.
+cache.I=v end return v.c end end do local function __modImpl()local Anim=
+__FLINT_BUNDLE.k()local Capabilities=__FLINT_BUNDLE.a()local Config=
+__FLINT_BUNDLE.p()local Filesystem=__FLINT_BUNDLE.e()local Fonts=__FLINT_BUNDLE.
+b()local Haptic=__FLINT_BUNDLE.d()local Icon=__FLINT_BUNDLE.l()local Pointer=
+__FLINT_BUNDLE.q()local Services=__FLINT_BUNDLE.c()local Theme=__FLINT_BUNDLE.j(
+)local Util=__FLINT_BUNDLE.h()local Primitives=__FLINT_BUNDLE.m()local Tab=
+__FLINT_BUNDLE.H()local Tooltip=__FLINT_BUNDLE.I()local Window={}Window.__index=
+Window local kindIcons={Section='lucide:list',Paragraph='lucide:align-left',
+Label='lucide:type',Divider='lucide:minus',Space='lucide:move-vertical',Badge=
 'lucide:tag',Stat='lucide:bar-chart-3',Progress='lucide:loader',Code=
 'lucide:code',Console='lucide:terminal',Image='lucide:image',Viewport=
 'lucide:box',Button='lucide:mouse-pointer-click',ButtonGroup=
@@ -4220,66 +4619,70 @@ kindIcons={Section='lucide:list',Paragraph='lucide:align-left',Label=
 'lucide:chevrons-up-down',Group='lucide:layout-grid',HStack='lucide:columns-2',
 VStack='lucide:rows-2',Segmented='lucide:sliders-horizontal',Chips='lucide:tag',
 Stepper='lucide:plus',Callout='lucide:info',KeyValue='lucide:list',RangeSlider=
-'lucide:sliders-horizontal',Sparkline='lucide:activity',Tab='lucide:app-window'}
-local function Pick(source,primary,secondary,fallback)if source[primary]~=nil
-then return source[primary]end if secondary and source[secondary]~=nil then
-return source[secondary]end return fallback end local function ResolveKeyConfig(
-library,props)local config=props.KeySystem if config==nil then config=library.
-DefaultKeySystem end if config==true then config=library.DefaultKeySystem end if
-typeof(config)~='table'then return nil end return config end function Window.new
-(library,props)props=props or{}local self=setmetatable({},Window)self.Library=
-library self.Index=Util.GenerateGUID()self.UniqueId=props.Id or props.UniqueId
-self.Title=tostring(Pick(props,'Title','name','FlintUI'))self.Subtitle=Pick(
-props,'Subtitle','subtitle','Script Hub')self.Author=props.Author self.Icon=
-Pick(props,'Icon','icon','lucide:sparkles')self.IconColor=props.IconColor or
-'Accent'self.Tabs={}self.AllElements={}self._Registry={}self._Dropdowns={}self.
-_Connections={}self._DialogStack={}self._Dialogs={}self._DialogZ=100 self.
-_NextSidebarOrder=0 self._SaveToken=0 self._Dirty=false self._ConfigApplied=
-false self._LoadingConfig=false self._LoadedConfig=nil self.Opened=false self.
-Destroyed=false self.Maximized=false self._SearchOpen=false self.
-_RecordingKeybind=nil self.SelectedTab=nil self.ReducedMotion=props.
-ReducedMotion==true self.Draggable=props.Draggable~=false self.Resizable=props.
-Resizable~=false self.DockEnabled=props.Dock~=false self.DockVisible=false self.
-Key=props.Key or library.Key self._KeyConfig=ResolveKeyConfig(library,props)self
-._GatePending=false self._OwnedKeySystem=nil local viewport=Services.Viewport()
-local compactProp=Pick(props,'Compact','SidebarOnlyIcon',false)local responsive=
-props.Responsive~=false self.Compact=compactProp==true or(responsive and
-viewport.X<760)self.SidebarWidth=self.Compact and 72 or(props.SidebarWidth or
-196)self.Radius=props.Radius or 24 self.MinSize=props.MinSize or Vector2.new(
-self.Compact and 480 or 560,self.Compact and 380 or 400)self.MaxSize=props.
-MaxSize or Vector2.new(1500,1000)local defaultSize=self.Compact and Vector2.new(
-600,480)or Vector2.new(720,500)self.Size=props.Size or defaultSize self.MinSize=
-Vector2.new(math.min(self.MinSize.X,self.Size.X),math.min(self.MinSize.Y,self.
-Size.Y))self.ProfileWidth=props.ProfileWidth or 224 self.ProfileGap=props.
-ProfileGap or 12 local userProps=Pick(props,'User','Profile',nil)local
-userEnabled=true local anonymous=false local userOnClick=nil if userProps==false
-then userEnabled=false elseif typeof(userProps)=='table'then userEnabled=
-userProps.Enabled~=false anonymous=userProps.Anonymous==true userOnClick=
-userProps.OnClick end if not Services.LocalPlayer then userEnabled=false end if
-self.Compact or Pick(props,'ProfilePanel','profilePanel',true)==false then
-userEnabled=false end self.ProfileEnabled=userEnabled self.ProfileLeft=
-userEnabled and(self.ProfileWidth+self.ProfileGap)or 0 self._ProfileAnonymous=
-anonymous self._ProfileOnClick=userOnClick local scaleOverride=props.Scale self.
-_ScaleOverride=scaleOverride function self:_ComputeScale()if Util.IsFinite(
-scaleOverride)then return Util.Clamp(scaleOverride,0.35,1.3)end local vp=
-Services.Viewport()local fitX=(vp.X-24)/(self.Size.X+self.ProfileLeft)local fitY
-=(vp.Y-24)/self.Size.Y return Util.Clamp(math.min(fitX,fitY,1.08),0.4,1.08)end
-self.Scale=self:_ComputeScale()self.Offset=Vector2.new(self.ProfileLeft*self.
-Scale/2,0)if props.Theme then Theme:SetTheme(props.Theme)end local accent=props.
-Accent or props.AccentColor if accent then Theme:SetAccent(accent)end if props.
-Haptics~=nil then Haptic.SetEnabled(props.Haptics==true)end local screenGui=
-Primitives.Create('ScreenGui',{Name='FlintUI_'..string.sub(self.Index,1,8),
-IgnoreGuiInset=true,ResetOnSpawn=false,DisplayOrder=2000+#library.Windows*10,
-ZIndexBehavior=Enum.ZIndexBehavior.Sibling,Enabled=true})if library and library.
-TagScreenGui then library:TagScreenGui(screenGui)end Services.Protect(screenGui)
-screenGui.Parent=props.Parent or Services.Container self.ScreenGui=screenGui
-Haptic.SetContainer(screenGui)local holder=Primitives.Create('Frame',{Name=
-'Holder',Parent=screenGui,AnchorPoint=Vector2.new(0.5,0.5),Position=UDim2.new(
-0.5,self.Offset.X,0.5,self.Offset.Y),Size=UDim2.fromOffset(self.Size.X*self.
-Scale,self.Size.Y*self.Scale),BackgroundTransparency=1,BorderSizePixel=0,Visible
-=false,ClipsDescendants=false,ZIndex=10})self.Holder=holder local stage=
-Primitives.Create('Frame',{Name='Stage',Parent=holder,Size=UDim2.fromOffset(self
-.Size.X,self.Size.Y),Position=UDim2.fromScale(0,0),AnchorPoint=Vector2.new(0,0),
+'lucide:sliders-horizontal',Sparkline='lucide:activity',Groupbox='lucide:box',
+ScrollingFrame='lucide:list',SearchBar='lucide:search',ConfigManager=
+'lucide:save',ThemeManager='lucide:palette',MultiDropdown='lucide:chevron-down',
+Textbox='lucide:text-cursor-input',Separator='lucide:minus',Tab=
+'lucide:app-window'}local function Pick(source,primary,secondary,fallback)if
+source[primary]~=nil then return source[primary]end if secondary and source[
+secondary]~=nil then return source[secondary]end return fallback end
+local function ResolveKeyConfig(library,props)local config=props.KeySystem if
+config==nil then config=library.DefaultKeySystem end if config==true then config
+=library.DefaultKeySystem end if typeof(config)~='table'then return nil end
+return config end function Window.new(library,props)props=props or{}local self=
+setmetatable({},Window)self.Library=library self.Index=Util.GenerateGUID()self.
+UniqueId=props.Id or props.UniqueId self.Title=tostring(Pick(props,'Title',
+'name','FlintUI'))self.Subtitle=Pick(props,'Subtitle','subtitle','Script Hub')
+self.Author=props.Author self.Icon=Pick(props,'Icon','icon','lucide:sparkles')
+self.IconColor=props.IconColor or'Accent'self.Tabs={}self.AllElements={}self.
+_Registry={}self._Dropdowns={}self._Connections={}self._DialogStack={}self.
+_Dialogs={}self._DialogZ=100 self._NextSidebarOrder=0 self._SaveToken=0 self.
+_Dirty=false self._ConfigApplied=false self._LoadingConfig=false self.
+_LoadedConfig=nil self.Opened=false self.Destroyed=false self.Maximized=false
+self._SearchOpen=false self._RecordingKeybind=nil self.SelectedTab=nil self.
+ReducedMotion=props.ReducedMotion==true self.Draggable=props.Draggable~=false
+self.Resizable=props.Resizable~=false self.DockEnabled=props.Dock~=false self.
+DockVisible=false self.Key=props.Key or library.Key self._KeyConfig=
+ResolveKeyConfig(library,props)self._GatePending=false self._OwnedKeySystem=nil
+local viewport=Services.Viewport()local compactProp=Pick(props,'Compact',
+'SidebarOnlyIcon',false)local responsive=props.Responsive~=false self.Compact=
+compactProp==true or(responsive and viewport.X<760)self.SidebarWidth=self.
+Compact and 72 or(props.SidebarWidth or 196)self.Radius=props.Radius or 24 self.
+MinSize=props.MinSize or Vector2.new(self.Compact and 480 or 560,self.Compact
+and 380 or 400)self.MaxSize=props.MaxSize or Vector2.new(1500,1000)local
+defaultSize=self.Compact and Vector2.new(600,480)or Vector2.new(720,500)self.
+Size=props.Size or defaultSize self.MinSize=Vector2.new(math.min(self.MinSize.X,
+self.Size.X),math.min(self.MinSize.Y,self.Size.Y))self.ProfileWidth=props.
+ProfileWidth or 224 self.ProfileGap=props.ProfileGap or 12 local userProps=Pick(
+props,'User','Profile',nil)local userEnabled=true local anonymous=false local
+userOnClick=nil if userProps==false then userEnabled=false elseif typeof(
+userProps)=='table'then userEnabled=userProps.Enabled~=false anonymous=userProps
+.Anonymous==true userOnClick=userProps.OnClick end if not Services.LocalPlayer
+then userEnabled=false end if self.Compact or Pick(props,'ProfilePanel',
+'profilePanel',true)==false then userEnabled=false end self.ProfileEnabled=
+userEnabled self.ProfileLeft=userEnabled and(self.ProfileWidth+self.ProfileGap)
+or 0 self._ProfileAnonymous=anonymous self._ProfileOnClick=userOnClick local
+scaleOverride=props.Scale self._ScaleOverride=scaleOverride function self:
+_ComputeScale()if Util.IsFinite(scaleOverride)then return Util.Clamp(
+scaleOverride,0.35,1.3)end local vp=Services.Viewport()local fitX=(vp.X-24)/(
+self.Size.X+self.ProfileLeft)local fitY=(vp.Y-24)/self.Size.Y return Util.Clamp(
+math.min(fitX,fitY,1.08),0.4,1.08)end self.Scale=self:_ComputeScale()self.Offset
+=Vector2.new(self.ProfileLeft*self.Scale/2,0)if props.Theme then Theme:SetTheme(
+props.Theme)end local accent=props.Accent or props.AccentColor if accent then
+Theme:SetAccent(accent)end if props.Haptics~=nil then Haptic.SetEnabled(props.
+Haptics==true)end local screenGui=Primitives.Create('ScreenGui',{Name='FlintUI_'
+..string.sub(self.Index,1,8),IgnoreGuiInset=true,ResetOnSpawn=false,DisplayOrder
+=2000+#library.Windows*10,ZIndexBehavior=Enum.ZIndexBehavior.Sibling,Enabled=
+true})if library and library.TagScreenGui then library:TagScreenGui(screenGui)
+end Services.Protect(screenGui)screenGui.Parent=props.Parent or Services.
+Container self.ScreenGui=screenGui self.Tooltip=Tooltip.new(screenGui)Haptic.
+SetContainer(screenGui)local holder=Primitives.Create('Frame',{Name='Holder',
+Parent=screenGui,AnchorPoint=Vector2.new(0.5,0.5),Position=UDim2.new(0.5,self.
+Offset.X,0.5,self.Offset.Y),Size=UDim2.fromOffset(self.Size.X*self.Scale,self.
+Size.Y*self.Scale),BackgroundTransparency=1,BorderSizePixel=0,Visible=false,
+ClipsDescendants=false,ZIndex=10})self.Holder=holder local stage=Primitives.
+Create('Frame',{Name='Stage',Parent=holder,Size=UDim2.fromOffset(self.Size.X,
+self.Size.Y),Position=UDim2.fromScale(0,0),AnchorPoint=Vector2.new(0,0),
 BackgroundTransparency=1,BorderSizePixel=0,ZIndex=10})local stageScale=
 Primitives.Create('UIScale',{Parent=stage,Scale=self.Scale})self.Stage=stage
 self.StageScale=stageScale local blurBackdrop=nil local blurObject=nil if
@@ -4303,19 +4706,19 @@ Primitives.Corner(shadowFallback,self.Radius)end self.ShadowFallback=
 shadowFallback local base=Primitives.Create('Frame',{Name='Base',Parent=shell,
 Size=UDim2.fromScale(1,1),BackgroundColor3=Color3.new(1,1,1),
 BackgroundTransparency=0,BorderSizePixel=0,ClipsDescendants=true,Active=true,
-ZIndex=2})Primitives.Corner(base,self.Radius)Theme:Bind(base,'BackgroundColor3',
-'Backdrop')Primitives.Gradient(base,'BackdropTop','BackdropBottom',120)
-Primitives.Shadow(base,'Shadow',58,22,-20,-16,0.12)self.Base=base local function
-AddBaseGlow(name,token,rotation,keypoints)local glow=Primitives.Create('Frame',{
-Name=name,Parent=base,Size=UDim2.fromScale(1,1),BackgroundColor3=Color3.new(1,1,
-1),BackgroundTransparency=0,BorderSizePixel=0,Active=false,ZIndex=1})Primitives.
-Corner(glow,self.Radius)local gradient=Primitives.Create('UIGradient',{Parent=
-glow})Theme:BindGlow(gradient,token,rotation,keypoints)return glow end self.
-_BlobTweens={}AddBaseGlow('GlowAccent','Accent',35,{{0,0.8},{0.42,0.94},{1,1}})
-AddBaseGlow('GlowAccent2','Accent2',215,{{0,0.88},{0.4,0.97},{1,1}})Primitives.
-AddSheen(base,self.Radius,0.92,2)Primitives.TopHighlight(base,64,0.52,3)local
-rim=Primitives.Create('Frame',{Name='Rim',Parent=shell,Size=UDim2.fromScale(1,1)
-,BackgroundTransparency=1,BorderSizePixel=0,Active=false,ZIndex=80})Primitives.
+ZIndex=2})Primitives.Corner(base,self.Radius)Primitives.GradientFill(base,
+'BackdropTop','BackdropBottom',125,'Backdrop')Primitives.Shadow(base,'Shadow',58
+,22,-20,-16,0.12)self.Base=base local function AddBaseGlow(name,token,rotation,
+keypoints)local glow=Primitives.Create('Frame',{Name=name,Parent=base,Size=UDim2
+.fromScale(1,1),BackgroundColor3=Color3.new(1,1,1),BackgroundTransparency=0,
+BorderSizePixel=0,Active=false,ZIndex=1})Primitives.Corner(glow,self.Radius)
+local gradient=Primitives.Create('UIGradient',{Parent=glow})Theme:BindGlow(
+gradient,token,rotation,keypoints)return glow end self._BlobTweens={}
+AddBaseGlow('GlowAccent','Accent',35,{{0,0.8},{0.42,0.94},{1,1}})AddBaseGlow(
+'GlowAccent2','Accent2',215,{{0,0.88},{0.4,0.97},{1,1}})Primitives.AddSheen(base
+,self.Radius,0.92,2)Primitives.TopHighlight(base,64,0.52,3)local rim=Primitives.
+Create('Frame',{Name='Rim',Parent=shell,Size=UDim2.fromScale(1,1),
+BackgroundTransparency=1,BorderSizePixel=0,Active=false,ZIndex=80})Primitives.
 Corner(rim,self.Radius)Primitives.Stroke(rim,'GlassHighlight',1.2,0)local edge=
 Primitives.Create('Frame',{Name='Edge',Parent=rim,AnchorPoint=Vector2.new(0.5,
 0.5),Position=UDim2.fromScale(0.5,0.5),Size=UDim2.new(1,-2,1,-2),
@@ -4417,79 +4820,78 @@ false local footerHeight=showFooter and 26 or 0 local panel=Primitives.Create(
 ),Size=UDim2.new(1,-self.SidebarWidth-12,1,-54-12-(showFooter and footerHeight+6
 or 0)),BackgroundColor3=Color3.new(1,1,1),BackgroundTransparency=0,
 BorderSizePixel=0,ClipsDescendants=true,Active=true,ZIndex=10})Primitives.
-Corner(panel,20)Theme:Bind(panel,'BackgroundColor3','Panel')Primitives.Gradient(
-panel,'PanelTop','PanelBottom',120)Primitives.Stroke(panel,'CardBorder',1,0)
-Primitives.AddSheen(panel,20,0.94,11)Primitives.TopHighlight(panel,48,0.65,12)
-self.Panel=panel local pages=Primitives.Create('Frame',{Name='Pages',Parent=
-panel,Size=UDim2.fromScale(1,1),BackgroundTransparency=1,BorderSizePixel=0,
-ZIndex=12})self.Pages=pages if showFooter then local footer=Primitives.Create(
-'Frame',{Name='StatusFooter',Parent=content,Position=UDim2.new(0,self.
-SidebarWidth,1,-footerHeight-10),Size=UDim2.new(1,-self.SidebarWidth-12,0,
-footerHeight),BackgroundTransparency=1,BorderSizePixel=0,ZIndex=12})local
-statusLeft=Primitives.Create('Frame',{Name='Left',Parent=footer,Size=UDim2.new(
-0.6,0,1,0),BackgroundTransparency=1,BorderSizePixel=0})Primitives.Create(
-'UIListLayout',{Parent=statusLeft,FillDirection=Enum.FillDirection.Horizontal,
-SortOrder=Enum.SortOrder.LayoutOrder,VerticalAlignment=Enum.VerticalAlignment.
-Center,Padding=UDim.new(0,6)})local statusDot=Primitives.Create('Frame',{Name=
-'Dot',Parent=statusLeft,Size=UDim2.fromOffset(6,6),BackgroundColor3=Color3.new(1
-,1,1),BorderSizePixel=0,LayoutOrder=1})Primitives.Corner(statusDot,999)Theme:
-Bind(statusDot,'BackgroundColor3','Success')local footerText=Primitives.Create(
-'TextLabel',{Name='StatusText',Parent=statusLeft,BackgroundTransparency=1,
-BorderSizePixel=0,Size=UDim2.new(0,0,1,0),AutomaticSize=Enum.AutomaticSize.X,
-Text='FlintUI v'..tostring(library.Version or'1.2.0'),TextSize=11,FontFace=Fonts
-.Get('Medium'),TextColor3=Color3.new(1,1,1),TextXAlignment=Enum.TextXAlignment.
-Left,LayoutOrder=2})Theme:Bind(footerText,'TextColor3','TextMuted')self.
-FooterLabel=footerText local toggleKeyHint=props.ToggleKey if toggleKeyHint==nil
-then toggleKeyHint=Enum.KeyCode.RightShift end if toggleKeyHint~=false then
-local keyPill=Primitives.Pill({Parent=footer,Text=Util.KeyName(Util.
-NormalizeKey(toggleKeyHint))..' to toggle',Fill='Card',Stroke='CardBorder',
-TextColor='TextMuted',Height=20,TextSize=10,PaddingX=8,ZIndex=13})keyPill.
-Instance.AnchorPoint=Vector2.new(1,0.5)keyPill.Instance.Position=UDim2.new(1,-2,
-0.5,0)self.FooterKeyPill=keyPill end self.StatusFooter=footer end self:
-_BuildProfilePanel()local dock=Primitives.Create('TextButton',{Name='Dock',
-Parent=screenGui,AnchorPoint=Vector2.new(0.5,0),Position=UDim2.new(0.5,0,0,16),
-Size=UDim2.new(0,0,0,46),AutomaticSize=Enum.AutomaticSize.X,BackgroundColor3=
-Color3.new(1,1,1),BackgroundTransparency=0,BorderSizePixel=0,Text='',
-AutoButtonColor=false,Visible=false,ZIndex=200})Primitives.Corner(dock,999)Theme
-:Bind(dock,'BackgroundColor3','Dock')Primitives.Stroke(dock,'GlassHighlight',1.2
-,0)Primitives.Shadow(dock,'Shadow',28,10,-8,-8,0.35)local dockScale=Primitives.
-Create('UIScale',{Parent=dock,Scale=Util.Clamp(self.Scale,0.82,1.05)})Primitives
-.Create('UIPadding',{Parent=dock,PaddingLeft=UDim.new(0,16),PaddingRight=UDim.
-new(0,18),PaddingTop=UDim.new(0,6),PaddingBottom=UDim.new(0,6)})Primitives.
-Create('UIListLayout',{Parent=dock,FillDirection=Enum.FillDirection.Horizontal,
-SortOrder=Enum.SortOrder.LayoutOrder,VerticalAlignment=Enum.VerticalAlignment.
-Center,HorizontalAlignment=Enum.HorizontalAlignment.Center,Padding=UDim.new(0,9)
-})local dockIcon=Icon.Create({Parent=dock,Icon=self.Icon,Size=18,Color='Accent',
-LayoutOrder=1})dockIcon.Instance.ZIndex=203 local dockTitle=Primitives.Create(
-'TextLabel',{Name='Title',Parent=dock,BackgroundTransparency=1,BorderSizePixel=0
-,Size=UDim2.new(0,0,1,0),AutomaticSize=Enum.AutomaticSize.X,Text=self.Title,
-TextSize=14,FontFace=Fonts.Get('SemiBold'),TextColor3=Color3.new(1,1,1),
-TextXAlignment=Enum.TextXAlignment.Left,TextYAlignment=Enum.TextYAlignment.
-Center,LayoutOrder=2,ZIndex=203})Theme:Bind(dockTitle,'TextColor3','Text')local
-dockHint=Primitives.Create('TextLabel',{Name='Hint',Parent=dock,
-BackgroundTransparency=1,BorderSizePixel=0,Size=UDim2.new(0,0,1,0),AutomaticSize
-=Enum.AutomaticSize.X,Text='Click to open',TextSize=12,FontFace=Fonts.Get(
-'Regular'),TextColor3=Color3.new(1,1,1),TextXAlignment=Enum.TextXAlignment.Left,
-TextYAlignment=Enum.TextYAlignment.Center,LayoutOrder=3,ZIndex=203})Theme:Bind(
-dockHint,'TextColor3','TextMuted')dock.MouseEnter:Connect(function()Anim.Scale(
-dockScale,Util.Clamp(self.Scale,0.82,1.05)*1.05,0.18)end)dock.MouseLeave:
-Connect(function()Anim.Scale(dockScale,Util.Clamp(self.Scale,0.82,1.05),0.18)end
-)dock.Activated:Connect(function()Haptic.Click()self:Open()end)self.Dock=dock
-self.DockScale=dockScale self.DockIcon=dockIcon self.DockTitle=dockTitle local
-resizeHandle=Primitives.Create('Frame',{Name='ResizeHandle',Parent=stage,
-AnchorPoint=Vector2.new(1,1),Position=UDim2.fromScale(1,1),Size=UDim2.
-fromOffset(26,26),BackgroundTransparency=1,BorderSizePixel=0,Active=true,Visible
-=self.Resizable,ZIndex=90})local grip=Icon.Create({Parent=resizeHandle,Icon=
-'lucide:move-diagonal',Size=14,Color='TextMuted'})grip.Instance.AnchorPoint=
-Vector2.new(1,1)grip.Instance.Position=UDim2.new(1,-5,1,-5)self.ResizeHandle=
-resizeHandle self.ResizeGrip=grip self.Flags=setmetatable({},{__index=function(_
-,flag)local element=self._Registry[flag]return element and element.Value end,
-__newindex=function(_,flag,value)local element=self._Registry[flag]if element
-and element.Set then element:Set(value)else warn(
-"[FlintUI] No control is registered with flag '"..tostring(flag).."'")end end,
-__iter=function()local flag return function()local element flag,element=next(
-self._Registry,flag)if flag then return flag,element.Value end return nil end
-end})Config.Init(self,Pick(props,'Config','configuration',nil)or{})if self.
+Corner(panel,20)Primitives.GradientFill(panel,'PanelTop','PanelBottom',125,
+'Panel')Primitives.Stroke(panel,'CardBorder',1,0)Primitives.AddSheen(panel,20,
+0.92,11)Primitives.TopHighlight(panel,48,0.52,12)self.Panel=panel local pages=
+Primitives.Create('Frame',{Name='Pages',Parent=panel,Size=UDim2.fromScale(1,1),
+BackgroundTransparency=1,BorderSizePixel=0,ZIndex=12})self.Pages=pages if
+showFooter then local footer=Primitives.Create('Frame',{Name='StatusFooter',
+Parent=content,Position=UDim2.new(0,self.SidebarWidth,1,-footerHeight-10),Size=
+UDim2.new(1,-self.SidebarWidth-12,0,footerHeight),BackgroundTransparency=1,
+BorderSizePixel=0,ZIndex=12})local statusLeft=Primitives.Create('Frame',{Name=
+'Left',Parent=footer,Size=UDim2.new(0.6,0,1,0),BackgroundTransparency=1,
+BorderSizePixel=0})Primitives.Create('UIListLayout',{Parent=statusLeft,
+FillDirection=Enum.FillDirection.Horizontal,SortOrder=Enum.SortOrder.LayoutOrder
+,VerticalAlignment=Enum.VerticalAlignment.Center,Padding=UDim.new(0,6)})local
+statusDot=Primitives.Create('Frame',{Name='Dot',Parent=statusLeft,Size=UDim2.
+fromOffset(6,6),BackgroundColor3=Color3.new(1,1,1),BorderSizePixel=0,LayoutOrder
+=1})Primitives.Corner(statusDot,999)Theme:Bind(statusDot,'BackgroundColor3',
+'Success')local footerText=Primitives.Create('TextLabel',{Name='StatusText',
+Parent=statusLeft,BackgroundTransparency=1,BorderSizePixel=0,Size=UDim2.new(0,0,
+1,0),AutomaticSize=Enum.AutomaticSize.X,Text='FlintUI v'..tostring(library.
+Version or'1.2.0'),TextSize=11,FontFace=Fonts.Get('Medium'),TextColor3=Color3.
+new(1,1,1),TextXAlignment=Enum.TextXAlignment.Left,LayoutOrder=2})Theme:Bind(
+footerText,'TextColor3','TextMuted')self.FooterLabel=footerText local
+toggleKeyHint=props.ToggleKey if toggleKeyHint==nil then toggleKeyHint=Enum.
+KeyCode.RightShift end if toggleKeyHint~=false then local keyPill=Primitives.
+Pill({Parent=footer,Text=Util.KeyName(Util.NormalizeKey(toggleKeyHint))..
+' to toggle',Fill='Card',Stroke='CardBorder',TextColor='TextMuted',Height=20,
+TextSize=10,PaddingX=8,ZIndex=13})keyPill.Instance.AnchorPoint=Vector2.new(1,0.5
+)keyPill.Instance.Position=UDim2.new(1,-2,0.5,0)self.FooterKeyPill=keyPill end
+self.StatusFooter=footer end self:_BuildProfilePanel()local dock=Primitives.
+Create('TextButton',{Name='Dock',Parent=screenGui,AnchorPoint=Vector2.new(0.5,0)
+,Position=UDim2.new(0.5,0,0,16),Size=UDim2.new(0,0,0,46),AutomaticSize=Enum.
+AutomaticSize.X,BackgroundColor3=Color3.new(1,1,1),BackgroundTransparency=0,
+BorderSizePixel=0,Text='',AutoButtonColor=false,Visible=false,ZIndex=200})
+Primitives.Corner(dock,999)Theme:Bind(dock,'BackgroundColor3','Dock')Primitives.
+Stroke(dock,'GlassHighlight',1.2,0)Primitives.Shadow(dock,'Shadow',28,10,-8,-8,
+0.35)local dockScale=Primitives.Create('UIScale',{Parent=dock,Scale=Util.Clamp(
+self.Scale,0.82,1.05)})Primitives.Create('UIPadding',{Parent=dock,PaddingLeft=
+UDim.new(0,16),PaddingRight=UDim.new(0,18),PaddingTop=UDim.new(0,6),
+PaddingBottom=UDim.new(0,6)})Primitives.Create('UIListLayout',{Parent=dock,
+FillDirection=Enum.FillDirection.Horizontal,SortOrder=Enum.SortOrder.LayoutOrder
+,VerticalAlignment=Enum.VerticalAlignment.Center,HorizontalAlignment=Enum.
+HorizontalAlignment.Center,Padding=UDim.new(0,9)})local dockIcon=Icon.Create({
+Parent=dock,Icon=self.Icon,Size=18,Color='Accent',LayoutOrder=1})dockIcon.
+Instance.ZIndex=203 local dockTitle=Primitives.Create('TextLabel',{Name='Title',
+Parent=dock,BackgroundTransparency=1,BorderSizePixel=0,Size=UDim2.new(0,0,1,0),
+AutomaticSize=Enum.AutomaticSize.X,Text=self.Title,TextSize=14,FontFace=Fonts.
+Get('SemiBold'),TextColor3=Color3.new(1,1,1),TextXAlignment=Enum.TextXAlignment.
+Left,TextYAlignment=Enum.TextYAlignment.Center,LayoutOrder=2,ZIndex=203})Theme:
+Bind(dockTitle,'TextColor3','Text')local dockHint=Primitives.Create('TextLabel',
+{Name='Hint',Parent=dock,BackgroundTransparency=1,BorderSizePixel=0,Size=UDim2.
+new(0,0,1,0),AutomaticSize=Enum.AutomaticSize.X,Text='Click to open',TextSize=12
+,FontFace=Fonts.Get('Regular'),TextColor3=Color3.new(1,1,1),TextXAlignment=Enum.
+TextXAlignment.Left,TextYAlignment=Enum.TextYAlignment.Center,LayoutOrder=3,
+ZIndex=203})Theme:Bind(dockHint,'TextColor3','TextMuted')dock.MouseEnter:
+Connect(function()Anim.Scale(dockScale,Util.Clamp(self.Scale,0.82,1.05)*1.05,
+0.18)end)dock.MouseLeave:Connect(function()Anim.Scale(dockScale,Util.Clamp(self.
+Scale,0.82,1.05),0.18)end)dock.Activated:Connect(function()Haptic.Click()self:
+Open()end)self.Dock=dock self.DockScale=dockScale self.DockIcon=dockIcon self.
+DockTitle=dockTitle local resizeHandle=Primitives.Create('Frame',{Name=
+'ResizeHandle',Parent=stage,AnchorPoint=Vector2.new(1,1),Position=UDim2.
+fromScale(1,1),Size=UDim2.fromOffset(26,26),BackgroundTransparency=1,
+BorderSizePixel=0,Active=true,Visible=self.Resizable,ZIndex=90})local grip=Icon.
+Create({Parent=resizeHandle,Icon='lucide:move-diagonal',Size=14,Color=
+'TextMuted'})grip.Instance.AnchorPoint=Vector2.new(1,1)grip.Instance.Position=
+UDim2.new(1,-5,1,-5)self.ResizeHandle=resizeHandle self.ResizeGrip=grip self.
+Flags=setmetatable({},{__index=function(_,flag)local element=self._Registry[flag
+]return element and element.Value end,__newindex=function(_,flag,value)local
+element=self._Registry[flag]if element and element.Set then element:Set(value)
+else warn("[FlintUI] No control is registered with flag '"..tostring(flag).."'")
+end end,__iter=function()local flag return function()local element flag,element=
+next(self._Registry,flag)if flag then return flag,element.Value end return nil
+end end})Config.Init(self,Pick(props,'Config','configuration',nil)or{})if self.
 Config.AutoLoad then Config.Read(self)end self:_WireDrag(dragArea)self:
 _WireResize(resizeHandle)self:_WireGlobalInput(props)self:_WireViewport()table.
 insert(library.Windows,self)library:FocusWindow(self)self:_Track(library.
@@ -4584,14 +4986,14 @@ then return end local windowSelf=self local width=self.ProfileWidth local radius
 =self.Radius local useCanvas=Capabilities.CanvasGroup local panel=Primitives.
 Create(useCanvas and'CanvasGroup'or'Frame',{Name='ProfilePanel',Parent=self.
 Stage,Position=UDim2.new(0,-(width+self.ProfileGap),0,0),Size=UDim2.new(0,width,
-1,0),BackgroundColor3=Color3.new(1,1,1),BackgroundTransparency=0,BorderSizePixel
+1,0),BackgroundColor3=Color3.new(1,1,1),BackgroundTransparency=1,BorderSizePixel
 =0,ClipsDescendants=true,Active=true,Visible=true,ZIndex=3,GroupTransparency=0})
-Primitives.Corner(panel,radius)Theme:Bind(panel,'BackgroundColor3','Panel')
-Primitives.Gradient(panel,'PanelTop','PanelBottom',120)Primitives.Stroke(panel,
-'CardBorder',1,0)Primitives.Shadow(panel,'Shadow',46,18,-12,-12,0.16)local glow=
-Primitives.Create('Frame',{Name='ProfileGlow',Parent=panel,Size=UDim2.fromScale(
-1,1),BackgroundColor3=Color3.new(1,1,1),BackgroundTransparency=0,BorderSizePixel
-=0,Active=false,ZIndex=1})Primitives.Corner(glow,radius)local glowGradient=
+Primitives.Corner(panel,radius)Primitives.AddGradientBackground(panel,radius,
+'PanelTop','PanelBottom',125,'Panel',0)Primitives.Stroke(panel,'CardBorder',1,0)
+Primitives.Shadow(panel,'Shadow',46,18,-12,-12,0.16)local glow=Primitives.
+Create('Frame',{Name='ProfileGlow',Parent=panel,Size=UDim2.fromScale(1,1),
+BackgroundColor3=Color3.new(1,1,1),BackgroundTransparency=0,BorderSizePixel=0,
+Active=false,ZIndex=1})Primitives.Corner(glow,radius)local glowGradient=
 Primitives.Create('UIGradient',{Parent=glow})Theme:BindGlow(glowGradient,
 'Accent',35,{{0,0.86},{0.45,0.96},{1,1}})Primitives.AddSheen(panel,radius,0.92,2
 )Primitives.TopHighlight(panel,44,0.58,3)local profileScale=Primitives.Create(
@@ -4922,36 +5324,38 @@ function Window:Load(name)return Config.Load(self,name)end function Window:Reset
 self)end function Window:DeleteConfig(name)return Config.Delete(self,name)end
 function Window:Notify(props)return self.Library:Notify(props,self)end function
 Window:Toast(props)return self.Library:Toast(props,self)end function Window:
-Dialog(props)props=props or{}local width=props.Width or 390 local overlay=
-Primitives.Create('Frame',{Name='DialogOverlay',Parent=self.Stage,Size=UDim2.
-fromScale(1,1),BackgroundTransparency=1,BorderSizePixel=0,Visible=false,ZIndex=
-100})Primitives.Corner(overlay,self.Radius)local backdrop=Primitives.Create(
-'TextButton',{Name='Backdrop',Parent=overlay,Size=UDim2.fromScale(1,1),
-BackgroundColor3=Color3.new(0,0,0),BackgroundTransparency=0,BorderSizePixel=0,
-Text='',AutoButtonColor=false,ZIndex=100})Primitives.Corner(backdrop,self.Radius
-)local card=Primitives.Create('Frame',{Name='DialogCard',Parent=overlay,
-AnchorPoint=Vector2.new(0.5,0.5),Position=UDim2.fromScale(0.5,0.5),Size=UDim2.
-fromOffset(width,0),AutomaticSize=Enum.AutomaticSize.Y,BackgroundColor3=Color3.
-new(1,1,1),BackgroundTransparency=0,BorderSizePixel=0,Active=true,ZIndex=102})
-Primitives.Corner(card,22)Theme:Bind(card,'BackgroundColor3','Panel')Primitives.
-Gradient(card,'PanelTop','PanelBottom',120)Primitives.Stroke(card,'CardBorder',1
-,0)Primitives.AddBlurLayer(card,22,'Medium',102)Primitives.AddSheen(card,22,0.9,
-103)Primitives.Shadow(card,'Shadow',48,18,-12,-10,0.2)local cardScale=Primitives
-.Create('UIScale',{Parent=card,Scale=0.92})local body=Primitives.Create('Frame',
-{Name='Body',Parent=card,Size=UDim2.new(1,0,0,0),AutomaticSize=Enum.
-AutomaticSize.Y,BackgroundTransparency=1,BorderSizePixel=0,ZIndex=104})
-Primitives.Create('UIPadding',{Parent=body,PaddingTop=UDim.new(0,22),
-PaddingBottom=UDim.new(0,22),PaddingLeft=UDim.new(0,22),PaddingRight=UDim.new(0,
-22)})Primitives.Create('UIListLayout',{Parent=body,FillDirection=Enum.
-FillDirection.Vertical,SortOrder=Enum.SortOrder.LayoutOrder,HorizontalAlignment=
-Enum.HorizontalAlignment.Left,Padding=UDim.new(0,12)})local header=Primitives.
-Create('Frame',{Name='Header',Parent=body,Size=UDim2.new(1,0,0,0),AutomaticSize=
-Enum.AutomaticSize.Y,BackgroundTransparency=1,BorderSizePixel=0,LayoutOrder=1,
-ZIndex=105})Primitives.Create('UIListLayout',{Parent=header,FillDirection=Enum.
-FillDirection.Horizontal,SortOrder=Enum.SortOrder.LayoutOrder,VerticalAlignment=
-Enum.VerticalAlignment.Center,HorizontalAlignment=Enum.HorizontalAlignment.Left,
-Padding=UDim.new(0,12)})local badge=Primitives.Create('Frame',{Name='IconBadge',
-Parent=header,Size=UDim2.fromOffset(38,38),BackgroundColor3=Color3.new(1,1,1),
+AttachTooltip(target,text)if self.Tooltip and target then return self.Tooltip:
+Attach(target,text)end return nil end function Window:Dialog(props)props=props
+or{}local width=props.Width or 390 local overlay=Primitives.Create('Frame',{Name
+='DialogOverlay',Parent=self.Stage,Size=UDim2.fromScale(1,1),
+BackgroundTransparency=1,BorderSizePixel=0,Visible=false,ZIndex=100})Primitives.
+Corner(overlay,self.Radius)local backdrop=Primitives.Create('TextButton',{Name=
+'Backdrop',Parent=overlay,Size=UDim2.fromScale(1,1),BackgroundColor3=Color3.new(
+0,0,0),BackgroundTransparency=0,BorderSizePixel=0,Text='',AutoButtonColor=false,
+ZIndex=100})Primitives.Corner(backdrop,self.Radius)local card=Primitives.Create(
+'Frame',{Name='DialogCard',Parent=overlay,AnchorPoint=Vector2.new(0.5,0.5),
+Position=UDim2.fromScale(0.5,0.5),Size=UDim2.fromOffset(width,0),AutomaticSize=
+Enum.AutomaticSize.Y,BackgroundColor3=Color3.new(1,1,1),BackgroundTransparency=0
+,BorderSizePixel=0,Active=true,ZIndex=102})Primitives.Corner(card,22)Primitives.
+GradientFill(card,'PanelTop','PanelBottom',125,'Panel')Primitives.Stroke(card,
+'CardBorder',1,0)Primitives.AddBlurLayer(card,22,'Medium',102)Primitives.
+AddSheen(card,22,0.9,103)Primitives.TopHighlight(card,40,0.5,103)Primitives.
+Shadow(card,'Shadow',48,18,-12,-10,0.2)local cardScale=Primitives.Create(
+'UIScale',{Parent=card,Scale=0.92})local body=Primitives.Create('Frame',{Name=
+'Body',Parent=card,Size=UDim2.new(1,0,0,0),AutomaticSize=Enum.AutomaticSize.Y,
+BackgroundTransparency=1,BorderSizePixel=0,ZIndex=104})Primitives.Create(
+'UIPadding',{Parent=body,PaddingTop=UDim.new(0,22),PaddingBottom=UDim.new(0,22),
+PaddingLeft=UDim.new(0,22),PaddingRight=UDim.new(0,22)})Primitives.Create(
+'UIListLayout',{Parent=body,FillDirection=Enum.FillDirection.Vertical,SortOrder=
+Enum.SortOrder.LayoutOrder,HorizontalAlignment=Enum.HorizontalAlignment.Left,
+Padding=UDim.new(0,12)})local header=Primitives.Create('Frame',{Name='Header',
+Parent=body,Size=UDim2.new(1,0,0,0),AutomaticSize=Enum.AutomaticSize.Y,
+BackgroundTransparency=1,BorderSizePixel=0,LayoutOrder=1,ZIndex=105})Primitives.
+Create('UIListLayout',{Parent=header,FillDirection=Enum.FillDirection.Horizontal
+,SortOrder=Enum.SortOrder.LayoutOrder,VerticalAlignment=Enum.VerticalAlignment.
+Center,HorizontalAlignment=Enum.HorizontalAlignment.Left,Padding=UDim.new(0,12)}
+)local badge=Primitives.Create('Frame',{Name='IconBadge',Parent=header,Size=
+UDim2.fromOffset(38,38),BackgroundColor3=Color3.new(1,1,1),
 BackgroundTransparency=0,BorderSizePixel=0,LayoutOrder=1,ZIndex=106})Primitives.
 Corner(badge,12)Theme:Bind(badge,'BackgroundColor3','AccentSoft')local badgeIcon
 =Icon.Create({Parent=badge,Icon=props.Icon or'lucide:sparkles',Size=19,Color=
@@ -5036,15 +5440,15 @@ local card=Primitives.Create('Frame',{Name='SearchCard',Parent=overlay,
 AnchorPoint=Vector2.new(0.5,0.5),Position=UDim2.fromScale(0.5,0.5),Size=UDim2.
 new(1,-48,0,0),AutomaticSize=Enum.AutomaticSize.Y,BackgroundColor3=Color3.new(1,
 1,1),BackgroundTransparency=0,BorderSizePixel=0,Active=true,ZIndex=122})
-Primitives.Corner(card,22)Theme:Bind(card,'BackgroundColor3','Panel')Primitives.
-Gradient(card,'PanelTop','PanelBottom',120)Primitives.Stroke(card,'CardBorder',1
-,0)Primitives.Shadow(card,'Shadow',46,18,-10,-10,0.2)local cardScale=Primitives.
-Create('UIScale',{Parent=card,Scale=0.96})Primitives.Create('UIPadding',{Parent=
-card,PaddingTop=UDim.new(0,16),PaddingBottom=UDim.new(0,16),PaddingLeft=UDim.
-new(0,16),PaddingRight=UDim.new(0,16)})local content=Primitives.Create('Frame',{
-Name='Content',Parent=card,Size=UDim2.new(1,0,0,0),AutomaticSize=Enum.
-AutomaticSize.Y,BackgroundTransparency=1,BorderSizePixel=0,ZIndex=124})
-Primitives.Create('UIListLayout',{Parent=content,FillDirection=Enum.
+Primitives.Corner(card,22)Primitives.GradientFill(card,'PanelTop','PanelBottom',
+125,'Panel')Primitives.Stroke(card,'CardBorder',1,0)Primitives.TopHighlight(card
+,40,0.5,123)Primitives.Shadow(card,'Shadow',46,18,-10,-10,0.2)local cardScale=
+Primitives.Create('UIScale',{Parent=card,Scale=0.96})Primitives.Create(
+'UIPadding',{Parent=card,PaddingTop=UDim.new(0,16),PaddingBottom=UDim.new(0,16),
+PaddingLeft=UDim.new(0,16),PaddingRight=UDim.new(0,16)})local content=Primitives
+.Create('Frame',{Name='Content',Parent=card,Size=UDim2.new(1,0,0,0),
+AutomaticSize=Enum.AutomaticSize.Y,BackgroundTransparency=1,BorderSizePixel=0,
+ZIndex=124})Primitives.Create('UIListLayout',{Parent=content,FillDirection=Enum.
 FillDirection.Vertical,SortOrder=Enum.SortOrder.LayoutOrder,HorizontalAlignment=
 Enum.HorizontalAlignment.Left,Padding=UDim.new(0,10)})local field=Primitives.
 Create('Frame',{Name='SearchField',Parent=content,Size=UDim2.new(1,0,0,44),
@@ -5152,17 +5556,18 @@ _OwnedKeySystem and not other.Destroyed then shared=true break end end if not
 shared then pcall(self._OwnedKeySystem.Destroy,self._OwnedKeySystem)if self.
 Library._GateKeySystem==self._OwnedKeySystem then self.Library._GateKeySystem=
 nil end end end for _,connection in self._Connections do pcall(connection.
-Disconnect,connection)end table.clear(self._Connections)if self.ScreenGui then
-Theme:Cleanup(self.ScreenGui)self.ScreenGui:Destroy()self.ScreenGui=nil end self
-.Library:_RemoveWindow(self)end function Window:Unload()return self:Destroy()end
-return Window end function __FLINT_BUNDLE.G()local v=__FLINT_BUNDLE.cache.G if
-not v then v={c=__modImpl()}__FLINT_BUNDLE.cache.G=v end return v.c end end end
-local Capabilities=__FLINT_BUNDLE.a()local Fonts=__FLINT_BUNDLE.b()local Haptic=
-__FLINT_BUNDLE.d()local Icons=__FLINT_BUNDLE.g()local Services=__FLINT_BUNDLE.c(
-)local Signal=__FLINT_BUNDLE.f()local Theme=__FLINT_BUNDLE.j()local Util=
-__FLINT_BUNDLE.h()local Primitives=__FLINT_BUNDLE.m()local KeySystem=
+Disconnect,connection)end table.clear(self._Connections)if self.Tooltip then
+pcall(self.Tooltip.Destroy,self.Tooltip)self.Tooltip=nil end if self.ScreenGui
+then Theme:Cleanup(self.ScreenGui)self.ScreenGui:Destroy()self.ScreenGui=nil end
+self.Library:_RemoveWindow(self)end function Window:Unload()return self:Destroy(
+)end return Window end function __FLINT_BUNDLE.J()local v=__FLINT_BUNDLE.cache.J
+if not v then v={c=__modImpl()}__FLINT_BUNDLE.cache.J=v end return v.c end end
+end local Capabilities=__FLINT_BUNDLE.a()local Fonts=__FLINT_BUNDLE.b()local
+Haptic=__FLINT_BUNDLE.d()local Icons=__FLINT_BUNDLE.g()local Services=
+__FLINT_BUNDLE.c()local Signal=__FLINT_BUNDLE.f()local Theme=__FLINT_BUNDLE.j()
+local Util=__FLINT_BUNDLE.h()local Primitives=__FLINT_BUNDLE.m()local KeySystem=
 __FLINT_BUNDLE.n()local Notification=__FLINT_BUNDLE.o()local Window=
-__FLINT_BUNDLE.G()local MANAGED_ATTR='FlintUI_Managed'local INSTANCE_ATTR=
+__FLINT_BUNDLE.J()local MANAGED_ATTR='FlintUI_Managed'local INSTANCE_ATTR=
 'FlintUI_InstanceId'local GLOBAL_KEY='__FLINTUI_INSTANCE'local function GetEnv()
 if typeof(getgenv)=='function'then local ok,env=pcall(getgenv)if ok and typeof(
 env)=='table'then return env end end return nil end local function
@@ -5188,7 +5593,7 @@ instId=child:GetAttribute(INSTANCE_ATTR)end)local isOtherManaged=managed and
 instId~=ownInstanceId local isOrphanLegacy=(not managed)and IsLegacyFlintGui(
 child.Name)if isOtherManaged or isOrphanLegacy then pcall(function()Theme:
 Cleanup(child)child:Destroy()end)removed+=1 end end end return removed end local
-Library={Version='1.2.0',Name='FlintUI',Windows={},KeySystems={},ScreenGui=nil,
+Library={Version='1.3.0',Name='FlintUI',Windows={},KeySystems={},ScreenGui=nil,
 Notifications=nil,SelectedWindow=nil,Initialized=false,PreventDuplicate=true,
 SingleWindow=false,Key=nil,KeySystemUnlocked=false,DefaultKeySystem=nil,
 KeyChanged=Signal.new('KeyChanged'),_InstanceId=Util.GenerateGUID(),
