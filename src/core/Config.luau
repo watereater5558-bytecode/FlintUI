@@ -75,18 +75,24 @@ function Config.Read(window)
 	return false
 end
 
+function Config.GetPath(window, name)
+	local config = window.Config
+	if not config then
+		return nil
+	end
+	if name ~= nil and name ~= "" then
+		local safeName = Util.SanitizeFileName(name, "config")
+		return config.Folder .. "/" .. safeName .. ".json"
+	end
+	return Config.SanitizePath(config.Path) or config.Path
+end
+
 function Config.Save(window, name)
 	local config = window.Config
 	if not config then
 		return false, "No configuration"
 	end
-	local path
-	if name ~= nil and name ~= "" then
-		local safeName = Util.SanitizeFileName(name, "config")
-		path = config.Folder .. "/" .. safeName .. ".json"
-	else
-		path = Config.SanitizePath(config.Path) or config.Path
-	end
+	local path = Config.GetPath(window, name)
 	if not path then
 		return false, "Invalid path"
 	end
@@ -132,12 +138,9 @@ function Config.Load(window, name)
 	if not config then
 		return false, "No configuration"
 	end
-	local path
-	if name ~= nil and name ~= "" then
-		local safeName = Util.SanitizeFileName(name, "config")
-		path = config.Folder .. "/" .. safeName .. ".json"
-	else
-		path = Config.SanitizePath(config.Path) or config.Path
+	local path = Config.GetPath(window, name)
+	if not path then
+		return false, "Invalid path"
 	end
 	local raw = Filesystem.Read(path)
 	if not raw or raw == "" then
@@ -199,6 +202,7 @@ function Config.ScheduleSave(window)
 	if not config or not config.AutoSave then
 		return
 	end
+	window._Dirty = true
 	window._SaveToken = (window._SaveToken or 0) + 1
 	local token = window._SaveToken
 	task.delay(0.35, function()
@@ -206,6 +210,7 @@ function Config.ScheduleSave(window)
 			return
 		end
 		if window._SaveToken == token and window.Config and window.Config.AutoSave then
+			window._Dirty = false
 			Config.Save(window)
 		end
 	end)

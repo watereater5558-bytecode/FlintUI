@@ -8,7 +8,7 @@ Pinned release, cache proof:
 
 ```lua
 local FlintUI = loadstring(
-	game:HttpGet("https://cdn.jsdelivr.net/gh/watereater5558-bytecode/FlintUI@v1.1.1/dist/FlintUI.min.luau")
+	game:HttpGet("https://cdn.jsdelivr.net/gh/watereater5558-bytecode/FlintUI@v1.2.0/dist/FlintUI.min.luau")
 )()
 ```
 
@@ -45,6 +45,26 @@ FlintUI:Init({
 | `Icons` | `table?` or `false` | Icon loader settings |
 | `KeySystem` | `table?` | Default key system for windows that do not override it |
 | `Notifications` | `table?` | Notification stack settings |
+| `PreventDuplicate` | `boolean?` | Auto-unloads any previous FlintUI instance and sweeps orphaned GUIs on load (default `true`) |
+| `SingleWindow` | `boolean?` | Ensures only one live window exists at a time (default `false`) |
+
+## Anti-UI Duplication
+
+By default (`PreventDuplicate = true`), executing your script multiple times cleanly unloads the previous FlintUI instance (destroying its windows, notifications, key systems, and disconnecting global input listeners) and sweeps any orphaned `FlintUI` `ScreenGui` instances before mounting the new UI.
+
+```lua
+-- Default behavior: auto-replaces any prior FlintUI instance
+FlintUI:Init({
+	PreventDuplicate = true,
+	SingleWindow = true,
+})
+
+-- Manually sweep orphaned GUIs if needed
+FlintUI:CleanupOrphans()
+
+-- Check whether the library is currently active
+print(FlintUI:IsLoaded())
+```
 
 ## Keyless window
 
@@ -53,7 +73,7 @@ Omit `KeySystem` and the hub is keyless. The profile sidecar still appears and s
 ```lua
 local window = FlintUI:Window({
 	Title = "My Hub",
-	Subtitle = "FlintUI 1.1.1",
+	Subtitle = "FlintUI 1.2.0",
 	Icon = "lucide:sparkles",
 	ToggleKey = Enum.KeyCode.RightShift,
 	Config = {

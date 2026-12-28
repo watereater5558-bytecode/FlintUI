@@ -425,6 +425,7 @@ function Colorpicker.new(ctx, props)
 		Size = UDim2.new(1, -116, 0, 34),
 		BackgroundTransparency = 1,
 		BorderSizePixel = 0,
+		ClipsDescendants = true,
 		LayoutOrder = 2,
 	})
 	Primitives.Create("UIListLayout", {
@@ -703,7 +704,23 @@ function Colorpicker.new(ctx, props)
 		end
 	end
 
+	local themeConnection = Theme.OnChange:Connect(function()
+		if self._Destroyed then
+			return
+		end
+		local resolved = Theme:Get(self.Open and "AccentBorder" or "FieldBorder")
+		swatchStroke.Color = resolved.Color
+		swatchStroke.Transparency = resolved.Transparency
+	end)
+	if self.Window then
+		self.Window:_Track(themeConnection)
+	end
+
 	function self:Destroy()
+		if themeConnection then
+			themeConnection:Disconnect()
+			themeConnection = nil
+		end
 		if self._Drags then
 			for _, drag in self._Drags do
 				drag.Disconnect()

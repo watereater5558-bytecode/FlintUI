@@ -12,20 +12,24 @@ local Icons = {
 	WarnOnError = true,
 	Ready = Signal.new("IconsReady"),
 	_Pending = {},
+	_Cache = {},
 	_Fallback = {
 		x = "×",
 		["x-circle"] = "×",
 		check = "✓",
 		["check-circle"] = "✓",
+		["circle-check"] = "✓",
 		plus = "+",
 		minus = "-",
-		["chevron-down"] = "v",
-		["chevron-up"] = "^",
-		["chevron-left"] = "<",
-		["chevron-right"] = ">",
-		search = "?",
-		["search-large"] = "?",
+		["chevron-down"] = "▾",
+		["chevron-up"] = "▴",
+		["chevron-left"] = "‹",
+		["chevron-right"] = "›",
+		["chevrons-up-down"] = "↕",
+		search = "⌕",
+		["search-large"] = "⌕",
 		settings = "⚙",
+		["settings-2"] = "⚙",
 		cog = "⚙",
 		key = "K",
 		["key-round"] = "K",
@@ -33,37 +37,79 @@ local Icons = {
 		["lock-open"] = "U",
 		shield = "◆",
 		["shield-check"] = "◆",
+		["shield-alert"] = "◆",
 		bell = "!",
+		["bell-ring"] = "!",
 		info = "i",
 		warning = "!",
 		["triangle-alert"] = "!",
+		["alert-circle"] = "!",
 		trash = "X",
-		copy = "[]",
+		copy = "□",
 		home = "H",
 		house = "H",
-		sparkles = "*",
-		star = "*",
+		sparkles = "✦",
+		star = "★",
 		heart = "♥",
 		eye = "o",
-		["eye-off"] = "-",
+		["eye-off"] = "—",
 		sun = "☀",
 		moon = "☾",
+		["sun-moon"] = "◐",
 		user = "●",
 		users = "●●",
-		image = "[]",
-		code = "<>",
+		image = "▣",
+		code = "</>",
 		terminal = ">_",
-		sliders = "=",
-		palette = "O",
-		["palette-2"] = "O",
-		["arrow-right"] = "->",
-		["arrow-left"] = "<-",
-		["arrow-up"] = "^",
-		["arrow-down"] = "v",
-		refresh = "R",
-		restart = "R",
-		play = ">",
-		pause = "||",
+		sliders = "≡",
+		["sliders-horizontal"] = "≡",
+		palette = "◉",
+		["palette-2"] = "◉",
+		["arrow-right"] = "→",
+		["arrow-left"] = "←",
+		["arrow-up"] = "↑",
+		["arrow-down"] = "↓",
+		refresh = "↻",
+		restart = "↻",
+		play = "▶",
+		pause = "❚❚",
+		zap = "⚡",
+		flame = "▲",
+		crown = "♛",
+		tag = "#",
+		loader = "◌",
+		box = "■",
+		layers = "☰",
+		filter = "▽",
+		clock = "◔",
+		globe = "◎",
+		["log-out"] = "↪",
+		["move-diagonal"] = "◢",
+		["move-vertical"] = "↕",
+		fingerprint = "◈",
+		["id-card"] = "▭",
+		["toggle-left"] = "◐",
+		["square-check"] = "☑",
+		keyboard = "⌨",
+		["bar-chart-3"] = "▂▄▆",
+		activity = "∿",
+		gauge = "◔",
+		list = "☰",
+		["align-left"] = "≡",
+		type = "T",
+		["layout-grid"] = "▦",
+		["columns-2"] = "◫",
+		["rows-2"] = "⬒",
+		["app-window"] = "▭",
+		["external-link"] = "↗",
+		["cloud-download"] = "↓",
+		puzzle = "◇",
+		command = "⌘",
+		bookmark = "⚑",
+		link = "∞",
+		hash = "#",
+		["mouse-pointer-click"] = "▸",
+		["text-cursor-input"] = "I",
 	},
 }
 
@@ -123,6 +169,7 @@ local function Adopt(module, iconType)
 		end)
 	end
 	table.clear(Icons._Pending)
+	table.clear(Icons._Cache)
 	Icons.Ready:Fire(module)
 	return true, nil
 end
@@ -219,6 +266,7 @@ function Icons.Register(packName, icons)
 	if typeof(packName) ~= "string" or typeof(icons) ~= "table" then
 		return false
 	end
+	table.clear(Icons._Cache)
 	if Icons.Module and typeof(Icons.Module.AddIcons) == "function" then
 		local ok = pcall(Icons.Module.AddIcons, packName, icons)
 		return ok
@@ -314,22 +362,32 @@ function Icons.Resolve(icon, iconType)
 	end
 	local pack, _ = ParseIcon(icon)
 	local targetType = pack or iconType or Icons.Type
+	local cacheKey = tostring(targetType) .. ":" .. icon
+	local cached = Icons._Cache[cacheKey]
+	if cached ~= nil then
+		return cached ~= false and cached or nil
+	end
 	local ok, first, second = pcall(module.Icon, icon, targetType, true)
 	if not ok then
+		Icons._Cache[cacheKey] = false
 		return nil
 	end
 	local normalized = NormalizeResult(first, second, targetType, 0)
 	if normalized then
+		Icons._Cache[cacheKey] = normalized
 		return normalized
 	end
 	if typeof(module.GetIcon) == "function" then
 		local okGet, direct = pcall(module.GetIcon, icon, targetType)
 		if okGet and typeof(direct) == "string" and direct ~= "" then
-			return {
+			local entry = {
 				Direct = direct,
 			}
+			Icons._Cache[cacheKey] = entry
+			return entry
 		end
 	end
+	Icons._Cache[cacheKey] = false
 	return nil
 end
 

@@ -38,6 +38,13 @@ local methodMap = {
 	{ "Badge", "Badge" },
 	{ "Viewport", "Viewport" },
 	{ "Custom", "Custom" },
+	{ "Segmented", "Segmented" },
+	{ "Chips", "Chips" },
+	{ "Stepper", "Stepper" },
+	{ "Callout", "Callout" },
+	{ "KeyValue", "KeyValue" },
+	{ "RangeSlider", "RangeSlider" },
+	{ "Sparkline", "Sparkline" },
 }
 
 function Layout.AttachMethods(container, skip)
@@ -228,6 +235,7 @@ function Layout.Container(ctx, kind, props, config)
 				element:Destroy()
 			end
 		end
+		Theme:Cleanup(root)
 		if root.Parent then
 			root:Destroy()
 		end
@@ -455,7 +463,7 @@ function Layout.Accordion(ctx, props)
 		BackgroundTransparency = 1,
 		BorderSizePixel = 0,
 	})
-	Primitives.Create("UIListLayout", {
+	local bodyLayout = Primitives.Create("UIListLayout", {
 		Parent = body,
 		FillDirection = Enum.FillDirection.Vertical,
 		SortOrder = Enum.SortOrder.LayoutOrder,
@@ -490,13 +498,20 @@ function Layout.Accordion(ctx, props)
 	container.Value = initialOpened
 	container.value = initialOpened
 	container.DefaultValue = initialOpened
+	container.OnChanged = require("../core/Signal").new("AccordionChanged")
+	container.Callback = props.OnChanged or props.OnChange or props.Callback or props.OnToggle
 	container.Flag = typeof(props.Flag) == "string" and props.Flag or nil
 
 	local function ContentHeight()
-		local layout = body:FindFirstChildOfClass("UIListLayout")
-		local height = layout and layout.AbsoluteContentSize.Y or body.AbsoluteSize.Y
+		local height = bodyLayout.AbsoluteContentSize.Y
 		return math.max(height + 8, 8)
 	end
+
+	local resizeConn = bodyLayout:GetPropertyChangedSignal("AbsoluteContentSize"):Connect(function()
+		if container.Opened and clip.Parent then
+			clip.Size = UDim2.new(1, 0, 0, ContentHeight())
+		end
+	end)
 
 	function container:_UpdateClip(animate)
 		local target = self.Opened and ContentHeight() or 0
@@ -531,8 +546,12 @@ function Layout.Accordion(ctx, props)
 			Rotation = opened and 180 or 0,
 		}, Enum.EasingStyle.Quint, Enum.EasingDirection.Out)
 		self:_UpdateClip(true)
+		self.OnChanged:Fire(opened)
 		if not silent then
 			Haptic.Click()
+			if typeof(self.Callback) == "function" then
+				require("../core/Util").SafeCall("Accordion.Callback", self.Callback, opened)
+			end
 			if window then
 				window:_Persist(self)
 			end
@@ -602,6 +621,15 @@ function Layout.Accordion(ctx, props)
 			container:_OnChildAdded()
 		end
 		return element
+	end
+	local originalDestroy = container.Destroy
+	function container:Destroy()
+		if resizeConn then
+			resizeConn:Disconnect()
+			resizeConn = nil
+		end
+		self.OnChanged:DisconnectAll()
+		originalDestroy(self)
 	end
 	Layout.AttachMethods(container, {
 		Toggle = true,

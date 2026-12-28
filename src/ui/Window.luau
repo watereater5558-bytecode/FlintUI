@@ -42,6 +42,13 @@ local kindIcons = {
 	Group = "lucide:layout-grid",
 	HStack = "lucide:columns-2",
 	VStack = "lucide:rows-2",
+	Segmented = "lucide:sliders-horizontal",
+	Chips = "lucide:tag",
+	Stepper = "lucide:plus",
+	Callout = "lucide:info",
+	KeyValue = "lucide:list",
+	RangeSlider = "lucide:sliders-horizontal",
+	Sparkline = "lucide:activity",
 	Tab = "lucide:app-window",
 }
 
@@ -74,6 +81,7 @@ function Window.new(library, props)
 	local self = setmetatable({}, Window)
 	self.Library = library
 	self.Index = Util.GenerateGUID()
+	self.UniqueId = props.Id or props.UniqueId
 	self.Title = tostring(Pick(props, "Title", "name", "FlintUI"))
 	self.Subtitle = Pick(props, "Subtitle", "subtitle", "Script Hub")
 	self.Author = props.Author
@@ -86,8 +94,10 @@ function Window.new(library, props)
 	self._Connections = {}
 	self._DialogStack = {}
 	self._Dialogs = {}
+	self._DialogZ = 100
 	self._NextSidebarOrder = 0
 	self._SaveToken = 0
+	self._Dirty = false
 	self._ConfigApplied = false
 	self._LoadingConfig = false
 	self._LoadedConfig = nil
@@ -144,6 +154,7 @@ function Window.new(library, props)
 	self._ProfileOnClick = userOnClick
 
 	local scaleOverride = props.Scale
+	self._ScaleOverride = scaleOverride
 	function self:_ComputeScale()
 		if Util.IsFinite(scaleOverride) then
 			return Util.Clamp(scaleOverride, 0.35, 1.3)
@@ -175,6 +186,9 @@ function Window.new(library, props)
 		ZIndexBehavior = Enum.ZIndexBehavior.Sibling,
 		Enabled = true,
 	})
+	if library and library.TagScreenGui then
+		library:TagScreenGui(screenGui)
+	end
 	Services.Protect(screenGui)
 	screenGui.Parent = props.Parent or Services.Container
 	self.ScreenGui = screenGui
@@ -319,6 +333,7 @@ function Window.new(library, props)
 		{ 1, 1 },
 	})
 	Primitives.AddSheen(base, self.Radius, 0.92, 2)
+	Primitives.TopHighlight(base, 64, 0.52, 3)
 
 	local rim = Primitives.Create("Frame", {
 		Name = "Rim",
@@ -660,11 +675,13 @@ function Window.new(library, props)
 	})
 	self.TabScroll = tabScroll
 
+	local showFooter = Pick(props, "ShowFooter", "Footer", true) ~= false
+	local footerHeight = showFooter and 26 or 0
 	local panel = Primitives.Create("Frame", {
 		Name = "Panel",
 		Parent = content,
 		Position = UDim2.new(0, self.SidebarWidth, 0, 54),
-		Size = UDim2.new(1, -self.SidebarWidth - 12, 1, -54 - 12),
+		Size = UDim2.new(1, -self.SidebarWidth - 12, 1, -54 - 12 - (showFooter and footerHeight + 6 or 0)),
 		BackgroundColor3 = Color3.new(1, 1, 1),
 		BackgroundTransparency = 0,
 		BorderSizePixel = 0,
@@ -677,6 +694,7 @@ function Window.new(library, props)
 	Primitives.Gradient(panel, "PanelTop", "PanelBottom", 120)
 	Primitives.Stroke(panel, "CardBorder", 1, 0)
 	Primitives.AddSheen(panel, 20, 0.94, 11)
+	Primitives.TopHighlight(panel, 48, 0.65, 12)
 	self.Panel = panel
 	local pages = Primitives.Create("Frame", {
 		Name = "Pages",
@@ -687,6 +705,80 @@ function Window.new(library, props)
 		ZIndex = 12,
 	})
 	self.Pages = pages
+
+	if showFooter then
+		local footer = Primitives.Create("Frame", {
+			Name = "StatusFooter",
+			Parent = content,
+			Position = UDim2.new(0, self.SidebarWidth, 1, -footerHeight - 10),
+			Size = UDim2.new(1, -self.SidebarWidth - 12, 0, footerHeight),
+			BackgroundTransparency = 1,
+			BorderSizePixel = 0,
+			ZIndex = 12,
+		})
+		local statusLeft = Primitives.Create("Frame", {
+			Name = "Left",
+			Parent = footer,
+			Size = UDim2.new(0.6, 0, 1, 0),
+			BackgroundTransparency = 1,
+			BorderSizePixel = 0,
+		})
+		Primitives.Create("UIListLayout", {
+			Parent = statusLeft,
+			FillDirection = Enum.FillDirection.Horizontal,
+			SortOrder = Enum.SortOrder.LayoutOrder,
+			VerticalAlignment = Enum.VerticalAlignment.Center,
+			Padding = UDim.new(0, 6),
+		})
+		local statusDot = Primitives.Create("Frame", {
+			Name = "Dot",
+			Parent = statusLeft,
+			Size = UDim2.fromOffset(6, 6),
+			BackgroundColor3 = Color3.new(1, 1, 1),
+			BorderSizePixel = 0,
+			LayoutOrder = 1,
+		})
+		Primitives.Corner(statusDot, 999)
+		Theme:Bind(statusDot, "BackgroundColor3", "Success")
+		local footerText = Primitives.Create("TextLabel", {
+			Name = "StatusText",
+			Parent = statusLeft,
+			BackgroundTransparency = 1,
+			BorderSizePixel = 0,
+			Size = UDim2.new(0, 0, 1, 0),
+			AutomaticSize = Enum.AutomaticSize.X,
+			Text = "FlintUI v" .. tostring(library.Version or "1.2.0"),
+			TextSize = 11,
+			FontFace = Fonts.Get("Medium"),
+			TextColor3 = Color3.new(1, 1, 1),
+			TextXAlignment = Enum.TextXAlignment.Left,
+			LayoutOrder = 2,
+		})
+		Theme:Bind(footerText, "TextColor3", "TextMuted")
+		self.FooterLabel = footerText
+
+		local toggleKeyHint = props.ToggleKey
+		if toggleKeyHint == nil then
+			toggleKeyHint = Enum.KeyCode.RightShift
+		end
+		if toggleKeyHint ~= false then
+			local keyPill = Primitives.Pill({
+				Parent = footer,
+				Text = Util.KeyName(Util.NormalizeKey(toggleKeyHint)) .. " to toggle",
+				Fill = "Card",
+				Stroke = "CardBorder",
+				TextColor = "TextMuted",
+				Height = 20,
+				TextSize = 10,
+				PaddingX = 8,
+				ZIndex = 13,
+			})
+			keyPill.Instance.AnchorPoint = Vector2.new(1, 0.5)
+			keyPill.Instance.Position = UDim2.new(1, -2, 0.5, 0)
+			self.FooterKeyPill = keyPill
+		end
+		self.StatusFooter = footer
+	end
 	self:_BuildProfilePanel()
 
 	local dock = Primitives.Create("TextButton", {
@@ -1170,6 +1262,7 @@ function Window:_BuildProfilePanel()
 		{ 1, 1 },
 	})
 	Primitives.AddSheen(panel, radius, 0.92, 2)
+	Primitives.TopHighlight(panel, 44, 0.58, 3)
 	local profileScale = Primitives.Create("UIScale", {
 		Parent = panel,
 		Scale = 0.95,
@@ -1290,7 +1383,7 @@ function Window:_BuildProfilePanel()
 		BackgroundColor3 = Color3.new(1, 1, 1),
 		BackgroundTransparency = 0,
 		BorderSizePixel = 0,
-		ClipsDescendants = true,
+		ClipsDescendants = false,
 		LayoutOrder = 2,
 		ZIndex = 6,
 	})
@@ -1298,12 +1391,24 @@ function Window:_BuildProfilePanel()
 	Theme:Bind(avatarWrap, "BackgroundColor3", "AccentSoft", 0.04)
 	Primitives.Stroke(avatarWrap, "AccentBorder", 1.5, 0.1)
 	Primitives.Shadow(avatarWrap, "Accent", 22, 4, 0, 0, 0.45)
-	local avatarImage = Primitives.Create("ImageLabel", {
-		Name = "Image",
+	local avatarClip = Primitives.Create("Frame", {
+		Name = "AvatarClip",
 		Parent = avatarWrap,
 		AnchorPoint = Vector2.new(0.5, 0.5),
 		Position = UDim2.fromScale(0.5, 0.5),
 		Size = UDim2.fromOffset(74, 74),
+		BackgroundTransparency = 1,
+		BorderSizePixel = 0,
+		ClipsDescendants = true,
+		ZIndex = 7,
+	})
+	Primitives.Corner(avatarClip, 999)
+	local avatarImage = Primitives.Create("ImageLabel", {
+		Name = "Image",
+		Parent = avatarClip,
+		AnchorPoint = Vector2.new(0.5, 0.5),
+		Position = UDim2.fromScale(0.5, 0.5),
+		Size = UDim2.fromScale(1, 1),
 		BackgroundTransparency = 1,
 		BorderSizePixel = 0,
 		ScaleType = Enum.ScaleType.Crop,
@@ -1450,6 +1555,20 @@ function Window:_BuildProfilePanel()
 		self.Anonymous = value
 		windowSelf:_RefreshProfile()
 		return self
+	end
+	local customRowOrder = 20
+	function self.User:AddRow(options)
+		options = options or {}
+		customRowOrder += 1
+		return windowSelf:_ProfileInfoCard(scroll, {
+			Icon = options.Icon or "lucide:info",
+			Label = options.Label or "Info",
+			Value = tostring(options.Value or ""),
+			Code = options.Code == true,
+			Copyable = options.Copyable ~= false,
+			ValueColor = options.ValueColor,
+			LayoutOrder = customRowOrder,
+		})
 	end
 	self:_RefreshProfile()
 end
@@ -1663,9 +1782,25 @@ function Window:_WireViewport()
 				local target =
 					Vector2.new(math.max(Services.Viewport().X - 24, 320), math.max(Services.Viewport().Y - 24, 240))
 				self.Offset = Vector2.new(0, 0)
+				self.Holder.Position = UDim2.new(0.5, 0, 0.5, 0)
 				self:_ApplyScreenSize(target.X, target.Y)
+			else
+				if not Util.IsFinite(self._ScaleOverride) then
+					local newScale = self:_ComputeScale()
+					if math.abs(newScale - self.Scale) > 0.01 then
+						local baseSize = Vector2.new(self.Size.X, self.Size.Y)
+						self.Scale = newScale
+						if self.StageScale then
+							self.StageScale.Scale = newScale
+						end
+						if self.DockScale then
+							self.DockScale.Scale = Util.Clamp(newScale, 0.82, 1.05)
+						end
+						self.Holder.Size = UDim2.fromOffset(baseSize.X * newScale, baseSize.Y * newScale)
+					end
+				end
+				self:_ClampOffset()
 			end
-			self:_ClampOffset()
 		end)
 		self:_Track(connection)
 	end
@@ -2019,6 +2154,8 @@ function Window:Close(instant)
 		return self
 	end
 	self.Opened = false
+	self._DragStartCursor = nil
+	self._ResizeStartCursor = nil
 	self:_CloseDropdowns(nil)
 	if self._SearchOpen then
 		self:CloseSearch()
@@ -2115,6 +2252,7 @@ function Window:ToggleMaximize()
 		self.ProfilePanel.Visible = false
 	end
 	self.Offset = Vector2.new(0, 0)
+	self.Holder.Position = UDim2.new(0.5, 0, 0.5, 0)
 	self:_ApplyScreenSize(target.X, target.Y)
 	return self
 end
@@ -2149,6 +2287,25 @@ function Window:SetSubtitle(subtitle)
 	if self.SubtitleLabel then
 		self.SubtitleLabel.Text = self.Subtitle
 		self.SubtitleLabel.Visible = self.Subtitle ~= ""
+	elseif not self.Compact and self.Subtitle ~= "" and self.TitleLabel and self.TitleLabel.Parent then
+		local sub = Primitives.Create("TextLabel", {
+			Name = "Subtitle",
+			Parent = self.TitleLabel.Parent,
+			BackgroundTransparency = 1,
+			BorderSizePixel = 0,
+			Size = UDim2.new(0, 0, 1, 0),
+			AutomaticSize = Enum.AutomaticSize.X,
+			Text = self.Subtitle,
+			TextSize = 12,
+			FontFace = Fonts.Get("Regular"),
+			TextColor3 = Color3.new(1, 1, 1),
+			TextXAlignment = Enum.TextXAlignment.Left,
+			TextYAlignment = Enum.TextYAlignment.Center,
+			LayoutOrder = 3,
+			ZIndex = 12,
+		})
+		Theme:Bind(sub, "TextColor3", "TextMuted")
+		self.SubtitleLabel = sub
 	end
 	return self
 end
@@ -2211,6 +2368,10 @@ end
 
 function Window:Notify(props)
 	return self.Library:Notify(props, self)
+end
+
+function Window:Toast(props)
+	return self.Library:Toast(props, self)
 end
 
 function Window:Dialog(props)
@@ -2442,6 +2603,11 @@ function Window:Dialog(props)
 			return self
 		end
 		self.Opened = true
+		self.Window._DialogZ += 5
+		local baseZ = self.Window._DialogZ
+		overlay.ZIndex = baseZ
+		backdrop.ZIndex = baseZ
+		card.ZIndex = baseZ + 2
 		overlay.Visible = true
 		self.Window._Dialogs[self] = true
 		local stack = self.Window._DialogStack
@@ -2716,6 +2882,11 @@ function Window:_EnsureSearch()
 	searchBox:GetPropertyChangedSignal("Text"):Connect(function()
 		self:_RebuildSearch(searchBox.Text)
 	end)
+	searchBox.FocusLost:Connect(function(enterPressed)
+		if enterPressed and self._SearchOpen and self._TopSearchAction then
+			self._TopSearchAction()
+		end
+	end)
 end
 
 function Window:_RebuildSearch(query)
@@ -2723,8 +2894,10 @@ function Window:_RebuildSearch(query)
 	if not results then
 		return
 	end
+	self._TopSearchAction = nil
 	for _, child in results:GetChildren() do
 		if child:IsA("GuiObject") then
+			Theme:Cleanup(child)
 			child:Destroy()
 		end
 	end
@@ -2742,14 +2915,16 @@ function Window:_RebuildSearch(query)
 		end
 	end
 	for _, entry in self.AllElements do
-		entries[#entries + 1] = {
-			Tab = entry.Tab,
-			Element = entry.Element,
-			Kind = entry.Kind,
-			Title = entry.Title,
-			Content = entry.Content,
-			Icon = entry.Element.Icon,
-		}
+		if entry.Element and not entry.Element._Destroyed then
+			entries[#entries + 1] = {
+				Tab = entry.Tab,
+				Element = entry.Element,
+				Kind = entry.Kind,
+				Title = entry.Title,
+				Content = entry.Content,
+				Icon = entry.Element.Icon,
+			}
+		end
 	end
 	local filtered = {}
 	for _, entry in entries do
@@ -2872,7 +3047,7 @@ function Window:_RebuildSearch(query)
 				BackgroundTransparency = 1,
 			})
 		end)
-		row.Activated:Connect(function()
+		local function ActivateEntry()
 			if entry.Tab.Locked then
 				self:Notify({
 					Title = "Tab locked",
@@ -2892,7 +3067,11 @@ function Window:_RebuildSearch(query)
 					end
 				end)
 			end
-		end)
+		end
+		if index == 1 then
+			self._TopSearchAction = ActivateEntry
+		end
+		row.Activated:Connect(ActivateEntry)
 	end
 	results.Size = UDim2.new(1, 0, 0, math.min(#filtered * (rowHeight + 4), 320))
 end
@@ -2942,7 +3121,7 @@ function Window:Destroy()
 	end
 	self.Destroyed = true
 	self.Opened = false
-	if self.Config and self.Config.AutoSave then
+	if self.Config and self.Config.AutoSave and self._Dirty then
 		pcall(Config.Save, self)
 	end
 	for _, tween in self._BlobTweens do

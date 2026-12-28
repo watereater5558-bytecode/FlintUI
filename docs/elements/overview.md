@@ -22,8 +22,8 @@ Value elements support:
 
 | Category | Elements |
 | --- | --- |
-| Controls | Toggle, Switch, Checkbox, Slider, Input, Dropdown, Colorpicker, Keybind, Button, ButtonGroup, Custom |
-| Display | Paragraph, Label, Divider, Space, Badge, Stat, Progress, Code, Console, Image, Viewport |
+| Controls | Toggle, Switch, Checkbox, Slider, RangeSlider, Stepper, Segmented, Chips, Input, Dropdown, Colorpicker, Keybind, Button, ButtonGroup, Custom |
+| Display | Paragraph, Label, Divider, Space, Badge, Callout, KeyValue, Stat, Sparkline, Progress, Code, Console, Image, Viewport |
 | Layout | Section, Group, HStack, VStack, Accordion |
 
 See [Controls](/elements/controls), [Display](/elements/display), and [Layout](/elements/layout) for properties and examples.

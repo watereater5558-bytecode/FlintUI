@@ -25,6 +25,8 @@ function Input.new(ctx, props)
 	self.Placeholder = props.Placeholder or ""
 	self.MultiLine = props.MultiLine == true
 	self.ClearOnFocus = props.ClearOnFocus == true
+	self.Password = props.Password == true
+	self.ShowPassword = false
 	self.Focused = false
 	self.HasError = false
 
@@ -77,14 +79,18 @@ function Input.new(ctx, props)
 		textOffset = 38
 		self.LeadingIcon = leading
 	end
+	local rightReserve = 13
+	if self.Password and not self.MultiLine then
+		rightReserve = 38
+	end
 	local textBox = Primitives.Create("TextBox", {
 		Name = "TextBox",
 		Parent = field,
-		Size = UDim2.new(1, -textOffset - 13, 1, self.MultiLine and -16 or 0),
+		Size = UDim2.new(1, -textOffset - rightReserve, 1, self.MultiLine and -16 or 0),
 		Position = UDim2.new(0, textOffset, 0, self.MultiLine and 8 or 0),
 		BackgroundTransparency = 1,
 		BorderSizePixel = 0,
-		Text = initial,
+		Text = (self.Password and not self.ShowPassword) and string.rep("•", #initial) or initial,
 		PlaceholderText = self.Placeholder,
 		PlaceholderColor3 = Color3.new(1, 1, 1),
 		TextColor3 = Color3.new(1, 1, 1),
@@ -105,6 +111,39 @@ function Input.new(ctx, props)
 	self.Stroke = stroke
 	self.FieldScale = fieldScale
 	self.TextBox = textBox
+
+	local function DisplayText(raw)
+		if self.Password and not self.ShowPassword and not self.Focused then
+			return string.rep("•", utf8.len(raw) or #raw)
+		end
+		return raw
+	end
+
+	if self.Password and not self.MultiLine then
+		local eyeButton = Primitives.IconButton({
+			Parent = field,
+			Icon = "lucide:eye-off",
+			Size = 26,
+			IconSize = 14,
+			Fill = "White",
+			FillExtra = 1,
+			Stroke = "White",
+			StrokeExtra = 1,
+			Color = "TextMuted",
+			HoverFill = "CardHover",
+			HoverColor = "Text",
+			Name = "TogglePassword",
+			ZIndex = 5,
+			OnClick = function(btn)
+				self.ShowPassword = not self.ShowPassword
+				btn:SetIcon(self.ShowPassword and "lucide:eye" or "lucide:eye-off")
+				textBox.Text = DisplayText(self.Value)
+			end,
+		})
+		eyeButton.Instance.AnchorPoint = Vector2.new(1, 0.5)
+		eyeButton.Instance.Position = UDim2.new(1, -7, 0.5, 0)
+		self.PasswordButton = eyeButton
+	end
 
 	local errorLabel = Primitives.Create("TextLabel", {
 		Name = "Error",
@@ -212,9 +251,7 @@ function Input.new(ctx, props)
 		local valid, reason = self:_Validate(text)
 		if not valid then
 			self:_ShowError(reason)
-			if textBox.Text ~= self.Value then
-				textBox.Text = self.Value
-			end
+			textBox.Text = DisplayText(self.Value)
 			self:_FlashError()
 			return false, reason
 		end
@@ -222,9 +259,7 @@ function Input.new(ctx, props)
 		local changed = valid ~= self.Value
 		self.Value = valid
 		self.value = valid
-		if textBox.Text ~= valid then
-			textBox.Text = valid
-		end
+		textBox.Text = DisplayText(valid)
 		if changed then
 			Haptic.Click()
 			Base.Notify(self, false, enterPressed == true)
@@ -245,9 +280,7 @@ function Input.new(ctx, props)
 		local changed = valid ~= self.Value
 		self.Value = valid
 		self.value = valid
-		if textBox.Text ~= valid then
-			textBox.Text = valid
-		end
+		textBox.Text = DisplayText(valid)
 		if changed or not silent then
 			Base.Notify(self, silent, false)
 		end
@@ -281,6 +314,9 @@ function Input.new(ctx, props)
 			return
 		end
 		self.Focused = true
+		if self.Password and not self.ShowPassword then
+			textBox.Text = self.Value
+		end
 		ApplyStroke()
 		if self.HasError then
 			self:_ShowError(nil)

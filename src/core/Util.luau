@@ -90,11 +90,11 @@ function Util.FormatNumber(value, decimals)
 		text = string.sub(text, 2)
 	end
 	local integerPart, decimalPart = string.match(text, "^(%d+)(.*)$")
-	integerPart = string.gsub(integerPart or text, "(%d)(%d%d%d)", "%1,%2")
-	while string.find(integerPart, ",%d%d%d%d") do
-		integerPart = string.gsub(integerPart, "(%d),(%d%d%d)", "%1,%2")
+	local formatted = string.reverse(string.gsub(string.reverse(integerPart or text), "(%d%d%d)", "%1,"))
+	if string.sub(formatted, 1, 1) == "," then
+		formatted = string.sub(formatted, 2)
 	end
-	return sign .. integerPart .. (decimalPart or "")
+	return sign .. formatted .. (decimalPart or "")
 end
 
 function Util.Trim(text)
@@ -178,7 +178,9 @@ function Util.ToColor3(value, depth)
 		if value.Color ~= nil and value.Color ~= value then
 			return Util.ToColor3(value.Color, depth + 1)
 		end
-		local r, g, b = value.R or value[1], value.G or value[2], value.B or value[3]
+		local r = value.R or value.r or value[1]
+		local g = value.G or value.g or value[2]
+		local b = value.B or value.b or value[3]
 		if Util.IsFinite(r) and Util.IsFinite(g) and Util.IsFinite(b) then
 			if r > 1 or g > 1 or b > 1 then
 				return Color3.fromRGB(r, g, b)
@@ -336,6 +338,33 @@ function Util.GetHWID()
 	end
 	Util._HWID = value or "Unavailable"
 	return Util._HWID
+end
+
+function Util.Debounce(fn, waitSeconds)
+	local token = 0
+	return function(...)
+		token += 1
+		local current = token
+		local args = table.pack(...)
+		task.delay(waitSeconds or 0.15, function()
+			if current == token then
+				fn(table.unpack(args, 1, args.n))
+			end
+		end)
+	end
+end
+
+function Util.Throttle(fn, intervalSeconds)
+	local lastCall = 0
+	local interval = intervalSeconds or 0.1
+	return function(...)
+		local now = os.clock()
+		if now - lastCall >= interval then
+			lastCall = now
+			return fn(...)
+		end
+		return nil
+	end
 end
 
 return Util

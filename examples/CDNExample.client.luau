@@ -1,4 +1,4 @@
-local CDN_URL = "https://cdn.jsdelivr.net/gh/watereater5558-bytecode/FlintUI@v1.1.1/dist/FlintUI.min.luau"
+local CDN_URL = "https://cdn.jsdelivr.net/gh/watereater5558-bytecode/FlintUI@v1.2.0/dist/FlintUI.min.luau"
 local FlintUI = loadstring(game:HttpGet(CDN_URL))()
 
 FlintUI:Init({
@@ -10,7 +10,7 @@ FlintUI:Init({
 
 local window = FlintUI:Window({
 	Title = "My Hub",
-	Subtitle = "FlintUI 1.1.1",
+	Subtitle = "FlintUI 1.2.0",
 	Icon = "lucide:sparkles",
 	ToggleKey = Enum.KeyCode.RightShift,
 	Config = { AutoSave = true, AutoLoad = true, Path = "MyHub/settings.json" },
@@ -28,7 +28,7 @@ local window = FlintUI:Window({
 	},
 })
 
-window:Tag({ Title = "v1.1.1", Icon = "lucide:tag" })
+window:Tag({ Title = "v1.2.0", Icon = "lucide:tag" })
 window:CreateSection({ Title = "General" })
 
 local home = window:CreateTab({ Title = "Home", Icon = "lucide:house", Description = "Main controls" })

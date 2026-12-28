@@ -70,7 +70,7 @@ local input = tab:CreateInput({
 })
 ```
 
-Also supports `Pattern`, `Validate(text) -> accepted, reason`, `MultiLine`, and `ClearOnFocus`. `Set(value, silent?)` returns `ok, reason`.
+Also supports `Pattern`, `Validate(text) -> accepted, reason`, `MultiLine`, `Password` (masked text with eye reveal button), and `ClearOnFocus`. `Set(value, silent?)` returns `ok, reason`.
 
 ## Dropdown
 
@@ -99,7 +99,7 @@ local modules = tab:CreateDropdown({
 })
 ```
 
-Single select values are strings. Multi select values are arrays. Methods: `Open`, `Close`, `Set`, `Select`, `Refresh(options)`, `Get`.
+Single select values are strings. Multi select values are arrays. Options also accept optional `Description` text. Methods: `Open`, `Close`, `Set`, `Select`, `Refresh(options)`, `Clear`, `Get`.
 
 ## Colorpicker
 
@@ -150,6 +150,79 @@ tab:CreateButtonGroup({
 ```
 
 Variants: `Glass`, `Primary`, `Secondary`, `Ghost`, `Danger`, `Success`.
+
+## RangeSlider
+
+Dual-thumb min/max interval slider with live pill readout and JSON persistence:
+
+```lua
+local delay = tab:CreateRangeSlider({
+	Title = "Reaction Delay",
+	Min = 0,
+	Max = 500,
+	Step = 10,
+	Value = { 80, 220 },
+	Suffix = " ms",
+	Flag = "ReactionDelay",
+	OnChange = function(range, dragging)
+		print(range.Min, range.Max, dragging)
+	end,
+})
+```
+
+Methods: `Set({ Min, Max }, silent?)`, `Get()`, `Reset()`.
+
+## Stepper
+
+Numeric `− [value] +` stepper with editable readout:
+
+```lua
+local count = tab:CreateStepper({
+	Title = "Burst Count",
+	Min = 1,
+	Max = 10,
+	Step = 1,
+	Value = 3,
+	Suffix = "x",
+	Flag = "BurstCount",
+	OnChange = function(value) end,
+})
+```
+
+Methods: `Set`, `Increment`, `Decrement`, `Get`, `Reset`.
+
+## Segmented
+
+Animated sliding glass pill segmented control:
+
+```lua
+local mode = tab:CreateSegmented({
+	Title = "Mode",
+	Options = { "Legit", "Semi", "Rage" },
+	Selected = "Legit",
+	Flag = "AimMode",
+	OnChange = function(value) end,
+})
+```
+
+Also accepts option tables `{ Title, Value, Icon }`. Methods: `Set`, `Get`, `Refresh(options)`, `Reset`.
+
+## Chips
+
+Selectable wrapping pill chips (multi-select by default):
+
+```lua
+local targets = tab:CreateChips({
+	Title = "Hitboxes",
+	Options = { "Head", "Torso", "Arms", "Legs" },
+	Selected = { "Head", "Torso" },
+	Multi = true,
+	Flag = "Hitboxes",
+	OnChange = function(selected) end,
+})
+```
+
+Set `Multi = false` for single-select. Methods: `Set`, `Get`, `Refresh(options)`, `Reset`.
 
 ## Custom
 

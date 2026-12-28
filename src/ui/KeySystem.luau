@@ -73,6 +73,9 @@ function KeySystem.new(library, props)
 		ZIndexBehavior = Enum.ZIndexBehavior.Sibling,
 		Enabled = true,
 	})
+	if library and library.TagScreenGui then
+		library:TagScreenGui(screenGui)
+	end
 	Services.Protect(screenGui)
 	screenGui.Parent = props.Parent or Services.Container
 	self.ScreenGui = screenGui
@@ -167,6 +170,7 @@ function KeySystem.new(library, props)
 	Primitives.Stroke(card, "CardBorder", 1, 0)
 	Primitives.AddBlurLayer(card, 26, "Heavy", 5)
 	Primitives.AddSheen(card, 26, 0.9, 6)
+	Primitives.TopHighlight(card, 48, 0.55, 7)
 	Primitives.Shadow(card, "Shadow", 58, 22, -16, -14, 0.12)
 	local cardScale = Primitives.Create("UIScale", {
 		Parent = card,
@@ -453,18 +457,32 @@ function KeySystem.new(library, props)
 		LayoutOrder = 6,
 		ZIndex = 9,
 	})
+	Primitives.Create("UIListLayout", {
+		Parent = optionsRow,
+		FillDirection = Enum.FillDirection.Horizontal,
+		SortOrder = Enum.SortOrder.LayoutOrder,
+		VerticalAlignment = Enum.VerticalAlignment.Center,
+		HorizontalAlignment = Enum.HorizontalAlignment.Left,
+		Padding = UDim.new(0, 8),
+	})
 	local rememberHit = Primitives.Create("TextButton", {
 		Name = "Remember",
 		Parent = optionsRow,
-		AnchorPoint = Vector2.new(0, 0.5),
-		Position = UDim2.new(0, 0, 0.5, 0),
-		Size = UDim2.new(1, getKeyValue ~= nil and -112 or 0, 1, 0),
+		Size = Capabilities.UIFlexItem and UDim2.new(0, 0, 1, 0)
+			or UDim2.new(1, getKeyValue ~= nil and -118 or 0, 1, 0),
 		BackgroundTransparency = 1,
 		BorderSizePixel = 0,
 		Text = "",
 		AutoButtonColor = false,
+		LayoutOrder = 1,
 		ZIndex = 10,
 	})
+	if Capabilities.UIFlexItem then
+		Primitives.Create("UIFlexItem", {
+			Parent = rememberHit,
+			FlexMode = Enum.UIFlexMode.Fill,
+		})
+	end
 	local rememberBox = Primitives.Create("Frame", {
 		Name = "Box",
 		Parent = rememberHit,
@@ -521,6 +539,7 @@ function KeySystem.new(library, props)
 			TextSize = 12,
 			Radius = 9,
 			PaddingX = 8,
+			LayoutOrder = 2,
 			OnClick = function()
 				local value = getKeyValue
 				if typeof(value) == "function" then
@@ -539,8 +558,6 @@ function KeySystem.new(library, props)
 				end
 			end,
 		})
-		getKeyButton.Instance.AnchorPoint = Vector2.new(1, 0.5)
-		getKeyButton.Instance.Position = UDim2.new(1, 0, 0.5, 0)
 		getKeyButton.Instance.ZIndex = 10
 	end
 	self.GetKeyButton = getKeyButton
@@ -685,8 +702,12 @@ function KeySystem.new(library, props)
 		Haptic.Error()
 		self:_Shake()
 		ApplyFieldStroke("Danger", 1.6)
-		self:_SetStatus(message or "Invalid key. Check the key and try again.", "Danger")
 		self.Attempts += 1
+		local remaining = math.max(0, self.MaxAttempts - self.Attempts)
+		local defaultMsg = remaining > 0
+				and string.format("Invalid key. %d attempt%s left.", remaining, remaining == 1 and "" or "s")
+			or "Invalid key. Check the key and try again."
+		self:_SetStatus(message or defaultMsg, "Danger")
 		if typeof(self.OnFail) == "function" then
 			Util.SafeCall("KeySystem.OnFail", self.OnFail, key, message)
 		end
@@ -841,6 +862,9 @@ function KeySystem.new(library, props)
 		self.Closed = true
 		if self.ScreenGui then
 			self.ScreenGui.Enabled = false
+		end
+		if not self.Unlocked then
+			self.UnlockedSignal:Fire(nil)
 		end
 		if typeof(self.OnClose) == "function" then
 			Util.SafeCall("KeySystem.OnClose", self.OnClose)

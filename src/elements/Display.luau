@@ -293,6 +293,7 @@ function Display.Divider(ctx, props)
 	local function Build(text)
 		for _, child in root:GetChildren() do
 			if child:IsA("GuiObject") or child:IsA("UIListLayout") then
+				Theme:Cleanup(child)
 				child:Destroy()
 			end
 		end
@@ -489,8 +490,9 @@ function Display.Image(ctx, props)
 			imageLabel.Size = UDim2.new(1, 0, 0, handle.Height)
 		end
 	end
+	local sizeConn = nil
 	if props.AspectRatio then
-		root:GetPropertyChangedSignal("AbsoluteSize"):Connect(ApplySize)
+		sizeConn = root:GetPropertyChangedSignal("AbsoluteSize"):Connect(ApplySize)
 	end
 	local hitbox = nil
 	if typeof(props.OnClick) == "function" then
@@ -522,10 +524,18 @@ function Display.Image(ctx, props)
 	end
 	function handle:SetAspectRatio(ratio)
 		self.AspectRatio = tonumber(ratio)
+		if self.AspectRatio and not sizeConn then
+			sizeConn = root:GetPropertyChangedSignal("AbsoluteSize"):Connect(ApplySize)
+		end
 		ApplySize()
 		return self
 	end
 	function handle:Destroy()
+		if sizeConn then
+			sizeConn:Disconnect()
+			sizeConn = nil
+		end
+		Theme:Cleanup(root)
 		if root.Parent then
 			root:Destroy()
 		end
@@ -580,6 +590,10 @@ function Display.Badge(ctx, props)
 		Window = ctx.Window,
 	}
 	function handle.SetText(_, text)
+		pill:SetText(text)
+		return handle
+	end
+	function handle.SetTitle(_, text)
 		pill:SetText(text)
 		return handle
 	end
@@ -807,10 +821,54 @@ function Display.Stat(ctx, props)
 	function handle.SetDescription(_, text)
 		if description then
 			description.Text = tostring(text or "")
+		elseif text ~= nil and text ~= "" then
+			description = Primitives.Create("TextLabel", {
+				Name = "Description",
+				Parent = root,
+				BackgroundTransparency = 1,
+				BorderSizePixel = 0,
+				Size = UDim2.new(1, 0, 0, 0),
+				AutomaticSize = Enum.AutomaticSize.Y,
+				Text = tostring(text),
+				TextSize = 12,
+				FontFace = Fonts.Get("Regular"),
+				TextColor3 = Color3.new(1, 1, 1),
+				TextXAlignment = Enum.TextXAlignment.Left,
+				TextWrapped = true,
+				LayoutOrder = 2,
+			})
+			Theme:Bind(description, "TextColor3", "TextSecondary")
+		end
+		return handle
+	end
+	function handle.SetTrend(_, text, color)
+		if trendLabel then
+			trendLabel.Text = tostring(text or "")
+			trendLabel.Visible = text ~= nil and text ~= ""
+			if color then
+				Theme:Bind(trendLabel, "TextColor3", color)
+			end
+		elseif text ~= nil and text ~= "" then
+			trendLabel = Primitives.Create("TextLabel", {
+				Name = "Trend",
+				Parent = valueRow,
+				BackgroundTransparency = 1,
+				BorderSizePixel = 0,
+				Size = UDim2.new(0, 0, 0, 18),
+				AutomaticSize = Enum.AutomaticSize.X,
+				Text = tostring(text),
+				TextSize = 12,
+				FontFace = Fonts.Get("SemiBold"),
+				TextColor3 = Color3.new(1, 1, 1),
+				TextXAlignment = Enum.TextXAlignment.Left,
+				LayoutOrder = 2,
+			})
+			Theme:Bind(trendLabel, "TextColor3", color or "Success")
 		end
 		return handle
 	end
 	function handle.Destroy()
+		Theme:Cleanup(root)
 		if root.Parent then
 			root:Destroy()
 		end
@@ -1017,11 +1075,12 @@ function Display.Progress(ctx, props)
 			return
 		end
 		self:_StopSweep()
-		fill.Size = UDim2.new(0, 0, 1, 0)
+		fill.Size = UDim2.new(0.36, 0, 1, 0)
+		fill.Position = UDim2.new(-0.36, 0, 0, 0)
 		local ok, tween = pcall(function()
-			local info = TweenInfo.new(0.9, Enum.EasingStyle.Quint, Enum.EasingDirection.InOut, -1, true)
+			local info = TweenInfo.new(1.15, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut, -1, false)
 			local created = Services.TweenService:Create(fill, info, {
-				Size = UDim2.new(0.72, 0, 1, 0),
+				Position = UDim2.new(1, 0, 0, 0),
 			})
 			created:Play()
 			return created
@@ -1049,6 +1108,7 @@ function Display.Progress(ctx, props)
 				self:_StartSweep()
 			else
 				self:_StopSweep()
+				fill.Position = UDim2.new(0, 0, 0, 0)
 				local target = UDim2.new(self:_Ratio(), 0, 1, 0)
 				if animate then
 					Anim.Tween(fill, 0.4, {
@@ -1683,12 +1743,17 @@ function Display.Viewport(ctx, props)
 		viewport.Size = UDim2.new(1, 0, 0, self.Height)
 		return self
 	end
+	local drag
 	function handle:Destroy()
+		if drag then
+			drag.Disconnect()
+		end
+		Theme:Cleanup(root)
 		if root.Parent then
 			root:Destroy()
 		end
 	end
-	local drag = Pointer.Bind({
+	drag = Pointer.Bind({
 		Target = viewport,
 		CanStart = function()
 			return handle.Interactive

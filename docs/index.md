@@ -26,17 +26,19 @@ features:
     details: Pass a KeySystem table to Init or Window to gate the hub. Omit it and the UI is keyless. The key row appears only when a key exists.
   - title: Footagesus Icons
     details: Lucide, Solar, Geist, Craft, SF Symbols, and Gravity packs load through the official Footagesus Icons v2 loader with glyph fallbacks.
+  - title: Anti-UI Duplication
+    details: Re-executing a script automatically unloads the previous FlintUI instance and sweeps orphaned ScreenGuis, preventing duplicate windows and ghost keybinds.
   - title: Complete Element Set
-    details: Toggles, checkboxes, sliders, inputs, dropdowns, color pickers, keybinds, progress, stats, code, console, images, viewports, accordions, groups, and stacks.
+    details: Toggles, checkboxes, sliders, range sliders, steppers, segmented bars, chips, inputs, dropdowns, color pickers, keybinds, callouts, key-values, sparklines, progress, stats, code, console, images, viewports, accordions, groups, and stacks.
   - title: Built With darklua
-    details: A readable bundle and a minified single file production bundle are generated from 33 modular Luau source files.
+    details: A readable bundle and a minified single file production bundle are generated from 34 modular Luau source files.
 ---
 
 ## Install
 
 ```lua
 local FlintUI = loadstring(
-	game:HttpGet("https://cdn.jsdelivr.net/gh/watereater5558-bytecode/FlintUI@v1.1.1/dist/FlintUI.min.luau")
+	game:HttpGet("https://cdn.jsdelivr.net/gh/watereater5558-bytecode/FlintUI@v1.2.0/dist/FlintUI.min.luau")
 )()
 ```
 
@@ -51,7 +53,7 @@ FlintUI:Init({
 
 local window = FlintUI:Window({
 	Title = "My Hub",
-	Subtitle = "FlintUI 1.1.1",
+	Subtitle = "FlintUI 1.2.0",
 	Icon = "lucide:sparkles",
 	ToggleKey = Enum.KeyCode.RightShift,
 })

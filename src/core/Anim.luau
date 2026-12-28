@@ -1,17 +1,32 @@
 local Services = require("./Services")
 
-local Anim = {}
+local Anim = {
+	ReducedMotion = false,
+	_InfoCache = {},
+}
+
+local function GetInfo(duration, style, direction)
+	local key = string.format("%.3f:%s:%s", duration, tostring(style), tostring(direction))
+	local info = Anim._InfoCache[key]
+	if not info then
+		info = TweenInfo.new(duration, style, direction)
+		Anim._InfoCache[key] = info
+	end
+	return info
+end
 
 function Anim.Tween(instance, duration, properties, style, direction)
 	if not instance then
 		return nil
 	end
 	duration = duration or 0.2
+	if Anim.ReducedMotion and duration > 0.08 then
+		duration = 0.08
+	end
 	style = style or Enum.EasingStyle.Quad
 	direction = direction or Enum.EasingDirection.Out
 	local ok, tween = pcall(function()
-		local tweenInfo = TweenInfo.new(duration, style, direction)
-		local created = Services.TweenService:Create(instance, tweenInfo, properties)
+		local created = Services.TweenService:Create(instance, GetInfo(duration, style, direction), properties)
 		created:Play()
 		return created
 	end)
@@ -24,6 +39,14 @@ function Anim.Tween(instance, duration, properties, style, direction)
 		end
 	end)
 	return nil
+end
+
+function Anim.Cancel(tween)
+	if tween then
+		pcall(function()
+			tween:Cancel()
+		end)
+	end
 end
 
 function Anim.Set(instance, properties)

@@ -11,7 +11,7 @@ local Theme = {
 	AccentOverride = nil,
 	AccentName = nil,
 	OnChange = Signal.new("Theme"),
-	_Bindings = {},
+	_Bindings = setmetatable({}, { __mode = "k" }),
 }
 
 local function MakeColor(color, transparency)
@@ -89,13 +89,25 @@ function Theme:Transparency(value)
 	return self:Get(value).Transparency
 end
 
-local function ApplyBinding(entry)
+local function ApplyBinding(entry, cache)
 	local instance = entry.Instance
 	if not instance then
 		return
 	end
+	local function Resolve(token)
+		if cache and typeof(token) == "string" then
+			local cached = cache[token]
+			if cached then
+				return cached
+			end
+			local resolved = Theme:Get(token)
+			cache[token] = resolved
+			return resolved
+		end
+		return Theme:Get(token)
+	end
 	if entry.Kind == "glow" then
-		local resolved = Theme:Get(entry.Value)
+		local resolved = Resolve(entry.Value)
 		local keypoints = {}
 		for _, point in entry.Keypoints do
 			keypoints[#keypoints + 1] =
@@ -111,8 +123,8 @@ local function ApplyBinding(entry)
 		return ok
 	end
 	if entry.Kind == "gradient" then
-		local first = Theme:Get(entry.A)
-		local second = Theme:Get(entry.B)
+		local first = Resolve(entry.A)
+		local second = Resolve(entry.B)
 		local ok = pcall(function()
 			instance.Color = ColorSequence.new({
 				ColorSequenceKeypoint.new(0, first.Color),
@@ -134,7 +146,7 @@ local function ApplyBinding(entry)
 		end)
 		return ok
 	end
-	local resolved = Theme:Get(entry.Value)
+	local resolved = Resolve(entry.Value)
 	local transparency = math.clamp(resolved.Transparency + (entry.Extra or 0), 0, 1)
 	local property = entry.Property
 	local ok = pcall(function()
@@ -261,6 +273,7 @@ end
 
 function Theme:Update()
 	local dead = {}
+	local cache = {}
 	for instance, map in self._Bindings do
 		local okParent, parent = pcall(function()
 			return instance.Parent
@@ -269,13 +282,17 @@ function Theme:Update()
 			dead[#dead + 1] = instance
 		else
 			for _, entry in map do
-				ApplyBinding(entry)
+				ApplyBinding(entry, cache)
 			end
 		end
 	end
 	for _, instance in dead do
 		self._Bindings[instance] = nil
 	end
+end
+
+function Theme:ClearBindings()
+	table.clear(self._Bindings)
 end
 
 function Theme:SetTheme(name)

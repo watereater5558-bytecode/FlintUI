@@ -193,7 +193,10 @@ function Dropdown.new(ctx, props)
 
 	local searchWrap = nil
 	local searchBox = nil
-	if self.Searchable then
+	local function EnsureSearch()
+		if searchWrap then
+			return
+		end
 		searchWrap = Primitives.Create("Frame", {
 			Name = "Search",
 			Parent = menu,
@@ -238,6 +241,17 @@ function Dropdown.new(ctx, props)
 		})
 		Theme:Bind(searchBox, "TextColor3", "Text")
 		Theme:Bind(searchBox, "PlaceholderColor3", "Placeholder")
+		searchBox:GetPropertyChangedSignal("Text"):Connect(function()
+			self.SearchText = searchBox.Text
+			if self._IsOpen then
+				self:_RebuildRows(true)
+			end
+		end)
+		self.SearchWrap = searchWrap
+		self.SearchBox = searchBox
+	end
+	if self.Searchable then
+		EnsureSearch()
 	end
 	self.SearchWrap = searchWrap
 	self.SearchBox = searchBox
@@ -347,9 +361,11 @@ function Dropdown.new(ctx, props)
 		end
 	end
 
-	function self:_RebuildRows(animateHeight)
+	function self:_RebuildRows(animateHeight, preserveScroll)
+		local prevScroll = preserveScroll and list.CanvasPosition or nil
 		for _, child in list:GetChildren() do
 			if child:IsA("GuiObject") then
+				Theme:Cleanup(child)
 				child:Destroy()
 			end
 		end
@@ -376,10 +392,12 @@ function Dropdown.new(ctx, props)
 		end
 		for index, option in filtered do
 			local selected = IsSelected(option.Value)
+			local hasDesc = option.Description ~= nil and option.Description ~= ""
+			local rowHeight = hasDesc and (ROW_HEIGHT + 12) or ROW_HEIGHT
 			local row = Primitives.Create("TextButton", {
 				Name = "Option_" .. option.Value,
 				Parent = list,
-				Size = UDim2.new(1, 0, 0, ROW_HEIGHT),
+				Size = UDim2.new(1, 0, 0, rowHeight),
 				BackgroundColor3 = Color3.new(1, 1, 1),
 				BackgroundTransparency = 1,
 				BorderSizePixel = 0,
@@ -406,24 +424,61 @@ function Dropdown.new(ctx, props)
 				optionIcon.Instance.ZIndex = 10
 				leftOffset = 32
 			end
-			local title = Primitives.Create("TextLabel", {
-				Name = "Title",
-				Parent = row,
-				BackgroundTransparency = 1,
-				BorderSizePixel = 0,
-				Size = UDim2.new(1, -leftOffset - 34, 1, 0),
-				Position = UDim2.new(0, leftOffset, 0.5, 0),
-				AnchorPoint = Vector2.new(0, 0.5),
-				Text = option.Title,
-				TextSize = 13,
-				FontFace = Fonts.Get("Medium"),
-				TextColor3 = Color3.new(1, 1, 1),
-				TextXAlignment = Enum.TextXAlignment.Left,
-				TextYAlignment = Enum.TextYAlignment.Center,
-				TextTruncate = Enum.TextTruncate.AtEnd,
-				ZIndex = 10,
-			})
-			Theme:Bind(title, "TextColor3", selected and "Accent" or "Text")
+			if hasDesc then
+				local title = Primitives.Create("TextLabel", {
+					Name = "Title",
+					Parent = row,
+					BackgroundTransparency = 1,
+					BorderSizePixel = 0,
+					Size = UDim2.new(1, -leftOffset - 34, 0, 18),
+					Position = UDim2.new(0, leftOffset, 0, 6),
+					Text = option.Title,
+					TextSize = 13,
+					FontFace = Fonts.Get("Medium"),
+					TextColor3 = Color3.new(1, 1, 1),
+					TextXAlignment = Enum.TextXAlignment.Left,
+					TextYAlignment = Enum.TextYAlignment.Center,
+					TextTruncate = Enum.TextTruncate.AtEnd,
+					ZIndex = 10,
+				})
+				Theme:Bind(title, "TextColor3", selected and "Accent" or "Text")
+				local desc = Primitives.Create("TextLabel", {
+					Name = "Description",
+					Parent = row,
+					BackgroundTransparency = 1,
+					BorderSizePixel = 0,
+					Size = UDim2.new(1, -leftOffset - 34, 0, 14),
+					Position = UDim2.new(0, leftOffset, 0, 24),
+					Text = tostring(option.Description),
+					TextSize = 11,
+					FontFace = Fonts.Get("Regular"),
+					TextColor3 = Color3.new(1, 1, 1),
+					TextXAlignment = Enum.TextXAlignment.Left,
+					TextYAlignment = Enum.TextYAlignment.Center,
+					TextTruncate = Enum.TextTruncate.AtEnd,
+					ZIndex = 10,
+				})
+				Theme:Bind(desc, "TextColor3", "TextMuted")
+			else
+				local title = Primitives.Create("TextLabel", {
+					Name = "Title",
+					Parent = row,
+					BackgroundTransparency = 1,
+					BorderSizePixel = 0,
+					Size = UDim2.new(1, -leftOffset - 34, 1, 0),
+					Position = UDim2.new(0, leftOffset, 0.5, 0),
+					AnchorPoint = Vector2.new(0, 0.5),
+					Text = option.Title,
+					TextSize = 13,
+					FontFace = Fonts.Get("Medium"),
+					TextColor3 = Color3.new(1, 1, 1),
+					TextXAlignment = Enum.TextXAlignment.Left,
+					TextYAlignment = Enum.TextYAlignment.Center,
+					TextTruncate = Enum.TextTruncate.AtEnd,
+					ZIndex = 10,
+				})
+				Theme:Bind(title, "TextColor3", selected and "Accent" or "Text")
+			end
 			if selected then
 				local check = Icon.Create({
 					Parent = row,
@@ -462,6 +517,13 @@ function Dropdown.new(ctx, props)
 			self._Rows[#self._Rows + 1] = row
 		end
 		self:_Layout(#filtered, animateHeight)
+		if prevScroll then
+			task.defer(function()
+				if list.Parent then
+					list.CanvasPosition = prevScroll
+				end
+			end)
+		end
 	end
 
 	local function ApplyTriggerStroke(open)
@@ -531,7 +593,7 @@ function Dropdown.new(ctx, props)
 			self.Value = nextValue
 			self.value = nextValue
 			self:_RefreshDisplay()
-			self:_RebuildRows(true)
+			self:_RebuildRows(true, true)
 			Base.Notify(self, false)
 		else
 			local nextValue = value
@@ -610,7 +672,16 @@ function Dropdown.new(ctx, props)
 
 	function self:Refresh(options)
 		self.Options = NormalizeOptions(options)
-		self.Searchable = self.SearchWrap ~= nil
+		local shouldSearch = props.Searchable == true
+			or props.IsSearchBar == true
+			or (#self.Options > 6 and props.Searchable ~= false)
+		if shouldSearch then
+			EnsureSearch()
+		end
+		self.Searchable = shouldSearch and searchWrap ~= nil
+		if searchWrap then
+			searchWrap.Visible = self.Searchable
+		end
 		if self.Multi then
 			local pruned = {}
 			for _, value in self.Value do
@@ -629,6 +700,13 @@ function Dropdown.new(ctx, props)
 			self:_RebuildRows(true)
 		end
 		return self
+	end
+
+	function self:Clear(silent)
+		if self.Multi then
+			return self:Set({}, silent)
+		end
+		return self:Set("", silent)
 	end
 
 	function self:Get()
@@ -664,14 +742,6 @@ function Dropdown.new(ctx, props)
 		Base.Destroy(self)
 	end
 
-	if searchBox then
-		searchBox:GetPropertyChangedSignal("Text"):Connect(function()
-			self.SearchText = searchBox.Text
-			if self._IsOpen then
-				self:_RebuildRows(true)
-			end
-		end)
-	end
 	trigger.Activated:Connect(function()
 		if not self.Enabled then
 			return

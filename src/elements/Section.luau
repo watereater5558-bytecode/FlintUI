@@ -222,6 +222,15 @@ function Section:SetIcon(icon)
 	self.Icon = icon
 	if self.IconHandle then
 		self.IconHandle:Set(icon)
+	elseif icon ~= nil and icon ~= "" then
+		self.IconHandle = Icon.Create({
+			Parent = self.Header,
+			Icon = icon,
+			Size = 14,
+			Color = "TextMuted",
+			LayoutOrder = 1,
+			Name = "SectionIcon",
+		})
 	end
 	return self
 end
@@ -229,8 +238,14 @@ end
 function Section:Destroy()
 	self._Destroyed = true
 	self.OnChanged:DisconnectAll()
-	if self.Instance and self.Instance.Parent then
-		self.Instance:Destroy()
+	if self.Window and self.Flag and self.Window._Registry[self.Flag] == self then
+		self.Window._Registry[self.Flag] = nil
+	end
+	if self.Instance then
+		Theme:Cleanup(self.Instance)
+		if self.Instance.Parent then
+			self.Instance:Destroy()
+		end
 	end
 end
 

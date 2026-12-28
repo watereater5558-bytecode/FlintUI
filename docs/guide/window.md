@@ -23,7 +23,7 @@ The main window is a compact liquid glass panel with a titlebar, sidebar tabs, a
 ```lua
 local window = FlintUI:Window({
 	Title = "My Hub",
-	Subtitle = "FlintUI 1.1.1",
+	Subtitle = "FlintUI 1.2.0",
 	Icon = "lucide:sparkles",
 	Author = "Your Name",
 	Size = Vector2.new(720, 500),
@@ -76,7 +76,8 @@ local window = FlintUI:Window({
 | `Haptics` | Enables device haptics |
 | `Config` / `configuration` | `AutoSave`, `AutoLoad`, `Path` |
 | `Opened` / `AutoOpen` | Set `false` to create hidden |
-| `ShowSearch`, `ShowThemeToggle` | Titlebar actions |
+| `ShowSearch`, `ShowThemeToggle`, `ShowFooter` | Titlebar actions and bottom status bar (`ShowFooter` defaults to `true`) |
+| `ReplaceExisting`, `Id` | Replaces an existing live window with the same `Title` or `Id` |
 | `Theme`, `Accent` | Applied on creation |
 | `Parent` | Custom ScreenGui parent |
 
@@ -111,7 +112,8 @@ The window assembly is centered as a single unit. The profile sidecar is a sibli
 | `Get(flag)`, `Set(flag, value)` | Flag access |
 | `Save(name?)`, `Load(name?)`, `Reset()` | Config profiles |
 | `ListConfigs()`, `DeleteConfig(name)` | Config management |
-| `Notify(props)` | Window notification shortcut |
+| `Notify(props)`, `Toast(props)` | Window notification shortcuts |
+| `User:AddRow(options)` | Adds a custom copyable info row to the profile sidecar |
 
 ## Tabs
 
@@ -125,4 +127,4 @@ local tab = window:CreateTab({
 })
 ```
 
-Every element is available as `tab:CreateX(props)` and `tab:X(props)`. Tab methods: `Select`, `Deselect`, `SetTitle`, `SetDescription`, `SetIcon`, `SetBadge`, `Lock(reason)`, `Unlock`, `SetEnabled`, `IsLocked`, `SetVisible`, `Remove`, `ScrollToElement(element)`, and the `OnSelect` signal.
+Every element is available as `tab:CreateX(props)` and `tab:X(props)`. Tab methods: `Select`, `Deselect`, `SetTitle`, `SetDescription`, `SetIcon`, `SetBadge`, `Lock(reason)`, `Unlock`, `SetEnabled`, `IsLocked`, `SetVisible`, `Remove`, `ScrollToElement(element)`, `GetElements()`, `Clear()`, and the `OnSelect` signal.

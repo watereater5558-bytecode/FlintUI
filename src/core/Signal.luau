@@ -40,6 +40,21 @@ function Signal:Once(callback)
 end
 
 function Signal:Fire(...)
+	local firstKey, firstConn = next(self._Handlers)
+	if firstKey == nil then
+		return
+	end
+	if next(self._Handlers, firstKey) == nil then
+		if firstConn.Connected then
+			local ok, err = pcall(firstConn._Callback, ...)
+			if not ok then
+				warn(
+					"[FlintUI] Signal '" .. tostring(self._Name or "anonymous") .. "' handler failed: " .. tostring(err)
+				)
+			end
+		end
+		return
+	end
 	local snapshot = {}
 	for _, connection in self._Handlers do
 		if connection.Connected then

@@ -133,7 +133,7 @@ function Primitives.AddSheen(frame, radius, topTransparency, zIndex)
 	sheen.Size = UDim2.new(1, 0, 0.46, 0)
 	sheen.Position = UDim2.fromScale(0, 0)
 	sheen.Active = false
-	sheen.ZIndex = zIndex or (frame.ZIndex + 1)
+	sheen.ZIndex = zIndex or ((frame.ZIndex or 1) + 1)
 	sheen.Parent = frame
 	Primitives.Corner(sheen, radius or 0)
 	local gradient = Instance.new("UIGradient")
@@ -772,10 +772,19 @@ function Primitives.Button(options)
 	function handle:SetStyle(newStyle)
 		style = buttonStyles[newStyle] or buttonStyles.Secondary
 		self.Style = newStyle
+		Theme:Bind(button, "BackgroundColor3", style.fill, style.fillExtra or 0)
+		Theme:Bind(stroke, "Color", style.stroke, style.strokeExtra or 0)
+		if self.Label then
+			Theme:Bind(self.Label, "TextColor3", style.text)
+		end
+		if self.Icon then
+			self.Icon:SetColor(style.icon)
+		end
 		ApplyHover(false, true)
 		return self
 	end
 	function handle:Destroy()
+		Theme:Cleanup(button)
 		if button.Parent then
 			button:Destroy()
 		end
@@ -897,6 +906,7 @@ function Primitives.IconButton(options)
 		return self
 	end
 	function handle:Destroy()
+		Theme:Cleanup(button)
 		if button.Parent then
 			button:Destroy()
 		end
@@ -905,6 +915,31 @@ function Primitives.IconButton(options)
 		button.Parent = options.Parent
 	end
 	return handle
+end
+
+function Primitives.TopHighlight(parent, inset, transparency, zIndex)
+	local line = Instance.new("Frame")
+	line.Name = "TopHighlight"
+	line.BackgroundColor3 = Color3.new(1, 1, 1)
+	line.BackgroundTransparency = 0
+	line.BorderSizePixel = 0
+	line.AnchorPoint = Vector2.new(0.5, 0)
+	line.Position = UDim2.new(0.5, 0, 0, 0)
+	line.Size = UDim2.new(1, -(inset or 36), 0, 1)
+	line.Active = false
+	line.ZIndex = zIndex or ((parent.ZIndex or 1) + 2)
+	line.Parent = parent
+	local gradient = Instance.new("UIGradient")
+	gradient.Color = ColorSequence.new(Color3.new(1, 1, 1))
+	gradient.Transparency = NumberSequence.new({
+		NumberSequenceKeypoint.new(0, 1),
+		NumberSequenceKeypoint.new(0.25, transparency or 0.55),
+		NumberSequenceKeypoint.new(0.5, math.max((transparency or 0.55) - 0.12, 0.2)),
+		NumberSequenceKeypoint.new(0.75, transparency or 0.55),
+		NumberSequenceKeypoint.new(1, 1),
+	})
+	gradient.Parent = line
+	return line
 end
 
 function Primitives.Pill(options)
@@ -996,6 +1031,7 @@ function Primitives.Pill(options)
 		return self
 	end
 	function handle:Destroy()
+		Theme:Cleanup(pill)
 		if pill.Parent then
 			pill:Destroy()
 		end

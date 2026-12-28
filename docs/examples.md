@@ -4,7 +4,7 @@
 
 ```lua
 local FlintUI = loadstring(
-	game:HttpGet("https://cdn.jsdelivr.net/gh/watereater5558-bytecode/FlintUI@v1.1.1/dist/FlintUI.min.luau")
+	game:HttpGet("https://cdn.jsdelivr.net/gh/watereater5558-bytecode/FlintUI@v1.2.0/dist/FlintUI.min.luau")
 )()
 
 FlintUI:Init({
@@ -23,6 +23,58 @@ local window = FlintUI:Window({
 })
 
 local home = window:CreateTab({ Title = "Home", Icon = "lucide:house", Description = "Main controls" })
+
+home:CreateCallout({
+	Title = "Anti-Duplication Active",
+	Content = "Re-executing this script automatically replaces the previous window.",
+	Variant = "Info",
+})
+
+home:CreateSegmented({
+	Title = "Profile",
+	Options = { "Legit", "Semi", "Rage" },
+	Selected = "Legit",
+	Flag = "ProfileMode",
+})
+
+home:CreateChips({
+	Title = "Targets",
+	Options = { "Head", "Torso", "Legs" },
+	Selected = { "Head" },
+	Flag = "Targets",
+})
+
+home:CreateStepper({
+	Title = "Burst Count",
+	Min = 1,
+	Max = 10,
+	Value = 3,
+	Flag = "BurstCount",
+})
+
+home:CreateRangeSlider({
+	Title = "Delay Range",
+	Min = 0,
+	Max = 500,
+	Step = 10,
+	Value = { 50, 150 },
+	Suffix = " ms",
+	Flag = "DelayRange",
+})
+
+home:CreateKeyValue({
+	Title = "Version",
+	Value = "1.2.0",
+	Icon = "lucide:tag",
+	Copyable = true,
+})
+
+home:CreateSparkline({
+	Title = "FPS",
+	Values = { 58, 60, 59, 62, 60, 61 },
+	Suffix = " fps",
+	Icon = "lucide:activity",
+})
 
 home:Paragraph({
 	Title = "Welcome",

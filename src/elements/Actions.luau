@@ -50,6 +50,31 @@ local buttonVariants = {
 		badge = "Danger",
 		badgeExtra = 0.86,
 	},
+	Secondary = {
+		fill = "Button",
+		hoverFill = "ButtonHover",
+		stroke = "ButtonBorder",
+		hoverStroke = "CardBorderHover",
+		title = "Text",
+		description = "TextSecondary",
+		icon = "TextSecondary",
+		hoverIcon = "Text",
+		badge = "AccentSoft",
+		badgeExtra = 0,
+	},
+	Success = {
+		fill = "SuccessSoft",
+		hoverFill = "SuccessSoft",
+		stroke = "SuccessBorder",
+		hoverStroke = "Success",
+		title = "Success",
+		description = "Success",
+		descriptionExtra = 0.25,
+		icon = "Success",
+		hoverIcon = "Success",
+		badge = "Success",
+		badgeExtra = 0.86,
+	},
 	Ghost = {
 		fill = "White",
 		fillExtra = 1,
@@ -349,9 +374,29 @@ function Actions.Button(ctx, props)
 
 	function self:SetDescription(value)
 		self.Description = value
+		local text = value ~= nil and tostring(value) or ""
 		if description then
-			description.Text = tostring(value or "")
-			description.Visible = value ~= nil and value ~= ""
+			description.Text = text
+			description.Visible = text ~= ""
+		elseif text ~= "" then
+			description = Primitives.Create("TextLabel", {
+				Name = "Description",
+				Parent = content,
+				BackgroundTransparency = 1,
+				BorderSizePixel = 0,
+				Size = UDim2.new(1, 0, 0, 0),
+				AutomaticSize = Enum.AutomaticSize.Y,
+				Text = text,
+				TextSize = 12,
+				FontFace = Fonts.Get("Regular"),
+				TextColor3 = Color3.new(1, 1, 1),
+				TextXAlignment = Enum.TextXAlignment.Left,
+				TextWrapped = true,
+				LayoutOrder = 2,
+				ZIndex = 2,
+			})
+			self.DescriptionLabel = description
+			ApplyState(true)
 		end
 		return self
 	end
@@ -360,6 +405,31 @@ function Actions.Button(ctx, props)
 		self.Icon = value
 		if badgeIcon then
 			badgeIcon:Set(value)
+		elseif value ~= nil and value ~= "" then
+			badge = Primitives.Create("Frame", {
+				Name = "IconBadge",
+				Parent = header,
+				Size = UDim2.fromOffset(34, 34),
+				BackgroundColor3 = Color3.new(1, 1, 1),
+				BackgroundTransparency = 0,
+				BorderSizePixel = 0,
+				LayoutOrder = 1,
+				ZIndex = 2,
+			})
+			Primitives.Corner(badge, 10)
+			badgeIcon = Icon.Create({
+				Parent = badge,
+				Icon = value,
+				Size = 18,
+				Color = style.icon,
+				Name = "Icon",
+			})
+			badgeIcon.Instance.AnchorPoint = Vector2.new(0.5, 0.5)
+			badgeIcon.Instance.Position = UDim2.fromScale(0.5, 0.5)
+			badgeIcon.Instance.ZIndex = 3
+			self.Badge = badge
+			self.IconHandle = badgeIcon
+			ApplyState(true)
 		end
 		return self
 	end
@@ -412,6 +482,7 @@ function Actions.Button(ctx, props)
 
 	function self:Destroy()
 		themeConnection:Disconnect()
+		Theme:Cleanup(root)
 		if root.Parent then
 			root:Destroy()
 		end
@@ -477,25 +548,54 @@ function Actions.ButtonGroup(ctx, props)
 	if ctx.Parent then
 		root.Parent = ctx.Parent
 	end
-	return {
+	local groupHandle = {
 		Kind = "ButtonGroup",
 		Instance = root,
 		Buttons = buttons,
 		Window = window,
-		SetEnabled = function(_, enabled)
-			for _, button in buttons do
-				button:SetEnabled(enabled)
-			end
-		end,
-		SetVisible = function(_, visible)
-			root.Visible = visible ~= false
-		end,
-		Destroy = function()
-			if root.Parent then
-				root:Destroy()
-			end
-		end,
+		_UserVisible = true,
+		_SectionHidden = false,
 	}
+	function groupHandle:ApplyVisible()
+		root.Visible = self._UserVisible ~= false and not self._SectionHidden
+	end
+	function groupHandle:SetEnabled(enabled)
+		for _, button in buttons do
+			button:SetEnabled(enabled)
+		end
+		return self
+	end
+	function groupHandle:Lock()
+		return self:SetEnabled(false)
+	end
+	function groupHandle:Unlock()
+		return self:SetEnabled(true)
+	end
+	function groupHandle:IsLocked()
+		for _, button in buttons do
+			if button.Enabled then
+				return false
+			end
+		end
+		return #buttons > 0
+	end
+	function groupHandle:SetVisible(visible)
+		self._UserVisible = visible ~= false
+		self:ApplyVisible()
+		return self
+	end
+	function groupHandle:SetSectionHidden(hidden)
+		self._SectionHidden = hidden == true
+		self:ApplyVisible()
+		return self
+	end
+	function groupHandle:Destroy()
+		Theme:Cleanup(root)
+		if root.Parent then
+			root:Destroy()
+		end
+	end
+	return groupHandle
 end
 
 function Actions.Custom(ctx, props)

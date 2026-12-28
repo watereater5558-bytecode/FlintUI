@@ -3,6 +3,7 @@ local Checkbox = require("./Checkbox")
 local Colorpicker = require("./Colorpicker")
 local Display = require("./Display")
 local Dropdown = require("./Dropdown")
+local Extras = require("./Extras")
 local Input = require("./Input")
 local Keybind = require("./Keybind")
 local Layout = require("./Layout")
@@ -37,4 +38,11 @@ return {
 	Group = Layout.Group,
 	HStack = Layout.HStack,
 	VStack = Layout.VStack,
+	Segmented = Extras.Segmented,
+	Chips = Extras.Chips,
+	Stepper = Extras.Stepper,
+	Callout = Extras.Callout,
+	KeyValue = Extras.KeyValue,
+	RangeSlider = Extras.RangeSlider,
+	Sparkline = Extras.Sparkline,
 }

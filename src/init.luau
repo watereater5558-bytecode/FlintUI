@@ -11,8 +11,100 @@ local KeySystem = require("./ui/KeySystem")
 local Notification = require("./ui/Notification")
 local Window = require("./ui/Window")
 
+local MANAGED_ATTR = "FlintUI_Managed"
+local INSTANCE_ATTR = "FlintUI_InstanceId"
+local GLOBAL_KEY = "__FLINTUI_INSTANCE"
+
+local function GetEnv()
+	if typeof(getgenv) == "function" then
+		local ok, env = pcall(getgenv)
+		if ok and typeof(env) == "table" then
+			return env
+		end
+	end
+	return nil
+end
+
+local function UnloadPreviousInstance(current)
+	local env = GetEnv()
+	local candidates = {}
+	if env then
+		if env[GLOBAL_KEY] and env[GLOBAL_KEY] ~= current then
+			candidates[#candidates + 1] = env[GLOBAL_KEY]
+		end
+		if env.FlintUI and env.FlintUI ~= current then
+			candidates[#candidates + 1] = env.FlintUI
+		end
+	end
+	if _G[GLOBAL_KEY] and _G[GLOBAL_KEY] ~= current then
+		candidates[#candidates + 1] = _G[GLOBAL_KEY]
+	end
+	if _G.FlintUI and _G.FlintUI ~= current then
+		candidates[#candidates + 1] = _G.FlintUI
+	end
+	local seen = {}
+	for _, prev in candidates do
+		if typeof(prev) == "table" and not seen[prev] then
+			seen[prev] = true
+			if typeof(prev.Unload) == "function" then
+				pcall(prev.Unload, prev)
+			end
+		end
+	end
+end
+
+local function IsLegacyFlintGui(name)
+	if name == "FlintUI" or name == "FlintUI_Notifications" or name == "FlintUI_KeySystem" then
+		return true
+	end
+	if typeof(name) == "string" and string.match(name, "^FlintUI_%x%x%x%x%x%x%x%x$") then
+		return true
+	end
+	return false
+end
+
+local function SweepOrphanGuis(container, ownInstanceId, ownGuis)
+	if not container then
+		return 0
+	end
+	local ok, children = pcall(function()
+		return container:GetChildren()
+	end)
+	if not ok or typeof(children) ~= "table" then
+		return 0
+	end
+	local removed = 0
+	for _, child in children do
+		if ownGuis and ownGuis[child] then
+			continue
+		end
+		local isScreenGui = false
+		pcall(function()
+			isScreenGui = child:IsA("ScreenGui")
+		end)
+		if isScreenGui then
+			local managed = false
+			local instId = nil
+			pcall(function()
+				managed = child:GetAttribute(MANAGED_ATTR) == true
+				instId = child:GetAttribute(INSTANCE_ATTR)
+			end)
+			local isOtherManaged = managed and instId ~= ownInstanceId
+			local isOrphanLegacy = (not managed) and IsLegacyFlintGui(child.Name)
+			if isOtherManaged or isOrphanLegacy then
+				pcall(function()
+					Theme:Cleanup(child)
+					child:Destroy()
+				end)
+				removed += 1
+			end
+		end
+	end
+	return removed
+end
+
 local Library = {
-	Version = "1.1.1",
+	Version = "1.2.0",
 	Name = "FlintUI",
 	Windows = {},
 	KeySystems = {},
@@ -20,10 +112,13 @@ local Library = {
 	Notifications = nil,
 	SelectedWindow = nil,
 	Initialized = false,
+	PreventDuplicate = true,
+	SingleWindow = false,
 	Key = nil,
 	KeySystemUnlocked = false,
 	DefaultKeySystem = nil,
 	KeyChanged = Signal.new("KeyChanged"),
+	_InstanceId = Util.GenerateGUID(),
 	_FocusCounter = 0,
 	Theme = Theme,
 	Icons = Icons,
@@ -45,8 +140,99 @@ Library.Creator = {
 	Fonts = Fonts,
 }
 
+function Library:TagScreenGui(screenGui)
+	if not screenGui then
+		return screenGui
+	end
+	pcall(function()
+		screenGui:SetAttribute(MANAGED_ATTR, true)
+		screenGui:SetAttribute(INSTANCE_ATTR, self._InstanceId)
+	end)
+	return screenGui
+end
+
+function Library:_OwnGuis()
+	local map = {}
+	if self.ScreenGui then
+		map[self.ScreenGui] = true
+	end
+	if self.Notifications and self.Notifications.ScreenGui then
+		map[self.Notifications.ScreenGui] = true
+	end
+	for _, window in self.Windows do
+		if window and window.ScreenGui then
+			map[window.ScreenGui] = true
+		end
+	end
+	for _, keySystem in self.KeySystems do
+		if keySystem and keySystem.ScreenGui then
+			map[keySystem.ScreenGui] = true
+		end
+	end
+	return map
+end
+
+function Library:CleanupOrphans(container)
+	local ownGuis = self:_OwnGuis()
+	local removed = SweepOrphanGuis(container or Services.Container, self._InstanceId, ownGuis)
+	if container and container ~= Services.Container then
+		removed += SweepOrphanGuis(Services.Container, self._InstanceId, ownGuis)
+	end
+	return removed
+end
+
+function Library:_RegisterGlobal()
+	local env = GetEnv()
+	if env then
+		pcall(function()
+			env[GLOBAL_KEY] = self
+			env.FlintUI = self
+		end)
+	end
+	_G[GLOBAL_KEY] = self
+	_G.FlintUI = self
+end
+
+function Library:_UnregisterGlobal()
+	local env = GetEnv()
+	if env then
+		pcall(function()
+			if env[GLOBAL_KEY] == self then
+				env[GLOBAL_KEY] = nil
+			end
+			if env.FlintUI == self then
+				env.FlintUI = nil
+			end
+		end)
+	end
+	if _G[GLOBAL_KEY] == self then
+		_G[GLOBAL_KEY] = nil
+	end
+	if _G.FlintUI == self then
+		_G.FlintUI = nil
+	end
+end
+
+function Library:IsLoaded()
+	return self.Initialized == true and self.ScreenGui ~= nil and self.ScreenGui.Parent ~= nil
+end
+
 function Library:Init(options)
 	options = options or {}
+	if options.PreventDuplicate ~= nil then
+		self.PreventDuplicate = options.PreventDuplicate ~= false
+	elseif options.AntiDuplicate ~= nil then
+		self.PreventDuplicate = options.AntiDuplicate ~= false
+	end
+	if options.SingleWindow ~= nil then
+		self.SingleWindow = options.SingleWindow == true
+	end
+
+	if self.PreventDuplicate then
+		UnloadPreviousInstance(self)
+		self:CleanupOrphans(options.Parent)
+	end
+
 	if options.Theme then
 		Theme:SetTheme(options.Theme)
 	end
@@ -103,6 +289,7 @@ function Library:Init(options)
 			ZIndexBehavior = Enum.ZIndexBehavior.Sibling,
 			Enabled = true,
 		})
+		self:TagScreenGui(root)
 		Services.Protect(root)
 		root.Parent = options.Parent or Services.Container
 		Primitives.Create("Folder", {
@@ -116,11 +303,35 @@ function Library:Init(options)
 		self.Notifications = Notification.new(self, options.Notifications or {})
 	end
 	self.Initialized = true
+	self:_RegisterGlobal()
 	return self
 end
 
 function Library:Window(props)
-	return Window.new(self, props or {})
+	props = props or {}
+	if not self.Initialized then
+		self:Init()
+	end
+	local replace = props.ReplaceExisting
+	if replace == nil then
+		replace = self.SingleWindow or props.SingleWindow == true
+	end
+	if replace then
+		local targetTitle = tostring(props.Title or props.name or "FlintUI")
+		local targetId = props.Id or props.UniqueId
+		for i = #self.Windows, 1, -1 do
+			local existing = self.Windows[i]
+			if existing and not existing.Destroyed then
+				local match = (targetId ~= nil and existing.UniqueId == targetId)
+					or (self.SingleWindow == true)
+					or (existing.Title == targetTitle)
+				if match then
+					existing:Destroy()
+				end
+			end
+		end
+	end
+	return Window.new(self, props)
 end
 
 function Library:CreateWindow(props)
@@ -174,8 +385,6 @@ function Library:FocusWindow(window)
 	self._FocusCounter += 1
 	if window.ScreenGui then
 		window.ScreenGui.DisplayOrder = 2000 + self._FocusCounter
-	end
-	if window.ScreenGui then
 		Haptic.SetContainer(window.ScreenGui)
 	end
 	return self
@@ -256,6 +465,7 @@ function Library:Unload()
 	end
 	table.clear(self.Windows)
 	if self.ScreenGui then
+		Theme:Cleanup(self.ScreenGui)
 		self.ScreenGui:Destroy()
 		self.ScreenGui = nil
 	end
@@ -264,16 +474,15 @@ function Library:Unload()
 	self.Key = nil
 	self.KeySystemUnlocked = false
 	self.DefaultKeySystem = nil
+	self._GateKeySystem = nil
+	self:_UnregisterGlobal()
 	return self
 end
 
-Library:Init()
-
-if typeof(getgenv) == "function" then
-	pcall(function()
-		getgenv().FlintUI = Library
-	end)
+function Library:Destroy()
+	return self:Unload()
 end
-_G.FlintUI = Library
+
+Library:Init()
 
 return Library

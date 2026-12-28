@@ -1,6 +1,6 @@
 {
   "name": "flintui",
-  "version": "1.1.1",
+  "version": "1.2.0",
   "private": true,
   "description": "Liquid glass UI library for Roblox script hubs with Footagesus Icons support and a built-in key system.",
   "license": "MIT",
@@ -8,7 +8,7 @@
     "build": "node scripts/build.mjs",
     "build:dev": "darklua process --config .darklua.json src/init.luau dist/FlintUI.luau",
     "build:min": "darklua process --config .darklua.min.json --format dense src/init.luau dist/FlintUI.min.luau",
-    "test": "lune run tests/smoke.luau && lune run tests/smoke.luau glass && lune run tests/smoke.luau glass min && lune run tests/interactions.luau && lune run tests/edge.luau && lune run tests/profile_key.luau",
+    "test": "lune run tests/smoke.luau && lune run tests/smoke.luau glass && lune run tests/smoke.luau glass min && lune run tests/interactions.luau && lune run tests/edge.luau && lune run tests/profile_key.luau && lune run tests/v120_features.luau",
     "lint": "selene src",
     "format": "stylua src tests examples",
     "docs:dev": "vitepress dev docs",

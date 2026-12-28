@@ -122,12 +122,26 @@ function Icon.Create(options)
 		return handle
 	end
 
+	function handle.SetSize(_, newSize)
+		local w, h = newSize, newSize
+		if typeof(newSize) == "Vector2" then
+			w = newSize.X
+			h = newSize.Y
+		end
+		frame.Size = UDim2.fromOffset(w, h)
+		return handle
+	end
+
 	function handle.Set(_, icon, color)
+		local iconChanged = handle.Icon ~= icon
+		local colorChanged = color ~= nil and handle.Color ~= color
 		handle.Icon = icon
 		if color ~= nil then
 			handle.Color = color
 		end
-		handle.Render()
+		if iconChanged or colorChanged then
+			handle.Render()
+		end
 		return handle
 	end
 
@@ -152,6 +166,10 @@ function Icon.Create(options)
 	handle.Render()
 	if not Icons.Loaded then
 		handle._ReadyConnection = Icons.Ready:Connect(function()
+			if handle._ReadyConnection then
+				handle._ReadyConnection:Disconnect()
+				handle._ReadyConnection = nil
+			end
 			if handle.Alive then
 				handle.Render()
 			end

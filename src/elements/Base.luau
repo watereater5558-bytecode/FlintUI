@@ -162,9 +162,30 @@ end
 
 function Base.SetDescription(self, description)
 	self.Description = description
+	local text = description ~= nil and tostring(description) or ""
 	if self.Card and self.Card.Description then
-		self.Card.Description.Text = tostring(description or "")
-		self.Card.Description.Visible = description ~= nil and description ~= ""
+		self.Card.Description.Text = text
+		self.Card.Description.Visible = text ~= ""
+	elseif self.Card and self.Card.TitleBlock and text ~= "" then
+		local desc = Primitives.Create("TextLabel", {
+			Name = "Description",
+			Parent = self.Card.TitleBlock,
+			BackgroundTransparency = 1,
+			BorderSizePixel = 0,
+			Size = UDim2.new(1, 0, 0, 0),
+			AutomaticSize = Enum.AutomaticSize.Y,
+			Text = text,
+			TextSize = 12,
+			FontFace = require("../core/Fonts").Get("Regular"),
+			TextColor3 = Color3.new(1, 1, 1),
+			TextXAlignment = Enum.TextXAlignment.Left,
+			TextYAlignment = Enum.TextYAlignment.Top,
+			TextWrapped = true,
+			LayoutOrder = 2,
+			ZIndex = 2,
+		})
+		Theme:Bind(desc, "TextColor3", "TextSecondary")
+		self.Card.Description = desc
 	end
 	return self
 end
@@ -182,8 +203,14 @@ function Base.Destroy(self)
 	if self.OnChanged then
 		self.OnChanged:DisconnectAll()
 	end
-	if self.Instance and self.Instance.Parent then
-		self.Instance:Destroy()
+	if self.Window and self.Flag and self.Window._Registry[self.Flag] == self then
+		self.Window._Registry[self.Flag] = nil
+	end
+	if self.Instance then
+		Theme:Cleanup(self.Instance)
+		if self.Instance.Parent then
+			self.Instance:Destroy()
+		end
 	end
 end
 

@@ -41,6 +41,13 @@ local methodMap = {
 	{ "Group", "Group" },
 	{ "HStack", "HStack" },
 	{ "VStack", "VStack" },
+	{ "Segmented", "Segmented" },
+	{ "Chips", "Chips" },
+	{ "Stepper", "Stepper" },
+	{ "Callout", "Callout" },
+	{ "KeyValue", "KeyValue" },
+	{ "RangeSlider", "RangeSlider" },
+	{ "Sparkline", "Sparkline" },
 }
 
 local function ResolveKind(kind)
@@ -100,6 +107,20 @@ function Tab.new(window, props)
 	Theme:Bind(selectedPill, "BackgroundColor3", "AccentSoft")
 	local selectedStroke = Primitives.Stroke(selectedPill, "AccentBorder", 1, 0)
 	selectedStroke.Transparency = 1
+	local activeBar = Primitives.Create("Frame", {
+		Name = "ActiveBar",
+		Parent = selectedPill,
+		AnchorPoint = Vector2.new(0, 0.5),
+		Position = UDim2.new(0, 4, 0.5, 0),
+		Size = UDim2.new(0, 3, 0, 0),
+		BackgroundColor3 = Color3.new(1, 1, 1),
+		BackgroundTransparency = 1,
+		BorderSizePixel = 0,
+		ZIndex = 4,
+	})
+	Primitives.Corner(activeBar, 999)
+	Theme:Bind(activeBar, "BackgroundColor3", "Accent")
+	self.ActiveBar = activeBar
 	local hoverPill = Primitives.Create("Frame", {
 		Name = "HoverPill",
 		Parent = item,
@@ -304,7 +325,7 @@ function Tab.new(window, props)
 			task.delay(0.9, function()
 				if self._ThumbToken == token and thumb.Parent then
 					Anim.Tween(thumb, 0.3, {
-						BackgroundTransparency = 0.95,
+						BackgroundTransparency = 1,
 					})
 				end
 			end)
@@ -404,6 +425,16 @@ function Tab.new(window, props)
 	return self
 end
 
+function Tab:_SyncTitleLayout()
+	if self.Compact or not self.TitleLabel then
+		return
+	end
+	local left = self.IconHandle and 40 or 14
+	local right = self.BadgePill and 46 or 12
+	self.TitleLabel.Position = UDim2.new(0, left, 0.5, 0)
+	self.TitleLabel.Size = UDim2.new(1, -(left + right), 1, 0)
+end
+
 function Tab:_CreateBadge(text)
 	if self.Compact then
 		return nil
@@ -426,7 +457,7 @@ function Tab:_CreateBadge(text)
 	badge.Instance.AnchorPoint = Vector2.new(1, 0.5)
 	badge.Instance.Position = UDim2.new(1, -10, 0.5, 0)
 	self.BadgePill = badge
-	self.TitleLabel.Size = UDim2.new(1, -84, 1, 0)
+	self:_SyncTitleLayout()
 	return badge
 end
 
@@ -452,6 +483,10 @@ function Tab:_ApplyState(instant)
 	local function Apply()
 		self.SelectedPill.BackgroundTransparency = pillTransparency
 		self.SelectedStroke.Transparency = strokeTransparency
+		if self.ActiveBar then
+			self.ActiveBar.BackgroundTransparency = selected and 0 or 1
+			self.ActiveBar.Size = UDim2.new(0, 3, 0, selected and 18 or 0)
+		end
 		self.HoverPill.BackgroundTransparency = hoverTransparency
 		self.HoverStroke.Transparency = hoverStrokeTransparency
 		self.TitleLabel.TextColor3 = labelResolved.Color
@@ -466,6 +501,12 @@ function Tab:_ApplyState(instant)
 		Anim.Tween(self.SelectedStroke, 0.2, {
 			Transparency = strokeTransparency,
 		})
+		if self.ActiveBar then
+			Anim.Tween(self.ActiveBar, 0.24, {
+				BackgroundTransparency = selected and 0 or 1,
+				Size = UDim2.new(0, 3, 0, selected and 18 or 0),
+			}, Enum.EasingStyle.Back, Enum.EasingDirection.Out)
+		end
 		Anim.Tween(self.HoverPill, 0.16, {
 			BackgroundTransparency = hoverTransparency,
 		})
@@ -571,8 +612,7 @@ function Tab:SetIcon(icon)
 		self.IconHandle.Instance.AnchorPoint = Vector2.new(0, 0.5)
 		self.IconHandle.Instance.Position = UDim2.new(0, 12, 0.5, 0)
 		self.IconHandle.Instance.ZIndex = 3
-		self.TitleLabel.Position = UDim2.new(0, 40, 0.5, 0)
-		self.TitleLabel.Size = UDim2.new(1, -52, 1, 0)
+		self:_SyncTitleLayout()
 	end
 	self:_ApplyState(true)
 	return self
@@ -583,7 +623,7 @@ function Tab:SetBadge(text)
 		if self.BadgePill then
 			self.BadgePill:Destroy()
 			self.BadgePill = nil
-			self.TitleLabel.Size = UDim2.new(1, -52, 1, 0)
+			self:_SyncTitleLayout()
 		end
 		return self
 	end
@@ -700,6 +740,29 @@ function Tab:ScrollToElement(element)
 	Anim.Tween(self.Scroll, 0.35, {
 		CanvasPosition = Vector2.new(self.Scroll.CanvasPosition.X, targetY),
 	}, Enum.EasingStyle.Quint, Enum.EasingDirection.Out)
+	return self
+end
+
+function Tab:GetElements()
+	return table.clone(self.Elements)
+end
+
+function Tab:Clear()
+	for i = #self.Elements, 1, -1 do
+		local element = self.Elements[i]
+		if element and element.Destroy then
+			element:Destroy()
+		end
+	end
+	table.clear(self.Elements)
+	if self.Window and self.Window.AllElements then
+		for i = #self.Window.AllElements, 1, -1 do
+			if self.Window.AllElements[i].Tab == self then
+				table.remove(self.Window.AllElements, i)
+			end
+		end
+	end
+	self._NextOrder = 0
 	return self
 end
 

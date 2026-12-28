@@ -249,8 +249,8 @@ function Keybind.new(ctx, props)
 		if not self._HoldToken then
 			return
 		end
-		local matches = (self._HoldInputType == Enum.KeyCode and input.KeyCode == self._HoldKeyCode)
-			or (self._HoldInputType ~= Enum.KeyCode and input.UserInputType == self._HoldInputType)
+		local matches = (self._HoldInputType == Enum.UserInputType.Keyboard and input.KeyCode == self._HoldKeyCode)
+			or (self._HoldInputType ~= Enum.UserInputType.Keyboard and input.UserInputType == self._HoldInputType)
 		if not matches then
 			return
 		end
@@ -346,6 +346,7 @@ function Keybind.new(ctx, props)
 	end
 
 	function self:Destroy()
+		self._HoldToken = nil
 		self:_StopRecording(false)
 		if inputConnection then
 			inputConnection:Disconnect()

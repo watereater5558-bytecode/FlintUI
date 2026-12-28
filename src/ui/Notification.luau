@@ -27,7 +27,9 @@ function Notification.new(library, options)
 	self.Live = {}
 	self.NextId = 0
 	self.MaxLive = options.MaxLive or 5
-	self.Width = options.Width or 352
+	local vp = Services.Viewport()
+	local effectiveWidth = math.min(options.Width or 352, math.max(vp.X - 32, 260))
+	self.Width = effectiveWidth
 	self.Gap = options.Gap or 10
 	self.TopOffset = options.TopOffset or 56
 
@@ -39,6 +41,9 @@ function Notification.new(library, options)
 		ZIndexBehavior = Enum.ZIndexBehavior.Sibling,
 		Enabled = true,
 	})
+	if library and library.TagScreenGui then
+		library:TagScreenGui(screenGui)
+	end
 	Services.Protect(screenGui)
 	screenGui.Parent = Services.Container
 	self.ScreenGui = screenGui
@@ -107,7 +112,23 @@ function Notification:Push(props, _sourceWindow)
 	Theme:Bind(card, "BackgroundColor3", "Panel")
 	Primitives.Stroke(card, "CardBorder", 1, 0)
 	Primitives.Shade(card, 0, 0.06, 90)
-	Primitives.AddBlurLayer(card, 18, "Medium", card.ZIndex)
+	local cardZ = card.ZIndex or 1
+	Primitives.AddSheen(card, 18, 0.92, cardZ + 1)
+	Primitives.TopHighlight(card, 28, 0.62, cardZ + 2)
+	Primitives.AddBlurLayer(card, 18, "Medium", cardZ)
+	local accentStrip = Primitives.Create("Frame", {
+		Name = "AccentStrip",
+		Parent = card,
+		AnchorPoint = Vector2.new(0, 0.5),
+		Position = UDim2.new(0, 0, 0.5, 0),
+		Size = UDim2.new(0, 3, 1, -24),
+		BackgroundColor3 = Color3.new(1, 1, 1),
+		BackgroundTransparency = 0,
+		BorderSizePixel = 0,
+		ZIndex = 7,
+	})
+	Primitives.Corner(accentStrip, 999)
+	Theme:Bind(accentStrip, "BackgroundColor3", props.Color or variant.color)
 	local cardScale = Primitives.Create("UIScale", {
 		Parent = card,
 		Scale = 0.94,

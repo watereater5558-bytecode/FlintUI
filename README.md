@@ -7,12 +7,13 @@ FlintUI is free and open source under the MIT license.
 ## Highlights
 
 - macOS and iOS inspired glass chrome with translucent layers, sheen, double rims, ambient color blobs, and real backdrop blur when the executor exposes `UIBlur`
-- Separate glass profile sidecar on the left with avatar, display name, `@username`, User ID, HWID, and a License Key row that only appears when a key exists
+- Anti-UI duplication guard: re-executing FlintUI automatically unloads the previous live instance and sweeps orphaned `ScreenGui` instances so duplicate windows and ghost keybinds never stack
+- Separate glass profile sidecar on the left with avatar, display name, `@username`, User ID, HWID, custom `User:AddRow(...)` rows, and a License Key row that only appears when a key exists
 - Optional key system through a `KeySystem` table on `FlintUI:Init` or `FlintUI:Window`, keyless by default
 - Compact default geometry with responsive scaling and a compact icon-only sidebar on narrow screens
 - Ten built-in themes and thirteen Apple-style accents
 - Footagesus Icons v2 integration with multi-part icon support and glyph fallbacks when the network or icon pack is unavailable
-- Full element set: sections, paragraphs, labels, dividers, spacers, badges, buttons, button groups, toggles, checkboxes, sliders, inputs, dropdowns, color pickers, keybinds, progress bars, stats, code blocks, consoles, images, viewports, accordions, groups, stacks, and custom controls
+- Full element set: sections, paragraphs, labels, dividers, spacers, badges, callouts, key-values, buttons, button groups, toggles, checkboxes, sliders, range sliders, steppers, segmented bars, chips, inputs (with password masking), dropdowns, color pickers, keybinds, progress bars, stats, sparklines, code blocks, consoles, images, viewports, accordions, groups, stacks, and custom controls
 - Flag registry, auto derived flags, named config profiles, debounced auto save, and auto load
 - Floating dock pill when the window is closed, titlebar tags, command search, dialogs, confirm and alert helpers
 - Standalone and window attached key system with attempt limits, cooldown, remember key, async validation support, shake feedback, and success animation
@@ -65,7 +66,7 @@ local FlintUI = loadstring(game:HttpGet("https://raw.githubusercontent.com/water
 If a loader or CDN edge serves a cached older bundle, pin the current release through jsDelivr:
 
 ```text
-https://cdn.jsdelivr.net/gh/watereater5558-bytecode/FlintUI@v1.1.1/dist/FlintUI.min.luau
+https://cdn.jsdelivr.net/gh/watereater5558-bytecode/FlintUI@v1.2.0/dist/FlintUI.min.luau
 ```
 
 If you sync the repository with Rojo, `default.project.json` exposes the bundle at `ReplicatedStorage.FlintUI`:
@@ -101,7 +102,7 @@ local window = FlintUI:Window({
     },
 })
 
-window:Tag({ Title = "v1.1.1", Icon = "lucide:tag" })
+window:Tag({ Title = "v1.2.0", Icon = "lucide:tag" })
 window:CreateSection({ Title = "General" })
 
 local home = window:CreateTab({
@@ -148,6 +149,8 @@ home:CreateSlider({
 | `Icons` | `table?` or `false` | Icon loader options, set `false` to disable Footagesus Icons |
 | `KeySystem` | `table?` or `false` | Default key system for every window. Omit for keyless |
 | `Notifications` | `table?` | Notification stack options: `Width`, `Gap`, `TopOffset`, `MaxLive`, `DisplayOrder` |
+| `PreventDuplicate` | `boolean?` | Auto-unloads any previous FlintUI instance and sweeps orphaned GUIs on load (default `true`) |
+| `SingleWindow` | `boolean?` | Ensures only one live window exists at a time (default `false`) |
 
 | Method | Description |
 | --- | --- |
@@ -163,7 +166,9 @@ home:CreateSlider({
 | `FlintUI:RegisterIcons(pack, icons)` | Adds icons to a Footagesus pack |
 | `FlintUI:SetIconsType(type)` | Changes the default icon pack |
 | `FlintUI:LoadIcons(options)` | Loads or reloads icons with `Module`, `Source`, `URL`, `Type`, or `Reload` |
-| `FlintUI:Unload()` | Destroys all windows, key systems, notifications, and root UI |
+| `FlintUI:Unload()` / `Destroy()` | Destroys all windows, key systems, notifications, and root UI |
+| `FlintUI:CleanupOrphans(container?)` | Sweeps any orphaned managed or legacy FlintUI `ScreenGui` instances |
+| `FlintUI:IsLoaded()` | Returns `true` when the library is initialized and mounted |
 
 Exposed modules: `FlintUI.Theme`, `FlintUI.Icons`, `FlintUI.Haptic`, `FlintUI.Util`, `FlintUI.Signal`, `FlintUI.Services`, `FlintUI.Fonts`, `FlintUI.Primitives`, `FlintUI.Capabilities`.
 

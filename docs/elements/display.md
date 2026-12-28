@@ -43,7 +43,61 @@ local stat = tab:CreateStat({
 	TrendColor = "Success",
 })
 stat:Set(130)
+stat:SetTrend("+18%", "Success")
 ```
+
+## Callout
+
+Tinted liquid-glass status banner with glowing left accent strip, optional dismiss button, and optional action button:
+
+```lua
+local callout = tab:CreateCallout({
+	Title = "Update Ready",
+	Content = "Restart to apply the latest optimizations.",
+	Variant = "Info", -- Info, Success, Warning, Danger, Accent
+	Dismissable = true,
+	Action = {
+		Title = "Learn More",
+		Style = "Secondary",
+		OnClick = function() end,
+	},
+})
+callout:Set("Updated content")
+callout:SetVariant("Success")
+```
+
+## KeyValue
+
+Two-column metadata row with optional copy button:
+
+```lua
+local ping = tab:CreateKeyValue({
+	Title = "Server Ping",
+	Value = "42 ms",
+	Icon = "lucide:activity",
+	ValueColor = "Success",
+	Copyable = true,
+})
+ping:SetValue("19 ms")
+```
+
+## Sparkline
+
+Compact live bar graph card with automatic latest readout:
+
+```lua
+local fps = tab:CreateSparkline({
+	Title = "FPS",
+	Values = { 60, 58, 62, 60, 59 },
+	MaxPoints = 28,
+	Suffix = " fps",
+	Icon = "lucide:activity",
+	Color = "Accent",
+})
+fps:Push(61)
+```
+
+Methods: `Push(value)`, `SetValues(values)`, `Clear()`.
 
 ## Progress
 

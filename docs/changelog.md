@@ -1,5 +1,48 @@
 # Changelog
 
+## 1.2.0
+
+### Anti-UI Duplication & Lifecycle
+- Added an automatic anti-UI duplication guard. Re-executing FlintUI cleanly calls `Unload()` on any previous live instance in `getgenv()` / `_G` and sweeps orphaned managed or legacy `ScreenGui` instances so duplicate UIs and ghost keybinds never stack.
+- Tagged every created `ScreenGui` (root, notifications, windows, and key systems) with `FlintUI_Managed` and `FlintUI_InstanceId` attributes via `Library:TagScreenGui`.
+- Added `PreventDuplicate` (default `true`), `SingleWindow`, `Library:CleanupOrphans()`, `Library:IsLoaded()`, and `Library:Destroy()`.
+- Added `ReplaceExisting` window option to replace an existing window with the same `Title` or `Id`.
+
+### New UI Elements
+- Added `Segmented` (`CreateSegmented`): animated sliding glass pill segmented control.
+- Added `Chips` (`CreateChips`): single or multi-select pill chips row with wrapping.
+- Added `Stepper` (`CreateStepper`): numeric `− [value] +` stepper with direct editing and min/max bounds.
+- Added `Callout` (`CreateCallout`): tinted liquid-glass status banner with glowing left bar, optional dismiss, and action button.
+- Added `KeyValue` (`CreateKeyValue`): two-column metadata row with optional copy button.
+- Added `RangeSlider` (`CreateRangeSlider`): dual-thumb min/max interval slider with JSON persistence.
+- Added `Sparkline` (`CreateSparkline`): compact live bar graph card with automatic readout.
+
+### UI Layout & Visual Upgrades
+- Added top specular edge highlights (`Primitives.TopHighlight`) across windows, profile sidecar, dialogs, notifications, and key systems.
+- Added a glowing left active indicator bar on selected sidebar tabs and improved tab icon/badge layout coordination.
+- Added a compact window status footer (`ShowFooter = true`) with status dot, version label, and toggle hotkey pill.
+- Added a left accent indicator strip on notifications and clamped notification width on narrow viewports.
+- Added `User:AddRow(...)` for custom profile sidecar rows and `Window:Toast(props)` shortcut.
+- Added `Tab:Clear()` and `Tab:GetElements()`, `Input` `Password` masking with reveal toggle, `Dropdown` option descriptions and `Clear()`, and `Stat:SetTrend()`.
+- Added Enter-to-activate top result in command search, `KeySystem` remaining attempts indicator, and smooth sliding indeterminate progress bar.
+
+### Bug Fixes & Optimizations
+- Fixed `Keybind` hold mode releasing on any keyboard key instead of only the bound key.
+- Fixed `Window:ToggleMaximize()` leaving the window off-center if dragged prior to maximizing.
+- Fixed `Window` failing to rescale when the Roblox viewport size changes.
+- Fixed `Accordion` clipping expanded nested dropdowns/colorpickers/accordions and added `OnChanged` callback support.
+- Fixed missing `Secondary` and `Success` variants in `Actions.Button` and added lazy `SetIcon` / `SetDescription`.
+- Fixed `Actions.ButtonGroup` ignoring collapsible section visibility.
+- Fixed `Primitives.Button:SetStyle()` reverting on subsequent theme switches.
+- Fixed `KeySystem:Close()` potentially leaving `Wait()` yielding indefinitely and overlapping long `GetKey` buttons.
+- Fixed `Dropdown:Refresh()` not lazily creating search UI when options grow past 6, and preserved scroll position during multi-select toggles.
+- Fixed `Avatar` shadow clipping in the profile sidecar and `Dialog` ZIndex stacking on nested/reopened dialogs.
+- Fixed `Window:Destroy()` auto-saving even when no control values were changed.
+- Switched `Theme._Bindings` to weak keys and added per-update token caching, fast-path `Signal:Fire`, icon resolution caching, single-pass `Util.FormatNumber`, and `TweenInfo` caching in `Anim`.
+- Added explicit `Theme:Cleanup` across destroyed cards, dropdown rows, search rows, dividers, and containers.
+- Added `Util.Debounce` and `Util.Throttle`, and expanded offline icon fallback glyphs.
+- Added `tests/v120_features.luau` covering anti-duplication, bug fixes, and all 7 new elements.
+
 ## 1.1.1
 
 - Fixed the profile sidecar rendering nearly transparent or blank after the window opened. The sidecar now stays fully opaque and only animates its scale on open and close.
