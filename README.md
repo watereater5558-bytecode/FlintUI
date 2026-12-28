@@ -813,6 +813,7 @@ FlintUI/
       Toggle.luau
       init.luau
   examples/
+    CDNExample.client.luau
     Example.client.luau
     KeySystem.client.luau
   tests/
