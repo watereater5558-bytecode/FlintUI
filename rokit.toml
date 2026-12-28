@@ -1,0 +1,5 @@
+[tools]
+lune = "lune-org/lune@0.10.5"
+darklua = "seaofvoices/darklua@0.18.0"
+StyLua = "JohnnyMorganz/StyLua@2.7.0"
+selene = "Kampfkarren/selene@0.31.0"

@@ -1,0 +1,12 @@
+std = "flintui"
+
+[lints]
+global_usage = "allow"
+shadowing = "allow"
+multiple_statements = "allow"
+unscoped_variables = "allow"
+roblox_manual_fromscale_or_fromoffset = "allow"
+mixed_table = "allow"
+incorrect_standard_library_use = "allow"
+deprecated = "allow"
+unused_variable = "warn"

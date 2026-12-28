@@ -1,0 +1,9 @@
+{
+  "bundle": {
+    "require_mode": "path",
+    "modules_identifier": "__FLINT_BUNDLE"
+  },
+  "rules": [
+    "remove_comments"
+  ]
+}

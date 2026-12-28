@@ -1,0 +1,11 @@
+*.rbxl
+*.rbxlx
+*.rbxm
+*.rbxmx
+.DS_Store
+node_modules/
+coverage/
+sourcemap.json
+globalTypes.d.luau
+globalTypes.d.luau.ref
+roblox.yml
