@@ -146,6 +146,9 @@ function Icon.Create(options)
 		end
 	end
 
+	if options.Parent then
+		frame.Parent = options.Parent
+	end
 	handle.Render()
 	if not Icons.Loaded then
 		handle._ReadyConnection = Icons.Ready:Connect(function()

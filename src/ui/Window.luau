@@ -247,58 +247,35 @@ function Window.new(library, props)
 	Primitives.Shadow(base, "Shadow", 58, 22, -20, -16, 0.12)
 	self.Base = base
 
-	local blobSpecs = {
-		{
-			token = "AmbientA",
-			size = 340,
-			from = UDim2.new(-0.10, 0, -0.28, 0),
-			to = UDim2.new(0.08, 0, -0.10, 0),
-			time = 10,
-		},
-		{
-			token = "AmbientB",
-			size = 420,
-			from = UDim2.new(0.62, 0, -0.36, 0),
-			to = UDim2.new(0.50, 0, -0.18, 0),
-			time = 13,
-		},
-		{
-			token = "AmbientC",
-			size = 260,
-			from = UDim2.new(0.34, 0, 0.58, 0),
-			to = UDim2.new(0.46, 0, 0.40, 0),
-			time = 11,
-		},
-	}
-	self._BlobTweens = {}
-	if not self.ReducedMotion then
-		for index, spec in blobSpecs do
-			local blob = Primitives.Create("Frame", {
-				Name = "Ambient" .. tostring(index),
-				Parent = base,
-				Position = spec.from,
-				Size = UDim2.fromOffset(spec.size, spec.size),
-				BackgroundColor3 = Color3.new(1, 1, 1),
-				BackgroundTransparency = 0.5,
-				BorderSizePixel = 0,
-				Active = false,
-				ZIndex = 1,
-			})
-			Primitives.Corner(blob, 999)
-			Theme:Bind(blob, "BackgroundColor3", spec.token)
-			local ok, tween = pcall(function()
-				local info = TweenInfo.new(spec.time, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut, -1, true)
-				local created = Services.TweenService:Create(blob, info, {
-					Position = spec.to,
-				})
-				created:Play()
-				return created
-			end)
-			if ok then
-				self._BlobTweens[#self._BlobTweens + 1] = tween
-			end
-		end
+	local function AddBaseGlow(name, token, rotation, keypoints)
+		local glow = Primitives.Create("Frame", {
+			Name = name,
+			Parent = base,
+			Size = UDim2.fromScale(1, 1),
+			BackgroundColor3 = Color3.new(1, 1, 1),
+			BackgroundTransparency = 0,
+			BorderSizePixel = 0,
+			Active = false,
+			ZIndex = 1,
+		})
+		Primitives.Corner(glow, self.Radius)
+		local gradient = Primitives.Create("UIGradient", {
+			Parent = glow,
+		})
+		Theme:BindGlow(gradient, token, rotation, keypoints)
+		return glow
 	end
+	self._BlobTweens = {}
+	AddBaseGlow("GlowAccent", "Accent", 35, {
+		{ 0, 0.80 },
+		{ 0.42, 0.94 },
+		{ 1, 1 },
+	})
+	AddBaseGlow("GlowAccent2", "Accent2", 215, {
+		{ 0, 0.88 },
+		{ 0.40, 0.97 },
+		{ 1, 1 },
+	})
 	Primitives.AddSheen(base, self.Radius, 0.92, 2)
 
 	local rim = Primitives.Create("Frame", {

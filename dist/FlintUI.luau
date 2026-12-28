@@ -1234,18 +1234,18 @@ local function Extend(base, overrides)
 end
 
 local MacOSDark = {
-	Backdrop = C("#0B0D14", 0.20),
-	BackdropTop = C("#1B2236", 0.38),
-	BackdropBottom = C("#07090F", 0.12),
-	Panel = C("#0F121B", 0.26),
-	PanelTop = C("#1A2030", 0.30),
-	PanelBottom = C("#0A0D15", 0.38),
-	Card = C("#FFFFFF", 0.93),
+	Backdrop = C("#0B0D14", 0.12),
+	BackdropTop = C("#141A2A", 0.26),
+	BackdropBottom = C("#06080E", 0.06),
+	Panel = C("#0F121B", 0.20),
+	PanelTop = C("#171D2D", 0.20),
+	PanelBottom = C("#0A0D15", 0.26),
+	Card = C("#FFFFFF", 0.94),
 	CardHover = C("#FFFFFF", 0.90),
 	CardBorder = C("#FFFFFF", 0.87),
 	CardBorderHover = C("#FFFFFF", 0.76),
-	SidebarPill = C("#FFFFFF", 0.92),
-	SidebarPillBorder = C("#FFFFFF", 0.86),
+	SidebarPill = C("#FFFFFF", 0.94),
+	SidebarPillBorder = C("#FFFFFF", 0.88),
 	Text = C("#F5F7FF", 0),
 	TextSecondary = C("#F5F7FF", 0.36),
 	TextMuted = C("#F5F7FF", 0.56),
@@ -1306,12 +1306,12 @@ local MacOSDark = {
 }
 
 local MacOSLight = {
-	Backdrop = C("#EEF2FA", 0.18),
-	BackdropTop = C("#FFFFFF", 0.20),
-	BackdropBottom = C("#DDE5F4", 0.22),
-	Panel = C("#FFFFFF", 0.34),
-	PanelTop = C("#FFFFFF", 0.26),
-	PanelBottom = C("#F0F3FA", 0.36),
+	Backdrop = C("#EEF2FA", 0.14),
+	BackdropTop = C("#FFFFFF", 0.16),
+	BackdropBottom = C("#DDE5F4", 0.18),
+	Panel = C("#FFFFFF", 0.28),
+	PanelTop = C("#FFFFFF", 0.22),
+	PanelBottom = C("#F0F3FA", 0.30),
 	Card = C("#FFFFFF", 0.58),
 	CardHover = C("#FFFFFF", 0.44),
 	CardBorder = C("#0B1020", 0.88),
@@ -1381,13 +1381,13 @@ local Themes = {
 	["macOS Dark"] = MacOSDark,
 	["macOS Light"] = MacOSLight,
 	["iOS Dark"] = Extend(MacOSDark, {
-		Backdrop = C("#0A0C18", 0.18),
-		BackdropTop = C("#252C5C", 0.36),
-		BackdropBottom = C("#080A16", 0.10),
-		Panel = C("#10152A", 0.24),
-		PanelTop = C("#1B2142", 0.28),
-		PanelBottom = C("#0A0E1E", 0.34),
-		Card = C("#FFFFFF", 0.92),
+		Backdrop = C("#0A0C18", 0.12),
+		BackdropTop = C("#20264F", 0.24),
+		BackdropBottom = C("#070914", 0.06),
+		Panel = C("#10152A", 0.18),
+		PanelTop = C("#1A2040", 0.20),
+		PanelBottom = C("#090D1C", 0.26),
+		Card = C("#FFFFFF", 0.93),
 		Accent = C("#5E5CE6", 0),
 		Accent2 = C("#BF5AF2", 0),
 		AccentSoft = C("#5E5CE6", 0.82),
@@ -1667,6 +1667,22 @@ local function ApplyBinding(entry)
 	if not instance then
 		return
 	end
+	if entry.Kind == "glow" then
+		local resolved = Theme:Get(entry.Value)
+		local keypoints = {}
+		for _, point in entry.Keypoints do
+			keypoints[#keypoints + 1] =
+				NumberSequenceKeypoint.new(point[1], math.clamp(point[2] + (entry.Extra or 0), 0, 1))
+		end
+		local ok = pcall(function()
+			instance.Color = ColorSequence.new(resolved.Color)
+			instance.Transparency = NumberSequence.new(keypoints)
+			if entry.Rotation ~= nil then
+				instance.Rotation = entry.Rotation
+			end
+		end)
+		return ok
+	end
 	if entry.Kind == "gradient" then
 		local first = Theme:Get(entry.A)
 		local second = Theme:Get(entry.B)
@@ -1763,6 +1779,25 @@ function Theme:BindGradient(gradient, first, second, rotation, extra, transparen
 			gradient.Rotation = rotation
 		end)
 	end
+	ApplyBinding(entry)
+	return entry
+end
+
+function Theme:BindGlow(gradient, value, rotation, keypoints, extra)
+	local entry = {
+		Kind = "glow",
+		Instance = gradient,
+		Property = "Glow",
+		Value = value,
+		Rotation = rotation,
+		Keypoints = keypoints or {
+			{ 0, 0.85 },
+			{ 0.5, 0.95 },
+			{ 1, 1 },
+		},
+		Extra = extra or 0,
+	}
+	self:_SetEntry(gradient, "Glow", entry)
 	ApplyBinding(entry)
 	return entry
 end
@@ -2115,6 +2150,9 @@ function Icon.Create(options)
 		end
 	end
 
+	if options.Parent then
+		frame.Parent = options.Parent
+	end
 	handle.Render()
 	if not Icons.Loaded then
 		handle._ReadyConnection = Icons.Ready:Connect(function()
@@ -2436,7 +2474,7 @@ function Primitives.Card(options)
 				ZIndex = 2,
 			})
 			Primitives.Corner(badge, 10)
-			Theme:Bind(badge, "BackgroundColor3", options.IconBackground or "AccentSoft")
+			Theme:Bind(badge, "BackgroundColor3", options.IconBackground or "AccentSoft", 0.04)
 			local iconHandle = Icon.Create({
 				Parent = badge,
 				Icon = options.Icon,
@@ -3275,58 +3313,34 @@ function KeySystem.new(library, props)
 	end
 	self.BlurObject = blurObject
 
-	local blobSpecs = {
-		{
-			token = "AmbientA",
-			size = 460,
-			from = UDim2.new(-0.12, 0, -0.28, 0),
-			to = UDim2.new(0.04, 0, -0.10, 0),
-			time = 11,
-		},
-		{
-			token = "AmbientB",
-			size = 520,
-			from = UDim2.new(0.62, 0, -0.34, 0),
-			to = UDim2.new(0.48, 0, -0.16, 0),
-			time = 14,
-		},
-		{
-			token = "AmbientC",
-			size = 380,
-			from = UDim2.new(0.28, 0, 0.62, 0),
-			to = UDim2.new(0.42, 0, 0.44, 0),
-			time = 12,
-		},
-	}
-	self._BlobTweens = {}
-	if not props.ReducedMotion then
-		for index, spec in blobSpecs do
-			local blob = Primitives.Create("Frame", {
-				Name = "Ambient" .. tostring(index),
-				Parent = backdrop,
-				Position = spec.from,
-				Size = UDim2.fromOffset(spec.size, spec.size),
-				BackgroundColor3 = Color3.new(1, 1, 1),
-				BackgroundTransparency = 0.5,
-				BorderSizePixel = 0,
-				Active = false,
-				ZIndex = 1,
-			})
-			Primitives.Corner(blob, 999)
-			Theme:Bind(blob, "BackgroundColor3", spec.token)
-			local ok, tween = pcall(function()
-				local info = TweenInfo.new(spec.time, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut, -1, true)
-				local created = Services.TweenService:Create(blob, info, {
-					Position = spec.to,
-				})
-				created:Play()
-				return created
-			end)
-			if ok then
-				self._BlobTweens[#self._BlobTweens + 1] = tween
-			end
-		end
+	local function AddBackdropGlow(name, token, rotation, keypoints)
+		local glow = Primitives.Create("Frame", {
+			Name = name,
+			Parent = backdrop,
+			Size = UDim2.fromScale(1, 1),
+			BackgroundColor3 = Color3.new(1, 1, 1),
+			BackgroundTransparency = 0,
+			BorderSizePixel = 0,
+			Active = false,
+			ZIndex = 1,
+		})
+		local gradient = Primitives.Create("UIGradient", {
+			Parent = glow,
+		})
+		Theme:BindGlow(gradient, token, rotation, keypoints)
+		return glow
 	end
+	self._BlobTweens = {}
+	AddBackdropGlow("GlowAccent", "Accent", 30, {
+		{ 0, 0.78 },
+		{ 0.48, 0.94 },
+		{ 1, 1 },
+	})
+	AddBackdropGlow("GlowAccent2", "Accent2", 210, {
+		{ 0, 0.86 },
+		{ 0.42, 0.96 },
+		{ 1, 1 },
+	})
 
 	local card = Primitives.Create("Frame", {
 		Name = "Card",
@@ -6672,11 +6686,13 @@ function Display.Paragraph(ctx, props)
 	}
 	local titleText = props.Title or props.Name
 	local bodyText = props.Content or props.Text
-	if props.Icon then
+	local title = nil
+	if titleText then
 		local row = Primitives.Create("Frame", {
 			Name = "Heading",
 			Parent = root,
-			Size = UDim2.new(1, 0, 0, 20),
+			Size = UDim2.new(1, 0, 0, 0),
+			AutomaticSize = Enum.AutomaticSize.Y,
 			BackgroundTransparency = 1,
 			BorderSizePixel = 0,
 			LayoutOrder = 1,
@@ -6686,34 +6702,42 @@ function Display.Paragraph(ctx, props)
 			FillDirection = Enum.FillDirection.Horizontal,
 			SortOrder = Enum.SortOrder.LayoutOrder,
 			VerticalAlignment = Enum.VerticalAlignment.Center,
-			Padding = UDim.new(0, 6),
+			HorizontalAlignment = Enum.HorizontalAlignment.Left,
+			Padding = UDim.new(0, 8),
 		})
-		local icon = Icon.Create({
-			Parent = row,
-			Icon = props.Icon,
-			Size = 15,
-			Color = props.IconColor or "Accent",
-			LayoutOrder = 1,
-		})
-		handle.Icon = icon
-	end
-	local title = nil
-	if titleText then
+		local hasIcon = props.Icon ~= nil and props.Icon ~= ""
+		if hasIcon then
+			local icon = Icon.Create({
+				Parent = row,
+				Icon = props.Icon,
+				Size = 17,
+				Color = props.IconColor or "Accent",
+				LayoutOrder = 1,
+			})
+			handle.Icon = icon
+		end
 		title = Primitives.Create("TextLabel", {
 			Name = "Title",
-			Parent = root,
+			Parent = row,
 			BackgroundTransparency = 1,
 			BorderSizePixel = 0,
-			Size = UDim2.new(1, 0, 0, 0),
+			Size = Capabilities.UIFlexItem and UDim2.new(0, 0, 0, 0) or UDim2.new(1, hasIcon and -25 or 0, 0, 0),
 			AutomaticSize = Enum.AutomaticSize.Y,
 			Text = tostring(titleText),
-			TextSize = props.TextSize or 14,
+			TextSize = props.TextSize or 15,
 			FontFace = Fonts.Get("SemiBold"),
 			TextColor3 = Color3.new(1, 1, 1),
 			TextXAlignment = Enum.TextXAlignment.Left,
+			TextYAlignment = Enum.TextYAlignment.Center,
 			TextWrapped = true,
 			LayoutOrder = 2,
 		})
+		if Capabilities.UIFlexItem then
+			Primitives.Create("UIFlexItem", {
+				Parent = title,
+				FlexMode = Enum.UIFlexMode.Fill,
+			})
+		end
 		Theme:Bind(title, "TextColor3", props.TitleColor or "Text")
 		handle.TitleLabel = title
 	end
@@ -6732,13 +6756,9 @@ function Display.Paragraph(ctx, props)
 			TextColor3 = Color3.new(1, 1, 1),
 			TextXAlignment = Enum.TextXAlignment.Left,
 			TextWrapped = true,
-			LayoutOrder = 3,
+			LayoutOrder = 2,
 		})
-		Theme:Bind(
-			body,
-			"TextColor3",
-			title and (props.ContentColor or "TextSecondary") or (props.ContentColor or "TextSecondary")
-		)
+		Theme:Bind(body, "TextColor3", props.ContentColor or "TextSecondary")
 		handle.BodyLabel = body
 	end
 	handle.Title = titleText
@@ -6761,7 +6781,7 @@ function Display.Paragraph(ctx, props)
 				TextColor3 = Color3.new(1, 1, 1),
 				TextXAlignment = Enum.TextXAlignment.Left,
 				TextWrapped = true,
-				LayoutOrder = 3,
+				LayoutOrder = 2,
 			})
 			Theme:Bind(body, "TextColor3", "TextSecondary")
 			handle.BodyLabel = body
@@ -11523,10 +11543,14 @@ end
 function Tab:_ApplyState(instant)
 	local selected = self.Selected and not self.Locked
 	local hovered = self._Hovered and not self.Locked
-	local pillTransparency = selected and 0 or 1
-	local strokeTransparency = selected and 0 or 1
-	local hoverTransparency = (hovered and not selected) and 0 or 1
-	local hoverStrokeTransparency = (hovered and not selected) and 0 or 1
+	local selectedFill = Theme:Get("AccentSoft")
+	local selectedBorder = Theme:Get("AccentBorder")
+	local hoverFill = Theme:Get("SidebarPill")
+	local hoverBorder = Theme:Get("SidebarPillBorder")
+	local pillTransparency = selected and selectedFill.Transparency or 1
+	local strokeTransparency = selected and selectedBorder.Transparency or 1
+	local hoverTransparency = (hovered and not selected) and hoverFill.Transparency or 1
+	local hoverStrokeTransparency = (hovered and not selected) and hoverBorder.Transparency or 1
 	local labelToken = selected and "Text" or (hovered and "Text" or "TextSecondary")
 	local iconToken = selected and "Accent" or (hovered and "Text" or "TextMuted")
 	if self.Locked then
@@ -12068,58 +12092,35 @@ function Window.new(library, props)
 	Primitives.Shadow(base, "Shadow", 58, 22, -20, -16, 0.12)
 	self.Base = base
 
-	local blobSpecs = {
-		{
-			token = "AmbientA",
-			size = 340,
-			from = UDim2.new(-0.10, 0, -0.28, 0),
-			to = UDim2.new(0.08, 0, -0.10, 0),
-			time = 10,
-		},
-		{
-			token = "AmbientB",
-			size = 420,
-			from = UDim2.new(0.62, 0, -0.36, 0),
-			to = UDim2.new(0.50, 0, -0.18, 0),
-			time = 13,
-		},
-		{
-			token = "AmbientC",
-			size = 260,
-			from = UDim2.new(0.34, 0, 0.58, 0),
-			to = UDim2.new(0.46, 0, 0.40, 0),
-			time = 11,
-		},
-	}
-	self._BlobTweens = {}
-	if not self.ReducedMotion then
-		for index, spec in blobSpecs do
-			local blob = Primitives.Create("Frame", {
-				Name = "Ambient" .. tostring(index),
-				Parent = base,
-				Position = spec.from,
-				Size = UDim2.fromOffset(spec.size, spec.size),
-				BackgroundColor3 = Color3.new(1, 1, 1),
-				BackgroundTransparency = 0.5,
-				BorderSizePixel = 0,
-				Active = false,
-				ZIndex = 1,
-			})
-			Primitives.Corner(blob, 999)
-			Theme:Bind(blob, "BackgroundColor3", spec.token)
-			local ok, tween = pcall(function()
-				local info = TweenInfo.new(spec.time, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut, -1, true)
-				local created = Services.TweenService:Create(blob, info, {
-					Position = spec.to,
-				})
-				created:Play()
-				return created
-			end)
-			if ok then
-				self._BlobTweens[#self._BlobTweens + 1] = tween
-			end
-		end
+	local function AddBaseGlow(name, token, rotation, keypoints)
+		local glow = Primitives.Create("Frame", {
+			Name = name,
+			Parent = base,
+			Size = UDim2.fromScale(1, 1),
+			BackgroundColor3 = Color3.new(1, 1, 1),
+			BackgroundTransparency = 0,
+			BorderSizePixel = 0,
+			Active = false,
+			ZIndex = 1,
+		})
+		Primitives.Corner(glow, self.Radius)
+		local gradient = Primitives.Create("UIGradient", {
+			Parent = glow,
+		})
+		Theme:BindGlow(gradient, token, rotation, keypoints)
+		return glow
 	end
+	self._BlobTweens = {}
+	AddBaseGlow("GlowAccent", "Accent", 35, {
+		{ 0, 0.80 },
+		{ 0.42, 0.94 },
+		{ 1, 1 },
+	})
+	AddBaseGlow("GlowAccent2", "Accent2", 215, {
+		{ 0, 0.88 },
+		{ 0.40, 0.97 },
+		{ 1, 1 },
+	})
 	Primitives.AddSheen(base, self.Radius, 0.92, 2)
 
 	local rim = Primitives.Create("Frame", {
@@ -14334,7 +14335,7 @@ local Notification = __FLINT_BUNDLE.o()
 local Window = __FLINT_BUNDLE.F()
 
 local Library = {
-	Version = "1.0.1",
+	Version = "1.0.2",
 	Name = "FlintUI",
 	Windows = {},
 	KeySystems = {},

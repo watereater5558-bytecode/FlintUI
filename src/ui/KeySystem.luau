@@ -118,58 +118,34 @@ function KeySystem.new(library, props)
 	end
 	self.BlurObject = blurObject
 
-	local blobSpecs = {
-		{
-			token = "AmbientA",
-			size = 460,
-			from = UDim2.new(-0.12, 0, -0.28, 0),
-			to = UDim2.new(0.04, 0, -0.10, 0),
-			time = 11,
-		},
-		{
-			token = "AmbientB",
-			size = 520,
-			from = UDim2.new(0.62, 0, -0.34, 0),
-			to = UDim2.new(0.48, 0, -0.16, 0),
-			time = 14,
-		},
-		{
-			token = "AmbientC",
-			size = 380,
-			from = UDim2.new(0.28, 0, 0.62, 0),
-			to = UDim2.new(0.42, 0, 0.44, 0),
-			time = 12,
-		},
-	}
-	self._BlobTweens = {}
-	if not props.ReducedMotion then
-		for index, spec in blobSpecs do
-			local blob = Primitives.Create("Frame", {
-				Name = "Ambient" .. tostring(index),
-				Parent = backdrop,
-				Position = spec.from,
-				Size = UDim2.fromOffset(spec.size, spec.size),
-				BackgroundColor3 = Color3.new(1, 1, 1),
-				BackgroundTransparency = 0.5,
-				BorderSizePixel = 0,
-				Active = false,
-				ZIndex = 1,
-			})
-			Primitives.Corner(blob, 999)
-			Theme:Bind(blob, "BackgroundColor3", spec.token)
-			local ok, tween = pcall(function()
-				local info = TweenInfo.new(spec.time, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut, -1, true)
-				local created = Services.TweenService:Create(blob, info, {
-					Position = spec.to,
-				})
-				created:Play()
-				return created
-			end)
-			if ok then
-				self._BlobTweens[#self._BlobTweens + 1] = tween
-			end
-		end
+	local function AddBackdropGlow(name, token, rotation, keypoints)
+		local glow = Primitives.Create("Frame", {
+			Name = name,
+			Parent = backdrop,
+			Size = UDim2.fromScale(1, 1),
+			BackgroundColor3 = Color3.new(1, 1, 1),
+			BackgroundTransparency = 0,
+			BorderSizePixel = 0,
+			Active = false,
+			ZIndex = 1,
+		})
+		local gradient = Primitives.Create("UIGradient", {
+			Parent = glow,
+		})
+		Theme:BindGlow(gradient, token, rotation, keypoints)
+		return glow
 	end
+	self._BlobTweens = {}
+	AddBackdropGlow("GlowAccent", "Accent", 30, {
+		{ 0, 0.78 },
+		{ 0.48, 0.94 },
+		{ 1, 1 },
+	})
+	AddBackdropGlow("GlowAccent2", "Accent2", 210, {
+		{ 0, 0.86 },
+		{ 0.42, 0.96 },
+		{ 1, 1 },
+	})
 
 	local card = Primitives.Create("Frame", {
 		Name = "Card",

@@ -433,10 +433,14 @@ end
 function Tab:_ApplyState(instant)
 	local selected = self.Selected and not self.Locked
 	local hovered = self._Hovered and not self.Locked
-	local pillTransparency = selected and 0 or 1
-	local strokeTransparency = selected and 0 or 1
-	local hoverTransparency = (hovered and not selected) and 0 or 1
-	local hoverStrokeTransparency = (hovered and not selected) and 0 or 1
+	local selectedFill = Theme:Get("AccentSoft")
+	local selectedBorder = Theme:Get("AccentBorder")
+	local hoverFill = Theme:Get("SidebarPill")
+	local hoverBorder = Theme:Get("SidebarPillBorder")
+	local pillTransparency = selected and selectedFill.Transparency or 1
+	local strokeTransparency = selected and selectedBorder.Transparency or 1
+	local hoverTransparency = (hovered and not selected) and hoverFill.Transparency or 1
+	local hoverStrokeTransparency = (hovered and not selected) and hoverBorder.Transparency or 1
 	local labelToken = selected and "Text" or (hovered and "Text" or "TextSecondary")
 	local iconToken = selected and "Accent" or (hovered and "Text" or "TextMuted")
 	if self.Locked then

@@ -344,11 +344,11 @@ end return v.c end end do local function __modImpl()local function C(hex,
 transparency)return{Color=Color3.fromHex(hex),Transparency=transparency or 0}end
 local function Extend(base,overrides)local theme=table.clone(base)for key,value
 in overrides do theme[key]=value end return theme end local MacOSDark={Backdrop=
-C('#0B0D14',0.2),BackdropTop=C('#1B2236',0.38),BackdropBottom=C('#07090F',0.12),
-Panel=C('#0F121B',0.26),PanelTop=C('#1A2030',0.3),PanelBottom=C('#0A0D15',0.38),
-Card=C('#FFFFFF',0.93),CardHover=C('#FFFFFF',0.9),CardBorder=C('#FFFFFF',0.87),
-CardBorderHover=C('#FFFFFF',0.76),SidebarPill=C('#FFFFFF',0.92),
-SidebarPillBorder=C('#FFFFFF',0.86),Text=C('#F5F7FF',0),TextSecondary=C(
+C('#0B0D14',0.12),BackdropTop=C('#141A2A',0.26),BackdropBottom=C('#06080E',0.06)
+,Panel=C('#0F121B',0.2),PanelTop=C('#171D2D',0.2),PanelBottom=C('#0A0D15',0.26),
+Card=C('#FFFFFF',0.94),CardHover=C('#FFFFFF',0.9),CardBorder=C('#FFFFFF',0.87),
+CardBorderHover=C('#FFFFFF',0.76),SidebarPill=C('#FFFFFF',0.94),
+SidebarPillBorder=C('#FFFFFF',0.88),Text=C('#F5F7FF',0),TextSecondary=C(
 '#F5F7FF',0.36),TextMuted=C('#F5F7FF',0.56),TextOnAccent=C('#FFFFFF',0),Icon=C(
 '#F5F7FF',0.16),Accent=C('#0A84FF',0),Accent2=C('#64D2FF',0),AccentSoft=C(
 '#0A84FF',0.82),AccentBorder=C('#0A84FF',0.52),AccentGlow=C('#0A84FF',0.62),
@@ -368,9 +368,9 @@ C('#000000',0.42),Sheen=C('#FFFFFF',0.9),CodeBg=C('#05070C',0.32),CodeText=C(
 '#FFFFFF',0.76),GlassEdge=C('#000000',0.72),KeyBg=C('#FFFFFF',0.91),KeyBorder=C(
 '#FFFFFF',0.84),Tooltip=C('#11141E',0.1),TooltipText=C('#F5F7FF',0),ScrollThumb=
 C('#FFFFFF',0.62),White=C('#FFFFFF',0),Black=C('#000000',0)}local MacOSLight={
-Backdrop=C('#EEF2FA',0.18),BackdropTop=C('#FFFFFF',0.2),BackdropBottom=C(
-'#DDE5F4',0.22),Panel=C('#FFFFFF',0.34),PanelTop=C('#FFFFFF',0.26),PanelBottom=
-C('#F0F3FA',0.36),Card=C('#FFFFFF',0.58),CardHover=C('#FFFFFF',0.44),CardBorder=
+Backdrop=C('#EEF2FA',0.14),BackdropTop=C('#FFFFFF',0.16),BackdropBottom=C(
+'#DDE5F4',0.18),Panel=C('#FFFFFF',0.28),PanelTop=C('#FFFFFF',0.22),PanelBottom=
+C('#F0F3FA',0.3),Card=C('#FFFFFF',0.58),CardHover=C('#FFFFFF',0.44),CardBorder=
 C('#0B1020',0.88),CardBorderHover=C('#007AFF',0.55),SidebarPill=C('#FFFFFF',0.4)
 ,SidebarPillBorder=C('#FFFFFF',0.16),Text=C('#0B1020',0),TextSecondary=C(
 '#0B1020',0.42),TextMuted=C('#0B1020',0.62),TextOnAccent=C('#FFFFFF',0),Icon=C(
@@ -393,9 +393,9 @@ C('#050810',0.48),Sheen=C('#FFFFFF',0.55),CodeBg=C('#0B1220',0.04),CodeText=C(
 '#0B1020',0.84),Tooltip=C('#FFFFFF',0.12),TooltipText=C('#0B1020',0),ScrollThumb
 =C('#0B1020',0.55),White=C('#FFFFFF',0),Black=C('#000000',0)}local Themes={[
 'macOS Dark']=MacOSDark,['macOS Light']=MacOSLight,['iOS Dark']=Extend(MacOSDark
-,{Backdrop=C('#0A0C18',0.18),BackdropTop=C('#252C5C',0.36),BackdropBottom=C(
-'#080A16',0.1),Panel=C('#10152A',0.24),PanelTop=C('#1B2142',0.28),PanelBottom=C(
-'#0A0E1E',0.34),Card=C('#FFFFFF',0.92),Accent=C('#5E5CE6',0),Accent2=C('#BF5AF2'
+,{Backdrop=C('#0A0C18',0.12),BackdropTop=C('#20264F',0.24),BackdropBottom=C(
+'#070914',0.06),Panel=C('#10152A',0.18),PanelTop=C('#1A2040',0.2),PanelBottom=C(
+'#090D1C',0.26),Card=C('#FFFFFF',0.93),Accent=C('#5E5CE6',0),Accent2=C('#BF5AF2'
 ,0),AccentSoft=C('#5E5CE6',0.82),AccentBorder=C('#5E5CE6',0.5),AccentGlow=C(
 '#5E5CE6',0.62),FieldFocus=C('#5E5CE6',0.25),AmbientA=C('#5E5CE6',0.56),AmbientB
 =C('#FF375F',0.68),AmbientC=C('#64D2FF',0.62)}),['iOS Light']=Extend(MacOSLight,
@@ -475,27 +475,32 @@ Util.ToColor3(current)if color then return MakeColor(color,current.Transparency
 or 0)end end return MakeColor(Color3.new(1,1,1),0)end function Theme:Color(value
 )return self:Get(value).Color end function Theme:Transparency(value)return self:
 Get(value).Transparency end local function ApplyBinding(entry)local instance=
-entry.Instance if not instance then return end if entry.Kind=='gradient'then
-local first=Theme:Get(entry.A)local second=Theme:Get(entry.B)local ok=pcall(
-function()instance.Color=ColorSequence.new({ColorSequenceKeypoint.new(0,first.
-Color),ColorSequenceKeypoint.new(1,second.Color)})local ramp=entry.
-TransparencyRamp if ramp then instance.Transparency=NumberSequence.new({
-NumberSequenceKeypoint.new(0,math.clamp(first.Transparency+(entry.Extra or 0)+(
-ramp[1]or 0),0,1)),NumberSequenceKeypoint.new(1,math.clamp(second.Transparency+(
-entry.Extra or 0)+(ramp[2]or 0),0,1))})end end)return ok end local resolved=
-Theme:Get(entry.Value)local transparency=math.clamp(resolved.Transparency+(entry
-.Extra or 0),0,1)local property=entry.Property local ok=pcall(function()if
-property=='BackgroundColor3'then instance.BackgroundColor3=resolved.Color
-instance.BackgroundTransparency=transparency elseif property=='TextColor3'then
-instance.TextColor3=resolved.Color instance.TextTransparency=transparency elseif
-property=='ImageColor3'then instance.ImageColor3=resolved.Color instance.
-ImageTransparency=transparency elseif property=='Color'then instance.Color=
-resolved.Color pcall(function()instance.Transparency=transparency end)elseif
-property=='PlaceholderColor3'then instance.PlaceholderColor3=resolved.Color
-elseif property=='BackgroundTransparency'or property=='TextTransparency'or
-property=='ImageTransparency'or property=='Transparency'then instance[property]=
-transparency else instance[property]=resolved.Color end end)return ok end
-function Theme:_SetEntry(instance,property,entry)local map=self._Bindings[
+entry.Instance if not instance then return end if entry.Kind=='glow'then local
+resolved=Theme:Get(entry.Value)local keypoints={}for _,point in entry.Keypoints
+do keypoints[#keypoints+1]=NumberSequenceKeypoint.new(point[1],math.clamp(point[
+2]+(entry.Extra or 0),0,1))end local ok=pcall(function()instance.Color=
+ColorSequence.new(resolved.Color)instance.Transparency=NumberSequence.new(
+keypoints)if entry.Rotation~=nil then instance.Rotation=entry.Rotation end end)
+return ok end if entry.Kind=='gradient'then local first=Theme:Get(entry.A)local
+second=Theme:Get(entry.B)local ok=pcall(function()instance.Color=ColorSequence.
+new({ColorSequenceKeypoint.new(0,first.Color),ColorSequenceKeypoint.new(1,second
+.Color)})local ramp=entry.TransparencyRamp if ramp then instance.Transparency=
+NumberSequence.new({NumberSequenceKeypoint.new(0,math.clamp(first.Transparency+(
+entry.Extra or 0)+(ramp[1]or 0),0,1)),NumberSequenceKeypoint.new(1,math.clamp(
+second.Transparency+(entry.Extra or 0)+(ramp[2]or 0),0,1))})end end)return ok
+end local resolved=Theme:Get(entry.Value)local transparency=math.clamp(resolved.
+Transparency+(entry.Extra or 0),0,1)local property=entry.Property local ok=
+pcall(function()if property=='BackgroundColor3'then instance.BackgroundColor3=
+resolved.Color instance.BackgroundTransparency=transparency elseif property==
+'TextColor3'then instance.TextColor3=resolved.Color instance.TextTransparency=
+transparency elseif property=='ImageColor3'then instance.ImageColor3=resolved.
+Color instance.ImageTransparency=transparency elseif property=='Color'then
+instance.Color=resolved.Color pcall(function()instance.Transparency=transparency
+end)elseif property=='PlaceholderColor3'then instance.PlaceholderColor3=resolved
+.Color elseif property=='BackgroundTransparency'or property=='TextTransparency'
+or property=='ImageTransparency'or property=='Transparency'then instance[
+property]=transparency else instance[property]=resolved.Color end end)return ok
+end function Theme:_SetEntry(instance,property,entry)local map=self._Bindings[
 instance]if not map then map={}self._Bindings[instance]=map end map[property]=
 entry end function Theme:Bind(instance,property,value,extra)local entry={Kind=
 'property',Instance=instance,Property=property,Value=value,Extra=extra or 0}self
@@ -505,67 +510,70 @@ transparencyRamp)local entry={Kind='gradient',Instance=gradient,Property=
 'Gradient',A=first,B=second,Extra=extra or 0,TransparencyRamp=transparencyRamp}
 self:_SetEntry(gradient,'Gradient',entry)if rotation~=nil then pcall(function()
 gradient.Rotation=rotation end)end ApplyBinding(entry)return entry end function
-Theme:Unbind(instance,property)local map=self._Bindings[instance]if not map then
-return end if property then map[property]=nil if next(map)==nil then self.
-_Bindings[instance]=nil end else self._Bindings[instance]=nil end end function
-Theme:Cleanup(root)if not root then return end self._Bindings[root]=nil local ok
-,descendants=pcall(function()return root:GetDescendants()end)if ok and typeof(
-descendants)=='table'then for _,descendant in descendants do self._Bindings[
-descendant]=nil end end end function Theme:Update()local dead={}for instance,map
-in self._Bindings do local okParent,parent=pcall(function()return instance.
-Parent end)if not okParent or parent==nil then dead[#dead+1]=instance else for _
-,entry in map do ApplyBinding(entry)end end end for _,instance in dead do self.
-_Bindings[instance]=nil end end function Theme:SetTheme(name)if typeof(name)~=
-'string'then return false end local target=nil for themeName in self.Themes do
-if string.lower(themeName)==string.lower(name)then target=themeName break end
-end if not target then warn("[FlintUI] Theme '"..tostring(name)..
-"' does not exist")return false end self.Current=target self.AccentOverride=nil
-self.AccentName=nil self:Update()self.OnChange:Fire(target)return true end
-function Theme:SetAccent(accent)local color=nil local accentName=nil if typeof(
-accent)=='string'then for name,value in self.Accents do if string.lower(name)==
-string.lower(accent)then color=value accentName=name break end end if not color
-then color=Util.ToColor3(accent)end elseif typeof(accent)=='Color3'then color=
-accent elseif typeof(accent)=='table'then color=Util.ToColor3(accent)end if not
-color then warn("[FlintUI] Accent '"..tostring(accent).."' is not valid")return
-false end local lightAccent=color:Lerp(Color3.fromHex('#FFFFFF'),0.28)self.
-AccentOverride={Accent=MakeColor(color,0),Accent2=MakeColor(lightAccent,0),
-AccentSoft=MakeColor(color,0.82),AccentBorder=MakeColor(color,0.5),AccentGlow=
-MakeColor(color,0.62),TextOnAccent=MakeColor(Util.ContrastText(color,Color3.
-fromHex('#FFFFFF'),Color3.fromHex('#07101E')),0)}self.AccentName=accentName self
-:Update()self.OnChange:Fire(self.Current)return true end function Theme:
-ToggleTheme()local lower=string.lower(self.Current)local target if string.find(
-lower,'light',1,true)then local candidate=string.gsub(self.Current,'[Ll]ight',
-function(text)if text=='Light'then return'Dark'end return'dark'end)if self.
-Themes[candidate]then target=candidate end else local candidate=string.gsub(self
-.Current,'[Dd]ark',function(text)if text=='Dark'then return'Light'end return
-'light'end)if self.Themes[candidate]then target=candidate end end if not target
-then target=string.find(lower,'light',1,true)and'macOS Dark'or'macOS Light'end
-return self:SetTheme(target)end function Theme:GetThemes()return table.clone(
-self.Order)end function Theme:GetAccents()return table.clone(self.AccentOrder)
-end return Theme end function __FLINT_BUNDLE.j()local v=__FLINT_BUNDLE.cache.j
-if not v then v={c=__modImpl()}__FLINT_BUNDLE.cache.j=v end return v.c end end
-do local function __modImpl()local Services=__FLINT_BUNDLE.c()local Anim={}
-function Anim.Tween(instance,duration,properties,style,direction)if not instance
-then return nil end duration=duration or 0.2 style=style or Enum.EasingStyle.
-Quad direction=direction or Enum.EasingDirection.Out local ok,tween=pcall(
-function()local tweenInfo=TweenInfo.new(duration,style,direction)local created=
-Services.TweenService:Create(instance,tweenInfo,properties)created:Play()return
-created end)if ok then return tween end pcall(function()for property,value in
-properties do instance[property]=value end end)return nil end function Anim.Set(
-instance,properties)if not instance then return end for property,value in
-properties do pcall(function()instance[property]=value end)end end function Anim
-.Scale(scaleObject,target,duration,style,direction)if not scaleObject then
-return nil end return Anim.Tween(scaleObject,duration or 0.2,{Scale=target},
-style or Enum.EasingStyle.Quint,direction or Enum.EasingDirection.Out)end return
-Anim end function __FLINT_BUNDLE.k()local v=__FLINT_BUNDLE.cache.k if not v then
-v={c=__modImpl()}__FLINT_BUNDLE.cache.k=v end return v.c end end do
-local function __modImpl()local Fonts=__FLINT_BUNDLE.b()local Icons=
-__FLINT_BUNDLE.g()local Theme=__FLINT_BUNDLE.j()local Icon={}local function
-MakeImage(parent)local image=Instance.new('ImageLabel')image.Name='Glyph'image.
-BackgroundTransparency=1 image.BorderSizePixel=0 image.Size=UDim2.fromScale(1,1)
-image.Position=UDim2.fromScale(0,0)image.ScaleType=Enum.ScaleType.Fit image.
-Parent=parent return image end local function MakeFallback(parent,glyph,
-colorSpec)local label=Instance.new('TextLabel')label.Name='Fallback'label.
+Theme:BindGlow(gradient,value,rotation,keypoints,extra)local entry={Kind='glow',
+Instance=gradient,Property='Glow',Value=value,Rotation=rotation,Keypoints=
+keypoints or{{0,0.85},{0.5,0.95},{1,1}},Extra=extra or 0}self:_SetEntry(gradient
+,'Glow',entry)ApplyBinding(entry)return entry end function Theme:Unbind(instance
+,property)local map=self._Bindings[instance]if not map then return end if
+property then map[property]=nil if next(map)==nil then self._Bindings[instance]=
+nil end else self._Bindings[instance]=nil end end function Theme:Cleanup(root)if
+not root then return end self._Bindings[root]=nil local ok,descendants=pcall(
+function()return root:GetDescendants()end)if ok and typeof(descendants)=='table'
+then for _,descendant in descendants do self._Bindings[descendant]=nil end end
+end function Theme:Update()local dead={}for instance,map in self._Bindings do
+local okParent,parent=pcall(function()return instance.Parent end)if not okParent
+or parent==nil then dead[#dead+1]=instance else for _,entry in map do
+ApplyBinding(entry)end end end for _,instance in dead do self._Bindings[instance
+]=nil end end function Theme:SetTheme(name)if typeof(name)~='string'then return
+false end local target=nil for themeName in self.Themes do if string.lower(
+themeName)==string.lower(name)then target=themeName break end end if not target
+then warn("[FlintUI] Theme '"..tostring(name).."' does not exist")return false
+end self.Current=target self.AccentOverride=nil self.AccentName=nil self:Update(
+)self.OnChange:Fire(target)return true end function Theme:SetAccent(accent)local
+color=nil local accentName=nil if typeof(accent)=='string'then for name,value in
+self.Accents do if string.lower(name)==string.lower(accent)then color=value
+accentName=name break end end if not color then color=Util.ToColor3(accent)end
+elseif typeof(accent)=='Color3'then color=accent elseif typeof(accent)=='table'
+then color=Util.ToColor3(accent)end if not color then warn("[FlintUI] Accent '"
+..tostring(accent).."' is not valid")return false end local lightAccent=color:
+Lerp(Color3.fromHex('#FFFFFF'),0.28)self.AccentOverride={Accent=MakeColor(color,
+0),Accent2=MakeColor(lightAccent,0),AccentSoft=MakeColor(color,0.82),
+AccentBorder=MakeColor(color,0.5),AccentGlow=MakeColor(color,0.62),TextOnAccent=
+MakeColor(Util.ContrastText(color,Color3.fromHex('#FFFFFF'),Color3.fromHex(
+'#07101E')),0)}self.AccentName=accentName self:Update()self.OnChange:Fire(self.
+Current)return true end function Theme:ToggleTheme()local lower=string.lower(
+self.Current)local target if string.find(lower,'light',1,true)then local
+candidate=string.gsub(self.Current,'[Ll]ight',function(text)if text=='Light'then
+return'Dark'end return'dark'end)if self.Themes[candidate]then target=candidate
+end else local candidate=string.gsub(self.Current,'[Dd]ark',function(text)if
+text=='Dark'then return'Light'end return'light'end)if self.Themes[candidate]then
+target=candidate end end if not target then target=string.find(lower,'light',1,
+true)and'macOS Dark'or'macOS Light'end return self:SetTheme(target)end function
+Theme:GetThemes()return table.clone(self.Order)end function Theme:GetAccents()
+return table.clone(self.AccentOrder)end return Theme end function __FLINT_BUNDLE
+.j()local v=__FLINT_BUNDLE.cache.j if not v then v={c=__modImpl()}__FLINT_BUNDLE
+.cache.j=v end return v.c end end do local function __modImpl()local Services=
+__FLINT_BUNDLE.c()local Anim={}function Anim.Tween(instance,duration,properties,
+style,direction)if not instance then return nil end duration=duration or 0.2
+style=style or Enum.EasingStyle.Quad direction=direction or Enum.EasingDirection
+.Out local ok,tween=pcall(function()local tweenInfo=TweenInfo.new(duration,style
+,direction)local created=Services.TweenService:Create(instance,tweenInfo,
+properties)created:Play()return created end)if ok then return tween end pcall(
+function()for property,value in properties do instance[property]=value end end)
+return nil end function Anim.Set(instance,properties)if not instance then return
+end for property,value in properties do pcall(function()instance[property]=value
+end)end end function Anim.Scale(scaleObject,target,duration,style,direction)if
+not scaleObject then return nil end return Anim.Tween(scaleObject,duration or
+0.2,{Scale=target},style or Enum.EasingStyle.Quint,direction or Enum.
+EasingDirection.Out)end return Anim end function __FLINT_BUNDLE.k()local v=
+__FLINT_BUNDLE.cache.k if not v then v={c=__modImpl()}__FLINT_BUNDLE.cache.k=v
+end return v.c end end do local function __modImpl()local Fonts=__FLINT_BUNDLE.
+b()local Icons=__FLINT_BUNDLE.g()local Theme=__FLINT_BUNDLE.j()local Icon={}
+local function MakeImage(parent)local image=Instance.new('ImageLabel')image.Name
+='Glyph'image.BackgroundTransparency=1 image.BorderSizePixel=0 image.Size=UDim2.
+fromScale(1,1)image.Position=UDim2.fromScale(0,0)image.ScaleType=Enum.ScaleType.
+Fit image.Parent=parent return image end local function MakeFallback(parent,
+glyph,colorSpec)local label=Instance.new('TextLabel')label.Name='Fallback'label.
 BackgroundTransparency=1 label.BorderSizePixel=0 label.Size=UDim2.fromScale(1,1)
 label.Position=UDim2.fromScale(0,0)label.Text=glyph label.FontFace=Fonts.Get(
 'SemiBold')label.TextScaled=true label.TextXAlignment=Enum.TextXAlignment.Center
@@ -602,74 +610,75 @@ handle end function handle.Set(_,icon,color)handle.Icon=icon if color~=nil then
 handle.Color=color end handle.Render()return handle end function handle.Destroy(
 )if not handle.Alive then return end handle.Alive=false if handle.
 _ReadyConnection then handle._ReadyConnection:Disconnect()handle.
-_ReadyConnection=nil end Clear()if frame.Parent then frame:Destroy()end end
-handle.Render()if not Icons.Loaded then handle._ReadyConnection=Icons.Ready:
-Connect(function()if handle.Alive then handle.Render()end end)end return handle
-end return Icon end function __FLINT_BUNDLE.l()local v=__FLINT_BUNDLE.cache.l if
-not v then v={c=__modImpl()}__FLINT_BUNDLE.cache.l=v end return v.c end end do
-local function __modImpl()local Anim=__FLINT_BUNDLE.k()local Capabilities=
-__FLINT_BUNDLE.a()local Fonts=__FLINT_BUNDLE.b()local Haptic=__FLINT_BUNDLE.d()
-local Icon=__FLINT_BUNDLE.l()local Theme=__FLINT_BUNDLE.j()local Util=
-__FLINT_BUNDLE.h()local Primitives={}function Primitives.Create(className,
-properties,children)local object=Instance.new(className)local parent=nil if
-properties then for key,value in properties do if key=='Parent'then parent=value
-else pcall(function()object[key]=value end)end end end if children then for _,
-child in children do if child then child.Parent=object end end end if parent
-then object.Parent=parent end return object end function Primitives.Corner(
-instance,radius)local corner=Instance.new('UICorner')corner.CornerRadius=UDim.
-new(0,radius or 0)corner.Parent=instance return corner end function Primitives.
-Stroke(instance,token,thickness,extra,applyMode)local stroke=Instance.new(
-'UIStroke')stroke.ApplyStrokeMode=applyMode or Enum.ApplyStrokeMode.Border
-stroke.Thickness=thickness or 1 pcall(function()stroke.LineJoinMode=Enum.
-LineJoinMode.Round end)stroke.Parent=instance Theme:Bind(stroke,'Color',token or
-'CardBorder',extra or 0)return stroke end function Primitives.Gradient(instance,
-first,second,rotation,extra,transparencyRamp)local gradient=Instance.new(
-'UIGradient')gradient.Parent=instance Theme:BindGradient(gradient,first or
-'Accent',second or'Accent2',rotation or 90,extra or 0,transparencyRamp)return
-gradient end function Primitives.Shade(instance,topTransparency,
-bottomTransparency,rotation)local gradient=Instance.new('UIGradient')gradient.
-Color=ColorSequence.new(Color3.new(1,1,1))gradient.Transparency=NumberSequence.
-new({NumberSequenceKeypoint.new(0,topTransparency or 0),NumberSequenceKeypoint.
-new(1,bottomTransparency or 0)})gradient.Rotation=rotation or 90 gradient.Parent
-=instance return gradient end function Primitives.AddBlurLayer(parent,radius,
-strength,zIndex)if not Capabilities.UIBlur then return nil,nil end local layer=
-Instance.new('Frame')layer.Name='BlurLayer'layer.BackgroundTransparency=1 layer.
-BorderSizePixel=0 layer.Size=UDim2.fromScale(1,1)layer.Position=UDim2.fromScale(
-0,0)layer.Active=false layer.ZIndex=zIndex or parent.ZIndex layer.Parent=parent
-Primitives.Corner(layer,radius or 0)local ok,blur=pcall(Instance.new,'UIBlur')if
-not ok or not blur then layer:Destroy()return nil,nil end pcall(function()blur.
-Strength=strength or'Medium'blur.Color=Color3.new(1,1,1)blur.Transparency=0 blur
-.Parent=layer end)return layer,blur end function Primitives.Shadow(instance,
-token,blur,offsetY,spreadX,spreadY,transparency)if not Capabilities.UIShadow
-then return nil end local ok,shadow=pcall(Instance.new,'UIShadow')if not ok or
-not shadow then return nil end local configured=pcall(function()shadow.
-BlurRadius=UDim.new(0,blur or 32)shadow.Offset=UDim.new(0,0,0,offsetY or 14)
-shadow.Spread=UDim.new(0,spreadX or 0,0,spreadY or 0)shadow.ZIndex=-1 shadow.
-Parent=instance end)if not configured then pcall(shadow.Destroy,shadow)return
-nil end Theme:Bind(shadow,'Color',token or'Shadow',transparency or 0)return
-shadow end function Primitives.AddSheen(frame,radius,topTransparency,zIndex)
-local sheen=Instance.new('Frame')sheen.Name='Sheen'sheen.BackgroundColor3=Color3
-.new(1,1,1)sheen.BackgroundTransparency=0 sheen.BorderSizePixel=0 sheen.Size=
-UDim2.new(1,0,0.46,0)sheen.Position=UDim2.fromScale(0,0)sheen.Active=false sheen
-.ZIndex=zIndex or(frame.ZIndex+1)sheen.Parent=frame Primitives.Corner(sheen,
-radius or 0)local gradient=Instance.new('UIGradient')gradient.Color=
-ColorSequence.new(Color3.new(1,1,1))gradient.Transparency=NumberSequence.new({
-NumberSequenceKeypoint.new(0,topTransparency or 0.88),NumberSequenceKeypoint.
-new(1,1)})gradient.Rotation=90 gradient.Parent=sheen return sheen end function
-Primitives.GlassPanel(options)options=options or{}local radius=options.Radius or
-20 local frame=Primitives.Create(options.ClassName or'Frame',{Name=options.Name
-or'Glass',Size=options.Size or UDim2.fromScale(1,1),Position=options.Position,
-AnchorPoint=options.AnchorPoint,AutomaticSize=options.AutomaticSize,
-BackgroundColor3=Color3.new(1,1,1),BackgroundTransparency=1,BorderSizePixel=0,
-ClipsDescendants=options.ClipsDescendants==true,Visible=options.Visible,ZIndex=
-options.ZIndex or 1,LayoutOrder=options.LayoutOrder,Active=options.Active==true}
-)Primitives.Corner(frame,radius)Theme:Bind(frame,'BackgroundColor3',options.Fill
-or'Panel')local stroke=Primitives.Stroke(frame,options.Stroke or'CardBorder',
-options.StrokeThickness or 1,options.StrokeExtra or 0)if options.GradientTop and
-options.GradientBottom then Primitives.Gradient(frame,options.GradientTop,
-options.GradientBottom,options.GradientRotation or 115)end local layers={Frame=
-frame,Stroke=stroke,Blur=nil,BlurObject=nil,Sheen=nil,Shadow=nil}if options.Blur
-~=false then layers.Blur,layers.BlurObject=Primitives.AddBlurLayer(frame,radius,
+_ReadyConnection=nil end Clear()if frame.Parent then frame:Destroy()end end if
+options.Parent then frame.Parent=options.Parent end handle.Render()if not Icons.
+Loaded then handle._ReadyConnection=Icons.Ready:Connect(function()if handle.
+Alive then handle.Render()end end)end return handle end return Icon end function
+__FLINT_BUNDLE.l()local v=__FLINT_BUNDLE.cache.l if not v then v={c=__modImpl()}
+__FLINT_BUNDLE.cache.l=v end return v.c end end do local function __modImpl()
+local Anim=__FLINT_BUNDLE.k()local Capabilities=__FLINT_BUNDLE.a()local Fonts=
+__FLINT_BUNDLE.b()local Haptic=__FLINT_BUNDLE.d()local Icon=__FLINT_BUNDLE.l()
+local Theme=__FLINT_BUNDLE.j()local Util=__FLINT_BUNDLE.h()local Primitives={}
+function Primitives.Create(className,properties,children)local object=Instance.
+new(className)local parent=nil if properties then for key,value in properties do
+if key=='Parent'then parent=value else pcall(function()object[key]=value end)end
+end end if children then for _,child in children do if child then child.Parent=
+object end end end if parent then object.Parent=parent end return object end
+function Primitives.Corner(instance,radius)local corner=Instance.new('UICorner')
+corner.CornerRadius=UDim.new(0,radius or 0)corner.Parent=instance return corner
+end function Primitives.Stroke(instance,token,thickness,extra,applyMode)local
+stroke=Instance.new('UIStroke')stroke.ApplyStrokeMode=applyMode or Enum.
+ApplyStrokeMode.Border stroke.Thickness=thickness or 1 pcall(function()stroke.
+LineJoinMode=Enum.LineJoinMode.Round end)stroke.Parent=instance Theme:Bind(
+stroke,'Color',token or'CardBorder',extra or 0)return stroke end function
+Primitives.Gradient(instance,first,second,rotation,extra,transparencyRamp)local
+gradient=Instance.new('UIGradient')gradient.Parent=instance Theme:BindGradient(
+gradient,first or'Accent',second or'Accent2',rotation or 90,extra or 0,
+transparencyRamp)return gradient end function Primitives.Shade(instance,
+topTransparency,bottomTransparency,rotation)local gradient=Instance.new(
+'UIGradient')gradient.Color=ColorSequence.new(Color3.new(1,1,1))gradient.
+Transparency=NumberSequence.new({NumberSequenceKeypoint.new(0,topTransparency or
+0),NumberSequenceKeypoint.new(1,bottomTransparency or 0)})gradient.Rotation=
+rotation or 90 gradient.Parent=instance return gradient end function Primitives.
+AddBlurLayer(parent,radius,strength,zIndex)if not Capabilities.UIBlur then
+return nil,nil end local layer=Instance.new('Frame')layer.Name='BlurLayer'layer.
+BackgroundTransparency=1 layer.BorderSizePixel=0 layer.Size=UDim2.fromScale(1,1)
+layer.Position=UDim2.fromScale(0,0)layer.Active=false layer.ZIndex=zIndex or
+parent.ZIndex layer.Parent=parent Primitives.Corner(layer,radius or 0)local ok,
+blur=pcall(Instance.new,'UIBlur')if not ok or not blur then layer:Destroy()
+return nil,nil end pcall(function()blur.Strength=strength or'Medium'blur.Color=
+Color3.new(1,1,1)blur.Transparency=0 blur.Parent=layer end)return layer,blur end
+function Primitives.Shadow(instance,token,blur,offsetY,spreadX,spreadY,
+transparency)if not Capabilities.UIShadow then return nil end local ok,shadow=
+pcall(Instance.new,'UIShadow')if not ok or not shadow then return nil end local
+configured=pcall(function()shadow.BlurRadius=UDim.new(0,blur or 32)shadow.Offset
+=UDim.new(0,0,0,offsetY or 14)shadow.Spread=UDim.new(0,spreadX or 0,0,spreadY or
+0)shadow.ZIndex=-1 shadow.Parent=instance end)if not configured then pcall(
+shadow.Destroy,shadow)return nil end Theme:Bind(shadow,'Color',token or'Shadow',
+transparency or 0)return shadow end function Primitives.AddSheen(frame,radius,
+topTransparency,zIndex)local sheen=Instance.new('Frame')sheen.Name='Sheen'sheen.
+BackgroundColor3=Color3.new(1,1,1)sheen.BackgroundTransparency=0 sheen.
+BorderSizePixel=0 sheen.Size=UDim2.new(1,0,0.46,0)sheen.Position=UDim2.
+fromScale(0,0)sheen.Active=false sheen.ZIndex=zIndex or(frame.ZIndex+1)sheen.
+Parent=frame Primitives.Corner(sheen,radius or 0)local gradient=Instance.new(
+'UIGradient')gradient.Color=ColorSequence.new(Color3.new(1,1,1))gradient.
+Transparency=NumberSequence.new({NumberSequenceKeypoint.new(0,topTransparency or
+0.88),NumberSequenceKeypoint.new(1,1)})gradient.Rotation=90 gradient.Parent=
+sheen return sheen end function Primitives.GlassPanel(options)options=options or
+{}local radius=options.Radius or 20 local frame=Primitives.Create(options.
+ClassName or'Frame',{Name=options.Name or'Glass',Size=options.Size or UDim2.
+fromScale(1,1),Position=options.Position,AnchorPoint=options.AnchorPoint,
+AutomaticSize=options.AutomaticSize,BackgroundColor3=Color3.new(1,1,1),
+BackgroundTransparency=1,BorderSizePixel=0,ClipsDescendants=options.
+ClipsDescendants==true,Visible=options.Visible,ZIndex=options.ZIndex or 1,
+LayoutOrder=options.LayoutOrder,Active=options.Active==true})Primitives.Corner(
+frame,radius)Theme:Bind(frame,'BackgroundColor3',options.Fill or'Panel')local
+stroke=Primitives.Stroke(frame,options.Stroke or'CardBorder',options.
+StrokeThickness or 1,options.StrokeExtra or 0)if options.GradientTop and options
+.GradientBottom then Primitives.Gradient(frame,options.GradientTop,options.
+GradientBottom,options.GradientRotation or 115)end local layers={Frame=frame,
+Stroke=stroke,Blur=nil,BlurObject=nil,Sheen=nil,Shadow=nil}if options.Blur~=
+false then layers.Blur,layers.BlurObject=Primitives.AddBlurLayer(frame,radius,
 options.BlurStrength or'Medium',frame.ZIndex)end if options.Sheen~=false then
 layers.Sheen=Primitives.AddSheen(frame,radius,options.SheenTop or 0.9,frame.
 ZIndex+1)end if options.Shadow~=false then layers.Shadow=Primitives.Shadow(frame
@@ -711,8 +720,8 @@ HorizontalAlignment.Left,VerticalAlignment=Enum.VerticalAlignment.Center,Padding
 options.IconBadgeSize or 34),BackgroundColor3=Color3.new(1,1,1),
 BackgroundTransparency=1,BorderSizePixel=0,LayoutOrder=1,ZIndex=2})Primitives.
 Corner(badge,10)Theme:Bind(badge,'BackgroundColor3',options.IconBackground or
-'AccentSoft')local iconHandle=Icon.Create({Parent=badge,Icon=options.Icon,Size=
-options.IconSize or 18,Color=options.IconColor or'Accent',Name='Icon'})
+'AccentSoft',0.04)local iconHandle=Icon.Create({Parent=badge,Icon=options.Icon,
+Size=options.IconSize or 18,Color=options.IconColor or'Accent',Name='Icon'})
 iconHandle.Instance.AnchorPoint=Vector2.new(0.5,0.5)iconHandle.Instance.Position
 =UDim2.fromScale(0.5,0.5)iconHandle.Instance.ZIndex=3 result.Icon=iconHandle
 result.IconBadge=badge iconWidth=options.IconBadgeSize or 34 end local gapCount=
@@ -981,138 +990,133 @@ fromScale(1,1),BackgroundTransparency=1,BorderSizePixel=0,Active=false,ZIndex=2}
 )local ok,blur=pcall(Instance.new,'UIBlur')if ok and blur then local configured=
 pcall(function()blur.Strength='Heavy'blur.Color=Color3.new(1,1,1)blur.
 Transparency=1 blur.Parent=blurLayer end)if configured then blurObject=blur end
-end end self.BlurObject=blurObject local blobSpecs={{token='AmbientA',size=460,
-from=UDim2.new(-0.12,0,-0.28,0),to=UDim2.new(0.04,0,-0.1,0),time=11},{token=
-'AmbientB',size=520,from=UDim2.new(0.62,0,-0.34,0),to=UDim2.new(0.48,0,-0.16,0),
-time=14},{token='AmbientC',size=380,from=UDim2.new(0.28,0,0.62,0),to=UDim2.new(
-0.42,0,0.44,0),time=12}}self._BlobTweens={}if not props.ReducedMotion then for
-index,spec in blobSpecs do local blob=Primitives.Create('Frame',{Name='Ambient'
-..tostring(index),Parent=backdrop,Position=spec.from,Size=UDim2.fromOffset(spec.
-size,spec.size),BackgroundColor3=Color3.new(1,1,1),BackgroundTransparency=0.5,
-BorderSizePixel=0,Active=false,ZIndex=1})Primitives.Corner(blob,999)Theme:Bind(
-blob,'BackgroundColor3',spec.token)local ok,tween=pcall(function()local info=
-TweenInfo.new(spec.time,Enum.EasingStyle.Sine,Enum.EasingDirection.InOut,-1,true
-)local created=Services.TweenService:Create(blob,info,{Position=spec.to})created
-:Play()return created end)if ok then self._BlobTweens[#self._BlobTweens+1]=tween
-end end end local card=Primitives.Create('Frame',{Name='Card',Parent=backdrop,
-AnchorPoint=Vector2.new(0.5,0.5),Position=UDim2.fromScale(0.5,0.5),Size=UDim2.
-fromOffset(cardWidth,0),AutomaticSize=Enum.AutomaticSize.Y,BackgroundColor3=
-Color3.new(1,1,1),BackgroundTransparency=0,BorderSizePixel=0,ClipsDescendants=
-false,Active=true,ZIndex=5})Primitives.Corner(card,26)Theme:Bind(card,
-'BackgroundColor3','Panel')Primitives.Gradient(card,'PanelTop','PanelBottom',120
-)Primitives.Stroke(card,'CardBorder',1,0)Primitives.AddBlurLayer(card,26,'Heavy'
-,5)Primitives.AddSheen(card,26,0.9,6)Primitives.Shadow(card,'Shadow',58,22,-16,-
-14,0.12)local cardScale=Primitives.Create('UIScale',{Parent=card,Scale=0.92})
-local content=Primitives.Create('Frame',{Name='Content',Parent=card,Size=UDim2.
-new(1,0,0,0),AutomaticSize=Enum.AutomaticSize.Y,BackgroundTransparency=1,
-BorderSizePixel=0,ZIndex=8})Primitives.Create('UIPadding',{Parent=content,
-PaddingTop=UDim.new(0,26),PaddingBottom=UDim.new(0,22),PaddingLeft=UDim.new(0,26
-),PaddingRight=UDim.new(0,26)})Primitives.Create('UIListLayout',{Parent=content,
-FillDirection=Enum.FillDirection.Vertical,SortOrder=Enum.SortOrder.LayoutOrder,
-HorizontalAlignment=Enum.HorizontalAlignment.Left,Padding=UDim.new(0,14)})self.
-Card=card self.CardScale=cardScale self.Content=content local topbar=Primitives.
-Create('Frame',{Name='Topbar',Parent=content,Size=UDim2.new(1,0,0,0),
-AutomaticSize=Enum.AutomaticSize.Y,BackgroundTransparency=1,BorderSizePixel=0,
-LayoutOrder=1,ZIndex=9})Primitives.Create('UIListLayout',{Parent=topbar,
-FillDirection=Enum.FillDirection.Horizontal,SortOrder=Enum.SortOrder.LayoutOrder
-,VerticalAlignment=Enum.VerticalAlignment.Top,HorizontalAlignment=Enum.
-HorizontalAlignment.Left,Padding=UDim.new(0,12)})local badge=Primitives.Create(
-'Frame',{Name='IconBadge',Parent=topbar,Size=UDim2.fromOffset(52,52),
-BackgroundColor3=Color3.new(1,1,1),BackgroundTransparency=0,BorderSizePixel=0,
-LayoutOrder=1,ZIndex=10})Primitives.Corner(badge,16)Theme:Bind(badge,
-'BackgroundColor3','AccentSoft')Primitives.Stroke(badge,'AccentBorder',1,0.4)
-local badgeIcon=Icon.Create({Parent=badge,Icon=self.Icon,Size=26,Color=self.
-IconColor})badgeIcon.Instance.AnchorPoint=Vector2.new(0.5,0.5)badgeIcon.Instance
-.Position=UDim2.fromScale(0.5,0.5)badgeIcon.Instance.ZIndex=11 local titleBlock=
-Primitives.Create('Frame',{Name='TitleBlock',Parent=topbar,Size=Capabilities.
-UIFlexItem and UDim2.new(0,0,0,0)or UDim2.new(1,-130,0,0),AutomaticSize=Enum.
-AutomaticSize.Y,BackgroundTransparency=1,BorderSizePixel=0,LayoutOrder=2,ZIndex=
-10})if Capabilities.UIFlexItem then Primitives.Create('UIFlexItem',{Parent=
-titleBlock,FlexMode=Enum.UIFlexMode.Fill})end Primitives.Create('UIListLayout',{
-Parent=titleBlock,FillDirection=Enum.FillDirection.Vertical,SortOrder=Enum.
-SortOrder.LayoutOrder,HorizontalAlignment=Enum.HorizontalAlignment.Left,
-VerticalAlignment=Enum.VerticalAlignment.Center,Padding=UDim.new(0,2)})local
-titleLabel=Primitives.Create('TextLabel',{Name='Title',Parent=titleBlock,
+end end self.BlurObject=blurObject local function AddBackdropGlow(name,token,
+rotation,keypoints)local glow=Primitives.Create('Frame',{Name=name,Parent=
+backdrop,Size=UDim2.fromScale(1,1),BackgroundColor3=Color3.new(1,1,1),
+BackgroundTransparency=0,BorderSizePixel=0,Active=false,ZIndex=1})local gradient
+=Primitives.Create('UIGradient',{Parent=glow})Theme:BindGlow(gradient,token,
+rotation,keypoints)return glow end self._BlobTweens={}AddBackdropGlow(
+'GlowAccent','Accent',30,{{0,0.78},{0.48,0.94},{1,1}})AddBackdropGlow(
+'GlowAccent2','Accent2',210,{{0,0.86},{0.42,0.96},{1,1}})local card=Primitives.
+Create('Frame',{Name='Card',Parent=backdrop,AnchorPoint=Vector2.new(0.5,0.5),
+Position=UDim2.fromScale(0.5,0.5),Size=UDim2.fromOffset(cardWidth,0),
+AutomaticSize=Enum.AutomaticSize.Y,BackgroundColor3=Color3.new(1,1,1),
+BackgroundTransparency=0,BorderSizePixel=0,ClipsDescendants=false,Active=true,
+ZIndex=5})Primitives.Corner(card,26)Theme:Bind(card,'BackgroundColor3','Panel')
+Primitives.Gradient(card,'PanelTop','PanelBottom',120)Primitives.Stroke(card,
+'CardBorder',1,0)Primitives.AddBlurLayer(card,26,'Heavy',5)Primitives.AddSheen(
+card,26,0.9,6)Primitives.Shadow(card,'Shadow',58,22,-16,-14,0.12)local cardScale
+=Primitives.Create('UIScale',{Parent=card,Scale=0.92})local content=Primitives.
+Create('Frame',{Name='Content',Parent=card,Size=UDim2.new(1,0,0,0),AutomaticSize
+=Enum.AutomaticSize.Y,BackgroundTransparency=1,BorderSizePixel=0,ZIndex=8})
+Primitives.Create('UIPadding',{Parent=content,PaddingTop=UDim.new(0,26),
+PaddingBottom=UDim.new(0,22),PaddingLeft=UDim.new(0,26),PaddingRight=UDim.new(0,
+26)})Primitives.Create('UIListLayout',{Parent=content,FillDirection=Enum.
+FillDirection.Vertical,SortOrder=Enum.SortOrder.LayoutOrder,HorizontalAlignment=
+Enum.HorizontalAlignment.Left,Padding=UDim.new(0,14)})self.Card=card self.
+CardScale=cardScale self.Content=content local topbar=Primitives.Create('Frame',
+{Name='Topbar',Parent=content,Size=UDim2.new(1,0,0,0),AutomaticSize=Enum.
+AutomaticSize.Y,BackgroundTransparency=1,BorderSizePixel=0,LayoutOrder=1,ZIndex=
+9})Primitives.Create('UIListLayout',{Parent=topbar,FillDirection=Enum.
+FillDirection.Horizontal,SortOrder=Enum.SortOrder.LayoutOrder,VerticalAlignment=
+Enum.VerticalAlignment.Top,HorizontalAlignment=Enum.HorizontalAlignment.Left,
+Padding=UDim.new(0,12)})local badge=Primitives.Create('Frame',{Name='IconBadge',
+Parent=topbar,Size=UDim2.fromOffset(52,52),BackgroundColor3=Color3.new(1,1,1),
+BackgroundTransparency=0,BorderSizePixel=0,LayoutOrder=1,ZIndex=10})Primitives.
+Corner(badge,16)Theme:Bind(badge,'BackgroundColor3','AccentSoft')Primitives.
+Stroke(badge,'AccentBorder',1,0.4)local badgeIcon=Icon.Create({Parent=badge,Icon
+=self.Icon,Size=26,Color=self.IconColor})badgeIcon.Instance.AnchorPoint=Vector2.
+new(0.5,0.5)badgeIcon.Instance.Position=UDim2.fromScale(0.5,0.5)badgeIcon.
+Instance.ZIndex=11 local titleBlock=Primitives.Create('Frame',{Name='TitleBlock'
+,Parent=topbar,Size=Capabilities.UIFlexItem and UDim2.new(0,0,0,0)or UDim2.new(1
+,-130,0,0),AutomaticSize=Enum.AutomaticSize.Y,BackgroundTransparency=1,
+BorderSizePixel=0,LayoutOrder=2,ZIndex=10})if Capabilities.UIFlexItem then
+Primitives.Create('UIFlexItem',{Parent=titleBlock,FlexMode=Enum.UIFlexMode.Fill}
+)end Primitives.Create('UIListLayout',{Parent=titleBlock,FillDirection=Enum.
+FillDirection.Vertical,SortOrder=Enum.SortOrder.LayoutOrder,HorizontalAlignment=
+Enum.HorizontalAlignment.Left,VerticalAlignment=Enum.VerticalAlignment.Center,
+Padding=UDim.new(0,2)})local titleLabel=Primitives.Create('TextLabel',{Name=
+'Title',Parent=titleBlock,BackgroundTransparency=1,BorderSizePixel=0,Size=UDim2.
+new(1,0,0,0),AutomaticSize=Enum.AutomaticSize.Y,Text=tostring(self.Title),
+TextSize=22,FontFace=Fonts.Get('Bold'),TextColor3=Color3.new(1,1,1),
+TextXAlignment=Enum.TextXAlignment.Left,TextWrapped=true,LayoutOrder=1,ZIndex=10
+})Theme:Bind(titleLabel,'TextColor3','Text')if self.Author and self.Author~=''
+then local authorLabel=Primitives.Create('TextLabel',{Name='Author',Parent=
+titleBlock,BackgroundTransparency=1,BorderSizePixel=0,Size=UDim2.new(1,0,0,0),
+AutomaticSize=Enum.AutomaticSize.Y,Text=tostring(self.Author),TextSize=12,
+FontFace=Fonts.Get('Medium'),TextColor3=Color3.new(1,1,1),TextXAlignment=Enum.
+TextXAlignment.Left,TextWrapped=true,LayoutOrder=2,ZIndex=10})Theme:Bind(
+authorLabel,'TextColor3','TextMuted')end if props.CanClose~=false then local
+closeButton=Primitives.IconButton({Parent=topbar,Icon='lucide:x',Size=28,
+IconSize=14,Fill='White',FillExtra=1,Stroke='White',StrokeExtra=1,Color=
+'TextMuted',HoverFill='CardHover',HoverStroke='CardBorderHover',HoverColor=
+'Text',LayoutOrder=3,ZIndex=10,Name='Close',OnClick=function()self:Close()end})
+self.CloseButton=closeButton end local thumbnail=props.Thumbnail local
+thumbnailImage=nil if typeof(thumbnail)=='string'then thumbnailImage=thumbnail
+elseif typeof(thumbnail)=='table'and thumbnail.Enabled~=false and thumbnail.
+Image then thumbnailImage=thumbnail.Image end if thumbnailImage then local
+thumbFrame=Primitives.Create('Frame',{Name='Thumbnail',Parent=content,Size=UDim2
+.new(1,0,0,(typeof(thumbnail)=='table'and thumbnail.Height)or 140),
+BackgroundColor3=Color3.new(1,1,1),BackgroundTransparency=1,BorderSizePixel=0,
+ClipsDescendants=true,LayoutOrder=2,ZIndex=9})Primitives.Corner(thumbFrame,16)
+local image=Primitives.Create('ImageLabel',{Name='Image',Parent=thumbFrame,Size=
+UDim2.fromScale(1,1),BackgroundTransparency=1,BorderSizePixel=0,Image=
+thumbnailImage,ScaleType=Enum.ScaleType.Crop,ZIndex=10})Primitives.Corner(image,
+16)Primitives.Stroke(thumbFrame,'CardBorder',1,0)end if self.Body and self.Body
+~=''then local bodyLabel=Primitives.Create('TextLabel',{Name='Body',Parent=
+content,BackgroundTransparency=1,BorderSizePixel=0,Size=UDim2.new(1,0,0,0),
+AutomaticSize=Enum.AutomaticSize.Y,Text=tostring(self.Body),TextSize=13,FontFace
+=Fonts.Get('Regular'),TextColor3=Color3.new(1,1,1),TextXAlignment=Enum.
+TextXAlignment.Left,TextWrapped=true,LayoutOrder=3,ZIndex=9})Theme:Bind(
+bodyLabel,'TextColor3','TextSecondary')end local field=Primitives.Create('Frame'
+,{Name='KeyField',Parent=content,Size=UDim2.new(1,0,0,50),BackgroundColor3=
+Color3.new(1,1,1),BackgroundTransparency=0,BorderSizePixel=0,LayoutOrder=4,
+ZIndex=9})Primitives.Corner(field,14)Theme:Bind(field,'BackgroundColor3','Field'
+)local fieldStroke=Primitives.Stroke(field,'FieldBorder',1,0)local fieldIcon=
+Icon.Create({Parent=field,Icon='lucide:key-round',Size=18,Color='TextMuted'})
+fieldIcon.Instance.AnchorPoint=Vector2.new(0,0.5)fieldIcon.Instance.Position=
+UDim2.new(0,14,0.5,0)fieldIcon.Instance.ZIndex=10 local keyBox=Primitives.
+Create('TextBox',{Name='KeyBox',Parent=field,Size=UDim2.new(1,-56,1,0),Position=
+UDim2.new(0,42,0.5,0),AnchorPoint=Vector2.new(0,0.5),BackgroundTransparency=1,
+BorderSizePixel=0,Text='',PlaceholderText=self.Placeholder,PlaceholderColor3=
+Color3.new(1,1,1),TextColor3=Color3.new(1,1,1),TextSize=15,FontFace=Fonts.Get(
+'Medium'),TextXAlignment=Enum.TextXAlignment.Left,TextYAlignment=Enum.
+TextYAlignment.Center,ClearTextOnFocus=false,ZIndex=10})Theme:Bind(keyBox,
+'TextColor3','Text')Theme:Bind(keyBox,'PlaceholderColor3','Placeholder')self.
+Field=field self.FieldStroke=fieldStroke self.KeyBox=keyBox local status=
+Primitives.Create('TextLabel',{Name='Status',Parent=content,
 BackgroundTransparency=1,BorderSizePixel=0,Size=UDim2.new(1,0,0,0),AutomaticSize
-=Enum.AutomaticSize.Y,Text=tostring(self.Title),TextSize=22,FontFace=Fonts.Get(
-'Bold'),TextColor3=Color3.new(1,1,1),TextXAlignment=Enum.TextXAlignment.Left,
-TextWrapped=true,LayoutOrder=1,ZIndex=10})Theme:Bind(titleLabel,'TextColor3',
-'Text')if self.Author and self.Author~=''then local authorLabel=Primitives.
-Create('TextLabel',{Name='Author',Parent=titleBlock,BackgroundTransparency=1,
-BorderSizePixel=0,Size=UDim2.new(1,0,0,0),AutomaticSize=Enum.AutomaticSize.Y,
-Text=tostring(self.Author),TextSize=12,FontFace=Fonts.Get('Medium'),TextColor3=
-Color3.new(1,1,1),TextXAlignment=Enum.TextXAlignment.Left,TextWrapped=true,
-LayoutOrder=2,ZIndex=10})Theme:Bind(authorLabel,'TextColor3','TextMuted')end if
-props.CanClose~=false then local closeButton=Primitives.IconButton({Parent=
-topbar,Icon='lucide:x',Size=28,IconSize=14,Fill='White',FillExtra=1,Stroke=
-'White',StrokeExtra=1,Color='TextMuted',HoverFill='CardHover',HoverStroke=
-'CardBorderHover',HoverColor='Text',LayoutOrder=3,ZIndex=10,Name='Close',OnClick
-=function()self:Close()end})self.CloseButton=closeButton end local thumbnail=
-props.Thumbnail local thumbnailImage=nil if typeof(thumbnail)=='string'then
-thumbnailImage=thumbnail elseif typeof(thumbnail)=='table'and thumbnail.Enabled
-~=false and thumbnail.Image then thumbnailImage=thumbnail.Image end if
-thumbnailImage then local thumbFrame=Primitives.Create('Frame',{Name='Thumbnail'
-,Parent=content,Size=UDim2.new(1,0,0,(typeof(thumbnail)=='table'and thumbnail.
-Height)or 140),BackgroundColor3=Color3.new(1,1,1),BackgroundTransparency=1,
-BorderSizePixel=0,ClipsDescendants=true,LayoutOrder=2,ZIndex=9})Primitives.
-Corner(thumbFrame,16)local image=Primitives.Create('ImageLabel',{Name='Image',
-Parent=thumbFrame,Size=UDim2.fromScale(1,1),BackgroundTransparency=1,
-BorderSizePixel=0,Image=thumbnailImage,ScaleType=Enum.ScaleType.Crop,ZIndex=10})
-Primitives.Corner(image,16)Primitives.Stroke(thumbFrame,'CardBorder',1,0)end if
-self.Body and self.Body~=''then local bodyLabel=Primitives.Create('TextLabel',{
-Name='Body',Parent=content,BackgroundTransparency=1,BorderSizePixel=0,Size=UDim2
-.new(1,0,0,0),AutomaticSize=Enum.AutomaticSize.Y,Text=tostring(self.Body),
-TextSize=13,FontFace=Fonts.Get('Regular'),TextColor3=Color3.new(1,1,1),
-TextXAlignment=Enum.TextXAlignment.Left,TextWrapped=true,LayoutOrder=3,ZIndex=9}
-)Theme:Bind(bodyLabel,'TextColor3','TextSecondary')end local field=Primitives.
-Create('Frame',{Name='KeyField',Parent=content,Size=UDim2.new(1,0,0,50),
-BackgroundColor3=Color3.new(1,1,1),BackgroundTransparency=0,BorderSizePixel=0,
-LayoutOrder=4,ZIndex=9})Primitives.Corner(field,14)Theme:Bind(field,
-'BackgroundColor3','Field')local fieldStroke=Primitives.Stroke(field,
-'FieldBorder',1,0)local fieldIcon=Icon.Create({Parent=field,Icon=
-'lucide:key-round',Size=18,Color='TextMuted'})fieldIcon.Instance.AnchorPoint=
-Vector2.new(0,0.5)fieldIcon.Instance.Position=UDim2.new(0,14,0.5,0)fieldIcon.
-Instance.ZIndex=10 local keyBox=Primitives.Create('TextBox',{Name='KeyBox',
-Parent=field,Size=UDim2.new(1,-56,1,0),Position=UDim2.new(0,42,0.5,0),
-AnchorPoint=Vector2.new(0,0.5),BackgroundTransparency=1,BorderSizePixel=0,Text=
-'',PlaceholderText=self.Placeholder,PlaceholderColor3=Color3.new(1,1,1),
-TextColor3=Color3.new(1,1,1),TextSize=15,FontFace=Fonts.Get('Medium'),
-TextXAlignment=Enum.TextXAlignment.Left,TextYAlignment=Enum.TextYAlignment.
-Center,ClearTextOnFocus=false,ZIndex=10})Theme:Bind(keyBox,'TextColor3','Text')
-Theme:Bind(keyBox,'PlaceholderColor3','Placeholder')self.Field=field self.
-FieldStroke=fieldStroke self.KeyBox=keyBox local status=Primitives.Create(
-'TextLabel',{Name='Status',Parent=content,BackgroundTransparency=1,
-BorderSizePixel=0,Size=UDim2.new(1,0,0,0),AutomaticSize=Enum.AutomaticSize.Y,
-Text='',TextSize=12,FontFace=Fonts.Get('Medium'),TextColor3=Color3.new(1,1,1),
-TextXAlignment=Enum.TextXAlignment.Left,TextWrapped=true,Visible=false,
-LayoutOrder=5,ZIndex=9})self.Status=status local getKeyValue=self.GetKey local
-optionsRow=Primitives.Create('Frame',{Name='Options',Parent=content,Size=UDim2.
-new(1,0,0,30),BackgroundTransparency=1,BorderSizePixel=0,LayoutOrder=6,ZIndex=9}
-)local rememberHit=Primitives.Create('TextButton',{Name='Remember',Parent=
-optionsRow,AnchorPoint=Vector2.new(0,0.5),Position=UDim2.new(0,0,0.5,0),Size=
-UDim2.new(1,getKeyValue~=nil and-112 or 0,1,0),BackgroundTransparency=1,
-BorderSizePixel=0,Text='',AutoButtonColor=false,ZIndex=10})local rememberBox=
-Primitives.Create('Frame',{Name='Box',Parent=rememberHit,Size=UDim2.fromOffset(
-22,22),Position=UDim2.new(0,0,0.5,0),AnchorPoint=Vector2.new(0,0.5),
-BackgroundColor3=Color3.new(1,1,1),BackgroundTransparency=0,BorderSizePixel=0,
-ZIndex=11})Primitives.Corner(rememberBox,7)Primitives.Stroke(rememberBox,
-'SwitchBorder',1,0)local rememberCheck=Icon.Create({Parent=rememberBox,Icon=
-'lucide:check',Size=13,Color='TextOnAccent'})rememberCheck.Instance.AnchorPoint=
-Vector2.new(0.5,0.5)rememberCheck.Instance.Position=UDim2.fromScale(0.5,0.5)
-rememberCheck.Instance.ZIndex=12 local rememberLabel=Primitives.Create(
-'TextLabel',{Name='Label',Parent=rememberHit,BackgroundTransparency=1,
-BorderSizePixel=0,Size=UDim2.new(1,-30,1,0),Position=UDim2.new(0,30,0.5,0),
-AnchorPoint=Vector2.new(0,0.5),Text='Remember this key on this device',TextSize=
-12,FontFace=Fonts.Get('Medium'),TextColor3=Color3.new(1,1,1),TextXAlignment=Enum
-.TextXAlignment.Left,TextYAlignment=Enum.TextYAlignment.Center,TextTruncate=Enum
-.TextTruncate.AtEnd,ZIndex=11})Theme:Bind(rememberLabel,'TextColor3',
-'TextSecondary')self.RememberBox=rememberBox self.RememberCheck=rememberCheck
-self.RememberHit=rememberHit local getKeyButton=nil if getKeyValue~=nil then
-getKeyButton=Primitives.Button({Parent=optionsRow,Title=props.GetKeyTitle or
-'Get Key',Icon='lucide:external-link',Style='Ghost',Height=28,IconSize=14,
-TextSize=12,Radius=9,PaddingX=8,OnClick=function()local value=getKeyValue if
-typeof(value)=='function'then local ok,result=pcall(value)value=ok and result or
-nil end if typeof(value)~='string'or value==''then self:_SetStatus(
+=Enum.AutomaticSize.Y,Text='',TextSize=12,FontFace=Fonts.Get('Medium'),
+TextColor3=Color3.new(1,1,1),TextXAlignment=Enum.TextXAlignment.Left,TextWrapped
+=true,Visible=false,LayoutOrder=5,ZIndex=9})self.Status=status local getKeyValue
+=self.GetKey local optionsRow=Primitives.Create('Frame',{Name='Options',Parent=
+content,Size=UDim2.new(1,0,0,30),BackgroundTransparency=1,BorderSizePixel=0,
+LayoutOrder=6,ZIndex=9})local rememberHit=Primitives.Create('TextButton',{Name=
+'Remember',Parent=optionsRow,AnchorPoint=Vector2.new(0,0.5),Position=UDim2.new(0
+,0,0.5,0),Size=UDim2.new(1,getKeyValue~=nil and-112 or 0,1,0),
+BackgroundTransparency=1,BorderSizePixel=0,Text='',AutoButtonColor=false,ZIndex=
+10})local rememberBox=Primitives.Create('Frame',{Name='Box',Parent=rememberHit,
+Size=UDim2.fromOffset(22,22),Position=UDim2.new(0,0,0.5,0),AnchorPoint=Vector2.
+new(0,0.5),BackgroundColor3=Color3.new(1,1,1),BackgroundTransparency=0,
+BorderSizePixel=0,ZIndex=11})Primitives.Corner(rememberBox,7)Primitives.Stroke(
+rememberBox,'SwitchBorder',1,0)local rememberCheck=Icon.Create({Parent=
+rememberBox,Icon='lucide:check',Size=13,Color='TextOnAccent'})rememberCheck.
+Instance.AnchorPoint=Vector2.new(0.5,0.5)rememberCheck.Instance.Position=UDim2.
+fromScale(0.5,0.5)rememberCheck.Instance.ZIndex=12 local rememberLabel=
+Primitives.Create('TextLabel',{Name='Label',Parent=rememberHit,
+BackgroundTransparency=1,BorderSizePixel=0,Size=UDim2.new(1,-30,1,0),Position=
+UDim2.new(0,30,0.5,0),AnchorPoint=Vector2.new(0,0.5),Text=
+'Remember this key on this device',TextSize=12,FontFace=Fonts.Get('Medium'),
+TextColor3=Color3.new(1,1,1),TextXAlignment=Enum.TextXAlignment.Left,
+TextYAlignment=Enum.TextYAlignment.Center,TextTruncate=Enum.TextTruncate.AtEnd,
+ZIndex=11})Theme:Bind(rememberLabel,'TextColor3','TextSecondary')self.
+RememberBox=rememberBox self.RememberCheck=rememberCheck self.RememberHit=
+rememberHit local getKeyButton=nil if getKeyValue~=nil then getKeyButton=
+Primitives.Button({Parent=optionsRow,Title=props.GetKeyTitle or'Get Key',Icon=
+'lucide:external-link',Style='Ghost',Height=28,IconSize=14,TextSize=12,Radius=9,
+PaddingX=8,OnClick=function()local value=getKeyValue if typeof(value)==
+'function'then local ok,result=pcall(value)value=ok and result or nil end if
+typeof(value)~='string'or value==''then self:_SetStatus(
 'No key link is configured.','Danger')return end if Filesystem.SetClipboard(
 value)then Haptic.Click()self:_SetStatus('Key link copied to clipboard.',
 'Success')else self:_SetStatus('Clipboard unavailable. Key: '..value,'Accent')
@@ -1990,56 +1994,61 @@ UDim.new(0,2),PaddingBottom=UDim.new(0,2),PaddingLeft=UDim.new(0,4),PaddingRight
 .FillDirection.Vertical,SortOrder=Enum.SortOrder.LayoutOrder,HorizontalAlignment
 =Enum.HorizontalAlignment.Left,Padding=UDim.new(0,3)})local handle={Kind=
 'Paragraph',Instance=root,Window=ctx.Window}local titleText=props.Title or props
-.Name local bodyText=props.Content or props.Text if props.Icon then local row=
-Primitives.Create('Frame',{Name='Heading',Parent=root,Size=UDim2.new(1,0,0,20),
-BackgroundTransparency=1,BorderSizePixel=0,LayoutOrder=1})Primitives.Create(
-'UIListLayout',{Parent=row,FillDirection=Enum.FillDirection.Horizontal,SortOrder
-=Enum.SortOrder.LayoutOrder,VerticalAlignment=Enum.VerticalAlignment.Center,
-Padding=UDim.new(0,6)})local icon=Icon.Create({Parent=row,Icon=props.Icon,Size=
-15,Color=props.IconColor or'Accent',LayoutOrder=1})handle.Icon=icon end local
-title=nil if titleText then title=Primitives.Create('TextLabel',{Name='Title',
-Parent=root,BackgroundTransparency=1,BorderSizePixel=0,Size=UDim2.new(1,0,0,0),
-AutomaticSize=Enum.AutomaticSize.Y,Text=tostring(titleText),TextSize=props.
-TextSize or 14,FontFace=Fonts.Get('SemiBold'),TextColor3=Color3.new(1,1,1),
-TextXAlignment=Enum.TextXAlignment.Left,TextWrapped=true,LayoutOrder=2})Theme:
-Bind(title,'TextColor3',props.TitleColor or'Text')handle.TitleLabel=title end
-local body=nil if bodyText then body=Primitives.Create('TextLabel',{Name=
-'Content',Parent=root,BackgroundTransparency=1,BorderSizePixel=0,Size=UDim2.new(
-1,0,0,0),AutomaticSize=Enum.AutomaticSize.Y,Text=tostring(bodyText),TextSize=
-props.ContentSize or 13,FontFace=Fonts.Get('Regular'),TextColor3=Color3.new(1,1,
-1),TextXAlignment=Enum.TextXAlignment.Left,TextWrapped=true,LayoutOrder=3})Theme
-:Bind(body,'TextColor3',title and(props.ContentColor or'TextSecondary')or(props.
-ContentColor or'TextSecondary'))handle.BodyLabel=body end handle.Title=titleText
-handle.Content=bodyText function handle.Set(_,text)handle.Content=tostring(text
-or'')if handle.BodyLabel then handle.BodyLabel.Text=handle.Content else body=
-Primitives.Create('TextLabel',{Name='Content',Parent=root,BackgroundTransparency
-=1,BorderSizePixel=0,Size=UDim2.new(1,0,0,0),AutomaticSize=Enum.AutomaticSize.Y,
-Text=handle.Content,TextSize=13,FontFace=Fonts.Get('Regular'),TextColor3=Color3.
-new(1,1,1),TextXAlignment=Enum.TextXAlignment.Left,TextWrapped=true,LayoutOrder=
-3})Theme:Bind(body,'TextColor3','TextSecondary')handle.BodyLabel=body end return
-handle end function handle.SetTitle(_,text)handle.Title=tostring(text or'')if
-handle.TitleLabel then handle.TitleLabel.Text=handle.Title end return handle end
-function handle.SetContent(_,text)return handle:Set(text)end function handle.
-Destroy()if root.Parent then root:Destroy()end end AttachVisibility(handle,root)
-if ctx.Parent then root.Parent=ctx.Parent end return handle end function Display
-.Label(ctx,props)props=props or{}local text=props.Text or props.Title or'Label'
-local label=Primitives.Create('TextLabel',{Name='Label',Size=UDim2.new(1,0,0,0),
-AutomaticSize=Enum.AutomaticSize.Y,BackgroundTransparency=1,BorderSizePixel=0,
-Text=props.Uppercase and string.upper(tostring(text))or tostring(text),TextSize=
-props.TextSize or 12,FontFace=Fonts.Get(props.Weight or'SemiBold'),TextColor3=
-Color3.new(1,1,1),TextXAlignment=props.TextXAlignment or props.Align or Enum.
-TextXAlignment.Left,TextWrapped=true,LayoutOrder=ctx.Order})Theme:Bind(label,
-'TextColor3',props.TextColor or'TextSecondary')Primitives.Create('UIPadding',{
-Parent=label,PaddingTop=UDim.new(0,props.IsPadding and 4 or 1),PaddingBottom=
-UDim.new(0,props.IsPadding and 4 or 1),PaddingLeft=UDim.new(0,props.PaddingX or
-4),PaddingRight=UDim.new(0,props.PaddingX or 4)})local handle={Kind='Label',
-Instance=label,LabelFrame=label,Window=ctx.Window,Text=tostring(text)}function
-handle.Set(_,value)handle.Text=tostring(value or'')label.Text=props.Uppercase
-and string.upper(handle.Text)or handle.Text return handle end function handle.
-Destroy()if label.Parent then label:Destroy()end end AttachVisibility(handle,
-label)if ctx.Parent then label.Parent=ctx.Parent end return handle end function
-Display.Divider(ctx,props)props=props or{}local root=Primitives.Create('Frame',{
-Name='Divider',Size=UDim2.new(1,0,0,0),AutomaticSize=Enum.AutomaticSize.Y,
+.Name local bodyText=props.Content or props.Text local title=nil if titleText
+then local row=Primitives.Create('Frame',{Name='Heading',Parent=root,Size=UDim2.
+new(1,0,0,0),AutomaticSize=Enum.AutomaticSize.Y,BackgroundTransparency=1,
+BorderSizePixel=0,LayoutOrder=1})Primitives.Create('UIListLayout',{Parent=row,
+FillDirection=Enum.FillDirection.Horizontal,SortOrder=Enum.SortOrder.LayoutOrder
+,VerticalAlignment=Enum.VerticalAlignment.Center,HorizontalAlignment=Enum.
+HorizontalAlignment.Left,Padding=UDim.new(0,8)})local hasIcon=props.Icon~=nil
+and props.Icon~=''if hasIcon then local icon=Icon.Create({Parent=row,Icon=props.
+Icon,Size=17,Color=props.IconColor or'Accent',LayoutOrder=1})handle.Icon=icon
+end title=Primitives.Create('TextLabel',{Name='Title',Parent=row,
+BackgroundTransparency=1,BorderSizePixel=0,Size=Capabilities.UIFlexItem and
+UDim2.new(0,0,0,0)or UDim2.new(1,hasIcon and-25 or 0,0,0),AutomaticSize=Enum.
+AutomaticSize.Y,Text=tostring(titleText),TextSize=props.TextSize or 15,FontFace=
+Fonts.Get('SemiBold'),TextColor3=Color3.new(1,1,1),TextXAlignment=Enum.
+TextXAlignment.Left,TextYAlignment=Enum.TextYAlignment.Center,TextWrapped=true,
+LayoutOrder=2})if Capabilities.UIFlexItem then Primitives.Create('UIFlexItem',{
+Parent=title,FlexMode=Enum.UIFlexMode.Fill})end Theme:Bind(title,'TextColor3',
+props.TitleColor or'Text')handle.TitleLabel=title end local body=nil if bodyText
+then body=Primitives.Create('TextLabel',{Name='Content',Parent=root,
+BackgroundTransparency=1,BorderSizePixel=0,Size=UDim2.new(1,0,0,0),AutomaticSize
+=Enum.AutomaticSize.Y,Text=tostring(bodyText),TextSize=props.ContentSize or 13,
+FontFace=Fonts.Get('Regular'),TextColor3=Color3.new(1,1,1),TextXAlignment=Enum.
+TextXAlignment.Left,TextWrapped=true,LayoutOrder=2})Theme:Bind(body,'TextColor3'
+,props.ContentColor or'TextSecondary')handle.BodyLabel=body end handle.Title=
+titleText handle.Content=bodyText function handle.Set(_,text)handle.Content=
+tostring(text or'')if handle.BodyLabel then handle.BodyLabel.Text=handle.Content
+else body=Primitives.Create('TextLabel',{Name='Content',Parent=root,
+BackgroundTransparency=1,BorderSizePixel=0,Size=UDim2.new(1,0,0,0),AutomaticSize
+=Enum.AutomaticSize.Y,Text=handle.Content,TextSize=13,FontFace=Fonts.Get(
+'Regular'),TextColor3=Color3.new(1,1,1),TextXAlignment=Enum.TextXAlignment.Left,
+TextWrapped=true,LayoutOrder=2})Theme:Bind(body,'TextColor3','TextSecondary')
+handle.BodyLabel=body end return handle end function handle.SetTitle(_,text)
+handle.Title=tostring(text or'')if handle.TitleLabel then handle.TitleLabel.Text
+=handle.Title end return handle end function handle.SetContent(_,text)return
+handle:Set(text)end function handle.Destroy()if root.Parent then root:Destroy()
+end end AttachVisibility(handle,root)if ctx.Parent then root.Parent=ctx.Parent
+end return handle end function Display.Label(ctx,props)props=props or{}local
+text=props.Text or props.Title or'Label'local label=Primitives.Create(
+'TextLabel',{Name='Label',Size=UDim2.new(1,0,0,0),AutomaticSize=Enum.
+AutomaticSize.Y,BackgroundTransparency=1,BorderSizePixel=0,Text=props.Uppercase
+and string.upper(tostring(text))or tostring(text),TextSize=props.TextSize or 12,
+FontFace=Fonts.Get(props.Weight or'SemiBold'),TextColor3=Color3.new(1,1,1),
+TextXAlignment=props.TextXAlignment or props.Align or Enum.TextXAlignment.Left,
+TextWrapped=true,LayoutOrder=ctx.Order})Theme:Bind(label,'TextColor3',props.
+TextColor or'TextSecondary')Primitives.Create('UIPadding',{Parent=label,
+PaddingTop=UDim.new(0,props.IsPadding and 4 or 1),PaddingBottom=UDim.new(0,props
+.IsPadding and 4 or 1),PaddingLeft=UDim.new(0,props.PaddingX or 4),PaddingRight=
+UDim.new(0,props.PaddingX or 4)})local handle={Kind='Label',Instance=label,
+LabelFrame=label,Window=ctx.Window,Text=tostring(text)}function handle.Set(_,
+value)handle.Text=tostring(value or'')label.Text=props.Uppercase and string.
+upper(handle.Text)or handle.Text return handle end function handle.Destroy()if
+label.Parent then label:Destroy()end end AttachVisibility(handle,label)if ctx.
+Parent then label.Parent=ctx.Parent end return handle end function Display.
+Divider(ctx,props)props=props or{}local root=Primitives.Create('Frame',{Name=
+'Divider',Size=UDim2.new(1,0,0,0),AutomaticSize=Enum.AutomaticSize.Y,
 BackgroundTransparency=1,BorderSizePixel=0,LayoutOrder=ctx.Order})Primitives.
 Create('UIPadding',{Parent=root,PaddingTop=UDim.new(0,props.Spacing or 8),
 PaddingBottom=UDim.new(0,props.Spacing or 8),PaddingLeft=UDim.new(0,4),
@@ -3385,15 +3394,19 @@ Pill({Parent=self.Item,Text=tostring(text),Fill='AccentSoft',Stroke=
 badge.Instance.AnchorPoint=Vector2.new(1,0.5)badge.Instance.Position=UDim2.new(1
 ,-10,0.5,0)self.BadgePill=badge self.TitleLabel.Size=UDim2.new(1,-84,1,0)return
 badge end function Tab:_ApplyState(instant)local selected=self.Selected and not
-self.Locked local hovered=self._Hovered and not self.Locked local
-pillTransparency=selected and 0 or 1 local strokeTransparency=selected and 0 or
-1 local hoverTransparency=(hovered and not selected)and 0 or 1 local
-hoverStrokeTransparency=(hovered and not selected)and 0 or 1 local labelToken=
-selected and'Text'or(hovered and'Text'or'TextSecondary')local iconToken=selected
-and'Accent'or(hovered and'Text'or'TextMuted')if self.Locked then labelToken=
-'TextMuted'iconToken='TextMuted'end local labelResolved=Theme:Get(labelToken)
-local labelTransparency=math.clamp(labelResolved.Transparency+(self.Locked and
-0.25 or 0),0,1)local function Apply()self.SelectedPill.BackgroundTransparency=
+self.Locked local hovered=self._Hovered and not self.Locked local selectedFill=
+Theme:Get('AccentSoft')local selectedBorder=Theme:Get('AccentBorder')local
+hoverFill=Theme:Get('SidebarPill')local hoverBorder=Theme:Get(
+'SidebarPillBorder')local pillTransparency=selected and selectedFill.
+Transparency or 1 local strokeTransparency=selected and selectedBorder.
+Transparency or 1 local hoverTransparency=(hovered and not selected)and
+hoverFill.Transparency or 1 local hoverStrokeTransparency=(hovered and not
+selected)and hoverBorder.Transparency or 1 local labelToken=selected and'Text'or
+(hovered and'Text'or'TextSecondary')local iconToken=selected and'Accent'or(
+hovered and'Text'or'TextMuted')if self.Locked then labelToken='TextMuted'
+iconToken='TextMuted'end local labelResolved=Theme:Get(labelToken)local
+labelTransparency=math.clamp(labelResolved.Transparency+(self.Locked and 0.25 or
+0),0,1)local function Apply()self.SelectedPill.BackgroundTransparency=
 pillTransparency self.SelectedStroke.Transparency=strokeTransparency self.
 HoverPill.BackgroundTransparency=hoverTransparency self.HoverStroke.Transparency
 =hoverStrokeTransparency self.TitleLabel.TextColor3=labelResolved.Color self.
@@ -3554,62 +3567,56 @@ Parent=shell,Size=UDim2.fromScale(1,1),BackgroundColor3=Color3.new(1,1,1),
 BackgroundTransparency=0,BorderSizePixel=0,ClipsDescendants=true,Active=true,
 ZIndex=2})Primitives.Corner(base,self.Radius)Theme:Bind(base,'BackgroundColor3',
 'Backdrop')Primitives.Gradient(base,'BackdropTop','BackdropBottom',120)
-Primitives.Shadow(base,'Shadow',58,22,-20,-16,0.12)self.Base=base local
-blobSpecs={{token='AmbientA',size=340,from=UDim2.new(-0.1,0,-0.28,0),to=UDim2.
-new(0.08,0,-0.1,0),time=10},{token='AmbientB',size=420,from=UDim2.new(0.62,0,-
-0.36,0),to=UDim2.new(0.5,0,-0.18,0),time=13},{token='AmbientC',size=260,from=
-UDim2.new(0.34,0,0.58,0),to=UDim2.new(0.46,0,0.4,0),time=11}}self._BlobTweens={}
-if not self.ReducedMotion then for index,spec in blobSpecs do local blob=
-Primitives.Create('Frame',{Name='Ambient'..tostring(index),Parent=base,Position=
-spec.from,Size=UDim2.fromOffset(spec.size,spec.size),BackgroundColor3=Color3.
-new(1,1,1),BackgroundTransparency=0.5,BorderSizePixel=0,Active=false,ZIndex=1})
-Primitives.Corner(blob,999)Theme:Bind(blob,'BackgroundColor3',spec.token)local
-ok,tween=pcall(function()local info=TweenInfo.new(spec.time,Enum.EasingStyle.
-Sine,Enum.EasingDirection.InOut,-1,true)local created=Services.TweenService:
-Create(blob,info,{Position=spec.to})created:Play()return created end)if ok then
-self._BlobTweens[#self._BlobTweens+1]=tween end end end Primitives.AddSheen(base
-,self.Radius,0.92,2)local rim=Primitives.Create('Frame',{Name='Rim',Parent=shell
-,Size=UDim2.fromScale(1,1),BackgroundTransparency=1,BorderSizePixel=0,Active=
-false,ZIndex=80})Primitives.Corner(rim,self.Radius)Primitives.Stroke(rim,
-'GlassHighlight',1.2,0)local edge=Primitives.Create('Frame',{Name='Edge',Parent=
-rim,AnchorPoint=Vector2.new(0.5,0.5),Position=UDim2.fromScale(0.5,0.5),Size=
-UDim2.new(1,-2,1,-2),BackgroundTransparency=1,BorderSizePixel=0,Active=false,
-ZIndex=81})Primitives.Corner(edge,math.max(self.Radius-1,0))Primitives.Stroke(
-edge,'GlassEdge',1,0.78)local content=Primitives.Create('Frame',{Name='Content',
-Parent=shell,Size=UDim2.fromScale(1,1),BackgroundTransparency=1,BorderSizePixel=
-0,ZIndex=10})self.Content=content local titlebar=Primitives.Create('Frame',{Name
-='Titlebar',Parent=content,Size=UDim2.new(1,0,0,54),BackgroundTransparency=1,
-BorderSizePixel=0,ZIndex=12})self.Titlebar=titlebar local traffic=Primitives.
-Create('Frame',{Name='TrafficLights',Parent=titlebar,AnchorPoint=Vector2.new(0,
-0.5),Position=UDim2.new(0,18,0.5,0),Size=UDim2.fromOffset(62,16),
-BackgroundTransparency=1,BorderSizePixel=0,Active=true,ZIndex=13})local
-trafficDefs={{token='MacRed',glyph='\u{d7}',action=function()self:Close()end},{
-token='MacYellow',glyph='\u{2212}',action=function()self:Close()end},{token=
-'MacGreen',glyph='+',action=function()self:ToggleMaximize()end}}for index,def in
-trafficDefs do local light=Primitives.Create('TextButton',{Name=def.token,Parent
-=traffic,Size=UDim2.fromOffset(12,12),Position=UDim2.fromOffset((index-1)*20,2),
-BackgroundColor3=Color3.new(1,1,1),BackgroundTransparency=0,BorderSizePixel=0,
-Text=def.glyph,FontFace=Fonts.Get('Bold'),TextSize=10,TextColor3=Color3.fromRGB(
-45,32,22),TextTransparency=1,AutoButtonColor=false,ZIndex=14})Primitives.Corner(
-light,999)Primitives.Stroke(light,'GlassEdge',0.6,0.72)Theme:Bind(light,
-'BackgroundColor3',def.token)light.MouseEnter:Connect(function()Anim.Tween(light
-,0.12,{TextTransparency=0.15})end)light.MouseLeave:Connect(function()Anim.Tween(
-light,0.12,{TextTransparency=1})end)light.Activated:Connect(function()Haptic.
-Click()def.action()end)end local titleGroup=Primitives.Create('Frame',{Name=
-'TitleGroup',Parent=titlebar,AnchorPoint=Vector2.new(0.5,0.5),Position=UDim2.
-new(0.5,0,0.5,0),Size=self.Compact and UDim2.fromOffset(140,24)or UDim2.new(0,0,
-0,26),AutomaticSize=self.Compact and Enum.AutomaticSize.None or Enum.
-AutomaticSize.X,BackgroundTransparency=1,BorderSizePixel=0,ZIndex=12})Primitives
-.Create('UIListLayout',{Parent=titleGroup,FillDirection=Enum.FillDirection.
-Horizontal,SortOrder=Enum.SortOrder.LayoutOrder,VerticalAlignment=Enum.
-VerticalAlignment.Center,HorizontalAlignment=Enum.HorizontalAlignment.Center,
-Padding=UDim.new(0,8)})local titleIcon=Icon.Create({Parent=titleGroup,Icon=self.
-Icon,Size=18,Color=self.IconColor,LayoutOrder=1,Name='TitleIcon'})self.TitleIcon
-=titleIcon local titleLabel=Primitives.Create('TextLabel',{Name='Title',Parent=
-titleGroup,BackgroundTransparency=1,BorderSizePixel=0,Size=self.Compact and
-UDim2.new(1,-26,1,0)or UDim2.new(0,0,1,0),AutomaticSize=self.Compact and Enum.
-AutomaticSize.None or Enum.AutomaticSize.X,Text=self.Title,TextSize=14,FontFace=
-Fonts.Get('SemiBold'),TextColor3=Color3.new(1,1,1),TextXAlignment=Enum.
+Primitives.Shadow(base,'Shadow',58,22,-20,-16,0.12)self.Base=base local function
+AddBaseGlow(name,token,rotation,keypoints)local glow=Primitives.Create('Frame',{
+Name=name,Parent=base,Size=UDim2.fromScale(1,1),BackgroundColor3=Color3.new(1,1,
+1),BackgroundTransparency=0,BorderSizePixel=0,Active=false,ZIndex=1})Primitives.
+Corner(glow,self.Radius)local gradient=Primitives.Create('UIGradient',{Parent=
+glow})Theme:BindGlow(gradient,token,rotation,keypoints)return glow end self.
+_BlobTweens={}AddBaseGlow('GlowAccent','Accent',35,{{0,0.8},{0.42,0.94},{1,1}})
+AddBaseGlow('GlowAccent2','Accent2',215,{{0,0.88},{0.4,0.97},{1,1}})Primitives.
+AddSheen(base,self.Radius,0.92,2)local rim=Primitives.Create('Frame',{Name='Rim'
+,Parent=shell,Size=UDim2.fromScale(1,1),BackgroundTransparency=1,BorderSizePixel
+=0,Active=false,ZIndex=80})Primitives.Corner(rim,self.Radius)Primitives.Stroke(
+rim,'GlassHighlight',1.2,0)local edge=Primitives.Create('Frame',{Name='Edge',
+Parent=rim,AnchorPoint=Vector2.new(0.5,0.5),Position=UDim2.fromScale(0.5,0.5),
+Size=UDim2.new(1,-2,1,-2),BackgroundTransparency=1,BorderSizePixel=0,Active=
+false,ZIndex=81})Primitives.Corner(edge,math.max(self.Radius-1,0))Primitives.
+Stroke(edge,'GlassEdge',1,0.78)local content=Primitives.Create('Frame',{Name=
+'Content',Parent=shell,Size=UDim2.fromScale(1,1),BackgroundTransparency=1,
+BorderSizePixel=0,ZIndex=10})self.Content=content local titlebar=Primitives.
+Create('Frame',{Name='Titlebar',Parent=content,Size=UDim2.new(1,0,0,54),
+BackgroundTransparency=1,BorderSizePixel=0,ZIndex=12})self.Titlebar=titlebar
+local traffic=Primitives.Create('Frame',{Name='TrafficLights',Parent=titlebar,
+AnchorPoint=Vector2.new(0,0.5),Position=UDim2.new(0,18,0.5,0),Size=UDim2.
+fromOffset(62,16),BackgroundTransparency=1,BorderSizePixel=0,Active=true,ZIndex=
+13})local trafficDefs={{token='MacRed',glyph='\u{d7}',action=function()self:
+Close()end},{token='MacYellow',glyph='\u{2212}',action=function()self:Close()end
+},{token='MacGreen',glyph='+',action=function()self:ToggleMaximize()end}}for
+index,def in trafficDefs do local light=Primitives.Create('TextButton',{Name=def
+.token,Parent=traffic,Size=UDim2.fromOffset(12,12),Position=UDim2.fromOffset((
+index-1)*20,2),BackgroundColor3=Color3.new(1,1,1),BackgroundTransparency=0,
+BorderSizePixel=0,Text=def.glyph,FontFace=Fonts.Get('Bold'),TextSize=10,
+TextColor3=Color3.fromRGB(45,32,22),TextTransparency=1,AutoButtonColor=false,
+ZIndex=14})Primitives.Corner(light,999)Primitives.Stroke(light,'GlassEdge',0.6,
+0.72)Theme:Bind(light,'BackgroundColor3',def.token)light.MouseEnter:Connect(
+function()Anim.Tween(light,0.12,{TextTransparency=0.15})end)light.MouseLeave:
+Connect(function()Anim.Tween(light,0.12,{TextTransparency=1})end)light.Activated
+:Connect(function()Haptic.Click()def.action()end)end local titleGroup=Primitives
+.Create('Frame',{Name='TitleGroup',Parent=titlebar,AnchorPoint=Vector2.new(0.5,
+0.5),Position=UDim2.new(0.5,0,0.5,0),Size=self.Compact and UDim2.fromOffset(140,
+24)or UDim2.new(0,0,0,26),AutomaticSize=self.Compact and Enum.AutomaticSize.None
+or Enum.AutomaticSize.X,BackgroundTransparency=1,BorderSizePixel=0,ZIndex=12})
+Primitives.Create('UIListLayout',{Parent=titleGroup,FillDirection=Enum.
+FillDirection.Horizontal,SortOrder=Enum.SortOrder.LayoutOrder,VerticalAlignment=
+Enum.VerticalAlignment.Center,HorizontalAlignment=Enum.HorizontalAlignment.
+Center,Padding=UDim.new(0,8)})local titleIcon=Icon.Create({Parent=titleGroup,
+Icon=self.Icon,Size=18,Color=self.IconColor,LayoutOrder=1,Name='TitleIcon'})self
+.TitleIcon=titleIcon local titleLabel=Primitives.Create('TextLabel',{Name=
+'Title',Parent=titleGroup,BackgroundTransparency=1,BorderSizePixel=0,Size=self.
+Compact and UDim2.new(1,-26,1,0)or UDim2.new(0,0,1,0),AutomaticSize=self.Compact
+and Enum.AutomaticSize.None or Enum.AutomaticSize.X,Text=self.Title,TextSize=14,
+FontFace=Fonts.Get('SemiBold'),TextColor3=Color3.new(1,1,1),TextXAlignment=Enum.
 TextXAlignment.Left,TextYAlignment=Enum.TextYAlignment.Center,TextTruncate=Enum.
 TextTruncate.AtEnd,LayoutOrder=2,ZIndex=12})Theme:Bind(titleLabel,'TextColor3',
 'Text')self.TitleLabel=titleLabel local subtitleLabel=nil if not self.Compact
@@ -4205,7 +4212,7 @@ __FLINT_BUNDLE.d()local Icons=__FLINT_BUNDLE.g()local Services=__FLINT_BUNDLE.c(
 )local Signal=__FLINT_BUNDLE.f()local Theme=__FLINT_BUNDLE.j()local Util=
 __FLINT_BUNDLE.h()local Primitives=__FLINT_BUNDLE.m()local KeySystem=
 __FLINT_BUNDLE.n()local Notification=__FLINT_BUNDLE.o()local Window=
-__FLINT_BUNDLE.F()local Library={Version='1.0.1',Name='FlintUI',Windows={},
+__FLINT_BUNDLE.F()local Library={Version='1.0.2',Name='FlintUI',Windows={},
 KeySystems={},ScreenGui=nil,Notifications=nil,SelectedWindow=nil,Initialized=
 false,_FocusCounter=0,Theme=Theme,Icons=Icons,Haptic=Haptic,Util=Util,Signal=
 Signal,Services=Services,Fonts=Fonts,Primitives=Primitives,Capabilities=

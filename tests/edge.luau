@@ -49,6 +49,7 @@ check(window.Opened == true, "compact window opens")
 check(window.TitleLabel.Text == "Compact", "compact title renders")
 
 local iconFrame = home.IconHandle.Instance
+check(iconFrame.Parent == home.Item, "compact tab icon frame is parented")
 check(iconFrame:FindFirstChild("Fallback") ~= nil, "fallback glyph appears before icon pack is ready")
 local mockModule = {
 	SetIconsType = function() end,

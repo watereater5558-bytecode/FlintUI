@@ -306,7 +306,7 @@ function Primitives.Card(options)
 				ZIndex = 2,
 			})
 			Primitives.Corner(badge, 10)
-			Theme:Bind(badge, "BackgroundColor3", options.IconBackground or "AccentSoft")
+			Theme:Bind(badge, "BackgroundColor3", options.IconBackground or "AccentSoft", 0.04)
 			local iconHandle = Icon.Create({
 				Parent = badge,
 				Icon = options.Icon,

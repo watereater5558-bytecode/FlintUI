@@ -52,7 +52,7 @@ local FlintUI = loadstring(game:HttpGet("https://raw.githubusercontent.com/water
 If a loader or CDN edge serves a cached older bundle, pin the current release through jsDelivr:
 
 ```text
-https://cdn.jsdelivr.net/gh/watereater5558-bytecode/FlintUI@v1.0.1/dist/FlintUI.min.luau
+https://cdn.jsdelivr.net/gh/watereater5558-bytecode/FlintUI@v1.0.2/dist/FlintUI.min.luau
 ```
 
 If you sync the repository with Rojo, `default.project.json` exposes the bundle at `ReplicatedStorage.FlintUI`:

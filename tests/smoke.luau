@@ -88,6 +88,15 @@ local locked = window:CreateTab({ Title = "Locked", Icon = "lucide:lock", Locked
 check(#window.Tabs == 3, "three tabs created")
 check(window.SelectedTab == home, "first tab auto selected")
 check(home.Page.Visible == true, "selected page visible")
+check(home.IconHandle.Instance.Parent == home.Item, "tab icon frame is parented")
+check(window.TitleIcon.Instance.Parent ~= nil, "titlebar icon frame is parented")
+check(window.Base:FindFirstChild("GlowAccent") ~= nil, "window uses soft accent glow")
+check(window.Base:FindFirstChild("Ambient1") == nil, "window has no flat ambient circles")
+check(
+	math.abs(home.SelectedPill.BackgroundTransparency - FlintUI.Theme:Get("AccentSoft").Transparency) < 0.001,
+	"selected tab pill keeps glass transparency"
+)
+check(FlintUI.Theme:Get("AccentSoft").Transparency > 0.7, "soft accent token is translucent")
 check(locked.Locked == true, "locked tab locked")
 window:SelectTab(locked)
 check(window.SelectedTab == home, "cannot select locked tab")
@@ -127,6 +136,7 @@ local toggle = home:CreateToggle({
 	end,
 })
 check(toggle.Value == false and toggle.value == false, "toggle default false")
+check(toggle.Card.Icon.Instance.Parent == toggle.Card.IconBadge, "element icon frame is parented")
 Harness.Click(toggle.Instance)
 check(toggle.Value == true, "toggle flips on click")
 check(callbacks.toggle == 1 and callbacks.lastToggle == true, "toggle callback fired")
@@ -353,8 +363,10 @@ check(console:Get() == "two\nthree\nfour", "console caps max lines")
 console:Clear()
 check(console:Get() == "", "console clears")
 
-local paragraph = home:CreateParagraph({ Title = "About", Content = "FlintUI is a liquid glass UI library." })
+local paragraph =
+	home:CreateParagraph({ Title = "About", Content = "FlintUI is a liquid glass UI library.", Icon = "lucide:info" })
 check(paragraph.Title == "About", "paragraph created")
+check(paragraph.Icon.Instance.Parent == paragraph.TitleLabel.Parent, "paragraph icon sits in the heading row")
 paragraph:Set("Updated body")
 check(paragraph.Content == "Updated body", "paragraph updates")
 local label = home:CreateLabel({ Text = "Section caption", Uppercase = true })

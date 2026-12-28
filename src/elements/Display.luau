@@ -75,11 +75,13 @@ function Display.Paragraph(ctx, props)
 	}
 	local titleText = props.Title or props.Name
 	local bodyText = props.Content or props.Text
-	if props.Icon then
+	local title = nil
+	if titleText then
 		local row = Primitives.Create("Frame", {
 			Name = "Heading",
 			Parent = root,
-			Size = UDim2.new(1, 0, 0, 20),
+			Size = UDim2.new(1, 0, 0, 0),
+			AutomaticSize = Enum.AutomaticSize.Y,
 			BackgroundTransparency = 1,
 			BorderSizePixel = 0,
 			LayoutOrder = 1,
@@ -89,34 +91,42 @@ function Display.Paragraph(ctx, props)
 			FillDirection = Enum.FillDirection.Horizontal,
 			SortOrder = Enum.SortOrder.LayoutOrder,
 			VerticalAlignment = Enum.VerticalAlignment.Center,
-			Padding = UDim.new(0, 6),
+			HorizontalAlignment = Enum.HorizontalAlignment.Left,
+			Padding = UDim.new(0, 8),
 		})
-		local icon = Icon.Create({
-			Parent = row,
-			Icon = props.Icon,
-			Size = 15,
-			Color = props.IconColor or "Accent",
-			LayoutOrder = 1,
-		})
-		handle.Icon = icon
-	end
-	local title = nil
-	if titleText then
+		local hasIcon = props.Icon ~= nil and props.Icon ~= ""
+		if hasIcon then
+			local icon = Icon.Create({
+				Parent = row,
+				Icon = props.Icon,
+				Size = 17,
+				Color = props.IconColor or "Accent",
+				LayoutOrder = 1,
+			})
+			handle.Icon = icon
+		end
 		title = Primitives.Create("TextLabel", {
 			Name = "Title",
-			Parent = root,
+			Parent = row,
 			BackgroundTransparency = 1,
 			BorderSizePixel = 0,
-			Size = UDim2.new(1, 0, 0, 0),
+			Size = Capabilities.UIFlexItem and UDim2.new(0, 0, 0, 0) or UDim2.new(1, hasIcon and -25 or 0, 0, 0),
 			AutomaticSize = Enum.AutomaticSize.Y,
 			Text = tostring(titleText),
-			TextSize = props.TextSize or 14,
+			TextSize = props.TextSize or 15,
 			FontFace = Fonts.Get("SemiBold"),
 			TextColor3 = Color3.new(1, 1, 1),
 			TextXAlignment = Enum.TextXAlignment.Left,
+			TextYAlignment = Enum.TextYAlignment.Center,
 			TextWrapped = true,
 			LayoutOrder = 2,
 		})
+		if Capabilities.UIFlexItem then
+			Primitives.Create("UIFlexItem", {
+				Parent = title,
+				FlexMode = Enum.UIFlexMode.Fill,
+			})
+		end
 		Theme:Bind(title, "TextColor3", props.TitleColor or "Text")
 		handle.TitleLabel = title
 	end
@@ -135,13 +145,9 @@ function Display.Paragraph(ctx, props)
 			TextColor3 = Color3.new(1, 1, 1),
 			TextXAlignment = Enum.TextXAlignment.Left,
 			TextWrapped = true,
-			LayoutOrder = 3,
+			LayoutOrder = 2,
 		})
-		Theme:Bind(
-			body,
-			"TextColor3",
-			title and (props.ContentColor or "TextSecondary") or (props.ContentColor or "TextSecondary")
-		)
+		Theme:Bind(body, "TextColor3", props.ContentColor or "TextSecondary")
 		handle.BodyLabel = body
 	end
 	handle.Title = titleText
@@ -164,7 +170,7 @@ function Display.Paragraph(ctx, props)
 				TextColor3 = Color3.new(1, 1, 1),
 				TextXAlignment = Enum.TextXAlignment.Left,
 				TextWrapped = true,
-				LayoutOrder = 3,
+				LayoutOrder = 2,
 			})
 			Theme:Bind(body, "TextColor3", "TextSecondary")
 			handle.BodyLabel = body

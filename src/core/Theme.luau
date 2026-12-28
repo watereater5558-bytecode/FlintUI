@@ -94,6 +94,22 @@ local function ApplyBinding(entry)
 	if not instance then
 		return
 	end
+	if entry.Kind == "glow" then
+		local resolved = Theme:Get(entry.Value)
+		local keypoints = {}
+		for _, point in entry.Keypoints do
+			keypoints[#keypoints + 1] =
+				NumberSequenceKeypoint.new(point[1], math.clamp(point[2] + (entry.Extra or 0), 0, 1))
+		end
+		local ok = pcall(function()
+			instance.Color = ColorSequence.new(resolved.Color)
+			instance.Transparency = NumberSequence.new(keypoints)
+			if entry.Rotation ~= nil then
+				instance.Rotation = entry.Rotation
+			end
+		end)
+		return ok
+	end
 	if entry.Kind == "gradient" then
 		local first = Theme:Get(entry.A)
 		local second = Theme:Get(entry.B)
@@ -190,6 +206,25 @@ function Theme:BindGradient(gradient, first, second, rotation, extra, transparen
 			gradient.Rotation = rotation
 		end)
 	end
+	ApplyBinding(entry)
+	return entry
+end
+
+function Theme:BindGlow(gradient, value, rotation, keypoints, extra)
+	local entry = {
+		Kind = "glow",
+		Instance = gradient,
+		Property = "Glow",
+		Value = value,
+		Rotation = rotation,
+		Keypoints = keypoints or {
+			{ 0, 0.85 },
+			{ 0.5, 0.95 },
+			{ 1, 1 },
+		},
+		Extra = extra or 0,
+	}
+	self:_SetEntry(gradient, "Glow", entry)
 	ApplyBinding(entry)
 	return entry
 end
