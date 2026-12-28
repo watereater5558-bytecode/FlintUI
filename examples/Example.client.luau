@@ -1,6 +1,6 @@
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local BUNDLE_URL =
-	"https://raw.githubusercontent.com/watereater5558-bytecode/FlintUI/refs/heads/main/dist/FlintUI.min.luau?v=1.0.1"
+	"https://raw.githubusercontent.com/watereater5558-bytecode/FlintUI/refs/heads/main/dist/FlintUI.min.luau"
 
 local FlintUI
 local packaged = ReplicatedStorage:FindFirstChild("FlintUI")
