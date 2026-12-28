@@ -15,7 +15,7 @@ export default defineConfig({
 			{ text: "Elements", link: "/elements/overview", activeMatch: "/elements/" },
 			{ text: "Examples", link: "/examples" },
 			{
-				text: "v1.1.0",
+				text: "v1.1.1",
 				items: [
 					{ text: "Changelog", link: "/changelog" },
 					{ text: "GitHub", link: "https://github.com/watereater5558-bytecode/FlintUI" },

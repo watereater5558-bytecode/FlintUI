@@ -12,7 +12,7 @@ local Notification = require("./ui/Notification")
 local Window = require("./ui/Window")
 
 local Library = {
-	Version = "1.1.0",
+	Version = "1.1.1",
 	Name = "FlintUI",
 	Windows = {},
 	KeySystems = {},

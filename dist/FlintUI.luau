@@ -13044,8 +13044,9 @@ function Window:_BuildProfilePanel()
 		BorderSizePixel = 0,
 		ClipsDescendants = true,
 		Active = true,
+		Visible = true,
 		ZIndex = 3,
-		GroupTransparency = useCanvas and 1 or nil,
+		GroupTransparency = 0,
 	})
 	Primitives.Corner(panel, radius)
 	Theme:Bind(panel, "BackgroundColor3", "Panel")
@@ -13337,6 +13338,10 @@ function Window:_BuildProfilePanel()
 		windowSelf.ProfileLeft = enabled and (windowSelf.ProfileWidth + windowSelf.ProfileGap) or 0
 		if windowSelf.ProfilePanel then
 			windowSelf.ProfilePanel.Visible = enabled
+			windowSelf.ProfilePanel.GroupTransparency = 0
+			if enabled then
+				windowSelf.ProfileScale.Scale = 1
+			end
 		end
 		if windowSelf._ClampOffset then
 			windowSelf:_ClampOffset()
@@ -13412,9 +13417,7 @@ function Window:SetSize(size)
 	self.Maximized = false
 	if self.ProfilePanel and self.ProfileEnabled then
 		self.ProfilePanel.Visible = true
-		if Capabilities.CanvasGroup then
-			self.ProfilePanel.GroupTransparency = 0
-		end
+		self.ProfilePanel.GroupTransparency = 0
 		self.ProfileScale.Scale = 1
 	end
 	self:_ClampOffset()
@@ -13899,17 +13902,8 @@ function Window:Open(instant)
 		self.ShellScale.Scale = 0.94
 		Anim.Scale(self.ShellScale, 1, 0.42, Enum.EasingStyle.Back, Enum.EasingDirection.Out)
 	end
-	if self.ProfilePanel and self.ProfilePanel.Visible then
-		if Capabilities.CanvasGroup then
-			if reduced then
-				self.ProfilePanel.GroupTransparency = 0
-			else
-				self.ProfilePanel.GroupTransparency = 1
-				Anim.Tween(self.ProfilePanel, 0.34, {
-					GroupTransparency = 0,
-				}, Enum.EasingStyle.Quint, Enum.EasingDirection.Out)
-			end
-		end
+	if self.ProfilePanel and self.ProfileEnabled then
+		self.ProfilePanel.GroupTransparency = 0
 		if reduced then
 			self.ProfileScale.Scale = 1
 		else
@@ -13959,15 +13953,7 @@ function Window:Close(instant)
 		end)
 	end
 	if self.ProfilePanel then
-		if Capabilities.CanvasGroup then
-			if reduced then
-				self.ProfilePanel.GroupTransparency = 1
-			else
-				Anim.Tween(self.ProfilePanel, 0.22, {
-					GroupTransparency = 1,
-				}, Enum.EasingStyle.Quad, Enum.EasingDirection.Out)
-			end
-		end
+		self.ProfilePanel.GroupTransparency = 0
 		if reduced then
 			self.ProfileScale.Scale = 0.95
 		else
@@ -14014,9 +14000,7 @@ function Window:ToggleMaximize()
 		self.Maximized = false
 		if self.ProfilePanel and self.ProfileEnabled then
 			self.ProfilePanel.Visible = true
-			if Capabilities.CanvasGroup then
-				self.ProfilePanel.GroupTransparency = 0
-			end
+			self.ProfilePanel.GroupTransparency = 0
 			self.ProfileScale.Scale = 1
 		end
 		local restored = self._RestoreSize or self.Size
@@ -14927,7 +14911,7 @@ local Notification = __FLINT_BUNDLE.o()
 local Window = __FLINT_BUNDLE.F()
 
 local Library = {
-	Version = "1.1.0",
+	Version = "1.1.1",
 	Name = "FlintUI",
 	Windows = {},
 	KeySystems = {},

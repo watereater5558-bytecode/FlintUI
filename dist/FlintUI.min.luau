@@ -3849,29 +3849,28 @@ then return end local windowSelf=self local width=self.ProfileWidth local radius
 Create(useCanvas and'CanvasGroup'or'Frame',{Name='ProfilePanel',Parent=self.
 Stage,Position=UDim2.new(0,-(width+self.ProfileGap),0,0),Size=UDim2.new(0,width,
 1,0),BackgroundColor3=Color3.new(1,1,1),BackgroundTransparency=0,BorderSizePixel
-=0,ClipsDescendants=true,Active=true,ZIndex=3,GroupTransparency=useCanvas and 1
-or nil})Primitives.Corner(panel,radius)Theme:Bind(panel,'BackgroundColor3',
-'Panel')Primitives.Gradient(panel,'PanelTop','PanelBottom',120)Primitives.
-Stroke(panel,'CardBorder',1,0)Primitives.Shadow(panel,'Shadow',46,18,-12,-12,
-0.16)local glow=Primitives.Create('Frame',{Name='ProfileGlow',Parent=panel,Size=
-UDim2.fromScale(1,1),BackgroundColor3=Color3.new(1,1,1),BackgroundTransparency=0
-,BorderSizePixel=0,Active=false,ZIndex=1})Primitives.Corner(glow,radius)local
-glowGradient=Primitives.Create('UIGradient',{Parent=glow})Theme:BindGlow(
-glowGradient,'Accent',35,{{0,0.86},{0.45,0.96},{1,1}})Primitives.AddSheen(panel,
-radius,0.92,2)local profileScale=Primitives.Create('UIScale',{Parent=panel,Scale
-=0.95})local scroll=Primitives.Create('ScrollingFrame',{Name='ProfileScroll',
-Parent=panel,Size=UDim2.fromScale(1,1),BackgroundTransparency=1,BorderSizePixel=
-0,CanvasSize=UDim2.new(0,0,0,0),AutomaticCanvasSize=Enum.AutomaticSize.Y,
-ScrollingDirection=Enum.ScrollingDirection.Y,ScrollBarThickness=0,
-ScrollBarImageTransparency=1,ClipsDescendants=true,ZIndex=5})Primitives.Create(
-'UIPadding',{Parent=scroll,PaddingTop=UDim.new(0,16),PaddingBottom=UDim.new(0,14
-),PaddingLeft=UDim.new(0,14),PaddingRight=UDim.new(0,14)})Primitives.Create(
-'UIListLayout',{Parent=scroll,FillDirection=Enum.FillDirection.Vertical,
-SortOrder=Enum.SortOrder.LayoutOrder,HorizontalAlignment=Enum.
-HorizontalAlignment.Center,Padding=UDim.new(0,11)})local header=Primitives.
-Create('Frame',{Name='Header',Parent=scroll,Size=UDim2.new(1,0,0,20),
-BackgroundTransparency=1,BorderSizePixel=0,LayoutOrder=1,ZIndex=6})local
-headerLabel=Primitives.Create('TextLabel',{Name='Heading',Parent=header,
+=0,ClipsDescendants=true,Active=true,Visible=true,ZIndex=3,GroupTransparency=0})
+Primitives.Corner(panel,radius)Theme:Bind(panel,'BackgroundColor3','Panel')
+Primitives.Gradient(panel,'PanelTop','PanelBottom',120)Primitives.Stroke(panel,
+'CardBorder',1,0)Primitives.Shadow(panel,'Shadow',46,18,-12,-12,0.16)local glow=
+Primitives.Create('Frame',{Name='ProfileGlow',Parent=panel,Size=UDim2.fromScale(
+1,1),BackgroundColor3=Color3.new(1,1,1),BackgroundTransparency=0,BorderSizePixel
+=0,Active=false,ZIndex=1})Primitives.Corner(glow,radius)local glowGradient=
+Primitives.Create('UIGradient',{Parent=glow})Theme:BindGlow(glowGradient,
+'Accent',35,{{0,0.86},{0.45,0.96},{1,1}})Primitives.AddSheen(panel,radius,0.92,2
+)local profileScale=Primitives.Create('UIScale',{Parent=panel,Scale=0.95})local
+scroll=Primitives.Create('ScrollingFrame',{Name='ProfileScroll',Parent=panel,
+Size=UDim2.fromScale(1,1),BackgroundTransparency=1,BorderSizePixel=0,CanvasSize=
+UDim2.new(0,0,0,0),AutomaticCanvasSize=Enum.AutomaticSize.Y,ScrollingDirection=
+Enum.ScrollingDirection.Y,ScrollBarThickness=0,ScrollBarImageTransparency=1,
+ClipsDescendants=true,ZIndex=5})Primitives.Create('UIPadding',{Parent=scroll,
+PaddingTop=UDim.new(0,16),PaddingBottom=UDim.new(0,14),PaddingLeft=UDim.new(0,14
+),PaddingRight=UDim.new(0,14)})Primitives.Create('UIListLayout',{Parent=scroll,
+FillDirection=Enum.FillDirection.Vertical,SortOrder=Enum.SortOrder.LayoutOrder,
+HorizontalAlignment=Enum.HorizontalAlignment.Center,Padding=UDim.new(0,11)})
+local header=Primitives.Create('Frame',{Name='Header',Parent=scroll,Size=UDim2.
+new(1,0,0,20),BackgroundTransparency=1,BorderSizePixel=0,LayoutOrder=1,ZIndex=6}
+)local headerLabel=Primitives.Create('TextLabel',{Name='Heading',Parent=header,
 BackgroundTransparency=1,BorderSizePixel=0,Size=UDim2.new(1,-62,1,0),Text=
 'ACCOUNT',TextSize=10,FontFace=Fonts.Get('SemiBold'),TextColor3=Color3.new(1,1,1
 ),TextXAlignment=Enum.TextXAlignment.Left,TextYAlignment=Enum.TextYAlignment.
@@ -3942,78 +3941,79 @@ footer,'TextColor3','TextMuted')function self.User:SetEnabled(enabled)enabled=
 enabled==true and windowSelf.ProfilePanel~=nil self.Enabled=enabled windowSelf.
 ProfileEnabled=enabled windowSelf.ProfileLeft=enabled and(windowSelf.
 ProfileWidth+windowSelf.ProfileGap)or 0 if windowSelf.ProfilePanel then
-windowSelf.ProfilePanel.Visible=enabled end if windowSelf._ClampOffset then
-windowSelf:_ClampOffset()end return self end function self.User:SetAnonymous(
-value)value=value==true self.Anonymous=value windowSelf:_RefreshProfile()return
-self end self:_RefreshProfile()end function Window:_Track(connection)if
-connection and connection.Disconnect then self._Connections[#self._Connections+1
-]=connection end return connection end function Window:_ComputeMaxScreenSize()
-local vp=Services.Viewport()local minW=self.MinSize.X*self.Scale local minH=self
-.MinSize.Y*self.Scale local reserve=(self.ProfileEnabled and not self.Maximized)
-and self.ProfileLeft or 0 local maxW=math.max(minW,math.min(self.MaxSize.X*self.
-Scale,vp.X-24-reserve*self.Scale))local maxH=math.max(minH,math.min(self.MaxSize
-.Y*self.Scale,vp.Y-24))return Vector2.new(maxW,maxH)end function Window:
-_ClampOffset()local vp=Services.Viewport()local reserve=(self.ProfilePanel and
-self.ProfilePanel.Visible and not self.Maximized)and self.ProfileLeft or 0 local
-halfW=(self.Holder.Size.X.Offset+reserve*self.Scale)/2 local halfH=self.Holder.
-Size.Y.Offset/2 local centerX=vp.X/2 local centerY=vp.Y/2 local margin=10 local
-sideShift=reserve*self.Scale/2 local minX=margin-centerX+halfW+sideShift local
-maxX=vp.X-margin-centerX+halfW+sideShift local minY=margin-centerY+halfH local
-maxY=vp.Y-margin-centerY+halfH if minX>maxX then minX,maxX=0,0 end if minY>maxY
-then minY,maxY=0,0 end self.Offset=Vector2.new(Util.Clamp(self.Offset.X,minX,
-maxX),Util.Clamp(self.Offset.Y,minY,maxY))if self.Holder then self.Holder.
-Position=UDim2.new(0.5,self.Offset.X,0.5,self.Offset.Y)end end function Window:
-_ApplyScreenSize(screenWidth,screenHeight)screenWidth=math.max(screenWidth,160)
-screenHeight=math.max(screenHeight,120)self.Holder.Size=UDim2.fromOffset(
-screenWidth,screenHeight)self.Stage.Size=UDim2.fromOffset(screenWidth/self.Scale
-,screenHeight/self.Scale)self.Size=Vector2.new(screenWidth/self.Scale,
-screenHeight/self.Scale)end function Window:SetSize(size)if typeof(size)~=
-'Vector2'then return self end local screenW=Util.Clamp(size.X*self.Scale,self.
-MinSize.X*self.Scale,self:_ComputeMaxScreenSize().X)local screenH=Util.Clamp(
-size.Y*self.Scale,self.MinSize.Y*self.Scale,self:_ComputeMaxScreenSize().Y)self:
-_ApplyScreenSize(screenW,screenH)self.Maximized=false if self.ProfilePanel and
-self.ProfileEnabled then self.ProfilePanel.Visible=true if Capabilities.
-CanvasGroup then self.ProfilePanel.GroupTransparency=0 end self.ProfileScale.
-Scale=1 end self:_ClampOffset()return self end function Window:_WireDrag(
-dragArea)local drag=Pointer.Bind({Target=dragArea,CanStart=function()return self
-.Draggable and not self.Maximized and not self.Destroyed end,Start=function(_,
-cursor)self._DragStartCursor=cursor self._DragStartOffset=self.Offset self.
-_DragMoved=false end,Move=function(cursor)if not self._DragStartCursor then
-return end local delta=cursor-self._DragStartCursor if delta.Magnitude>3 then
-self._DragMoved=true end self.Offset=self._DragStartOffset+delta self:
-_ClampOffset()end,End=function()if self._DragMoved then self._DragStartCursor=
-nil return end self._DragStartCursor=nil local now=os.clock()if self.
-_LastTitleClick and now-self._LastTitleClick<0.34 then self._LastTitleClick=nil
-self:ToggleMaximize()else self._LastTitleClick=now end end})self:_Track({
-Disconnect=function()drag.Disconnect()end})end function Window:_WireResize(
-handle)local resize=Pointer.Bind({Target=handle,CanStart=function()return self.
-Resizable and not self.Maximized and not self.Destroyed end,Start=function(_,
-cursor)self._ResizeStartCursor=cursor self._ResizeStartSize=Vector2.new(self.
-Holder.Size.X.Offset,self.Holder.Size.Y.Offset)self._ResizeStartOffset=self.
-Offset end,Move=function(cursor)if not self._ResizeStartCursor then return end
-local delta=cursor-self._ResizeStartCursor local maxScreen=self:
-_ComputeMaxScreenSize()local newW=Util.Clamp(self._ResizeStartSize.X+delta.X,
-self.MinSize.X*self.Scale,maxScreen.X)local newH=Util.Clamp(self.
-_ResizeStartSize.Y+delta.Y,self.MinSize.Y*self.Scale,maxScreen.Y)self:
-_ApplyScreenSize(newW,newH)self.Offset=self._ResizeStartOffset+Vector2.new((newW
--self._ResizeStartSize.X)/2,(newH-self._ResizeStartSize.Y)/2)self:_ClampOffset()
-end,End=function()self._ResizeStartCursor=nil end})self:_Track({Disconnect=
-function()resize.Disconnect()end})end function Window:_WireGlobalInput(props)
-local userInput=Services.UserInputService local toggleKey=props.ToggleKey if
-toggleKey==nil then toggleKey=Enum.KeyCode.RightShift end if toggleKey~=false
-then toggleKey=Util.NormalizeKey(toggleKey)end self.ToggleKey=toggleKey~=false
-and toggleKey or nil local escapeConnection=userInput.InputBegan:Connect(
-function(input,_processed)if self.Destroyed or input.KeyCode~=Enum.KeyCode.
-Escape then return end if not self.Opened and not self._SearchOpen then return
-end if self._SearchOpen then self:CloseSearch()return end local top=self.
-_DialogStack[#self._DialogStack]if top and top.Opened then top:Close()end end)
-self:_Track(escapeConnection)if self.ToggleKey then local toggleConnection=
-userInput.InputBegan:Connect(function(input,processed)if processed or self.
-Destroyed then return end if input.KeyCode~=self.ToggleKey then return end if
-self._RecordingKeybind then return end local focused=userInput:
-GetFocusedTextBox()if focused then return end if self.Opened then self:Close()
-else self:Open()end end)self:_Track(toggleConnection)end end function Window:
-_WireViewport()local camera=Services.Workspace and Services.Workspace.
+windowSelf.ProfilePanel.Visible=enabled windowSelf.ProfilePanel.
+GroupTransparency=0 if enabled then windowSelf.ProfileScale.Scale=1 end end if
+windowSelf._ClampOffset then windowSelf:_ClampOffset()end return self end
+function self.User:SetAnonymous(value)value=value==true self.Anonymous=value
+windowSelf:_RefreshProfile()return self end self:_RefreshProfile()end function
+Window:_Track(connection)if connection and connection.Disconnect then self.
+_Connections[#self._Connections+1]=connection end return connection end function
+Window:_ComputeMaxScreenSize()local vp=Services.Viewport()local minW=self.
+MinSize.X*self.Scale local minH=self.MinSize.Y*self.Scale local reserve=(self.
+ProfileEnabled and not self.Maximized)and self.ProfileLeft or 0 local maxW=math.
+max(minW,math.min(self.MaxSize.X*self.Scale,vp.X-24-reserve*self.Scale))local
+maxH=math.max(minH,math.min(self.MaxSize.Y*self.Scale,vp.Y-24))return Vector2.
+new(maxW,maxH)end function Window:_ClampOffset()local vp=Services.Viewport()
+local reserve=(self.ProfilePanel and self.ProfilePanel.Visible and not self.
+Maximized)and self.ProfileLeft or 0 local halfW=(self.Holder.Size.X.Offset+
+reserve*self.Scale)/2 local halfH=self.Holder.Size.Y.Offset/2 local centerX=vp.X
+/2 local centerY=vp.Y/2 local margin=10 local sideShift=reserve*self.Scale/2
+local minX=margin-centerX+halfW+sideShift local maxX=vp.X-margin-centerX+halfW+
+sideShift local minY=margin-centerY+halfH local maxY=vp.Y-margin-centerY+halfH
+if minX>maxX then minX,maxX=0,0 end if minY>maxY then minY,maxY=0,0 end self.
+Offset=Vector2.new(Util.Clamp(self.Offset.X,minX,maxX),Util.Clamp(self.Offset.Y,
+minY,maxY))if self.Holder then self.Holder.Position=UDim2.new(0.5,self.Offset.X,
+0.5,self.Offset.Y)end end function Window:_ApplyScreenSize(screenWidth,
+screenHeight)screenWidth=math.max(screenWidth,160)screenHeight=math.max(
+screenHeight,120)self.Holder.Size=UDim2.fromOffset(screenWidth,screenHeight)self
+.Stage.Size=UDim2.fromOffset(screenWidth/self.Scale,screenHeight/self.Scale)self
+.Size=Vector2.new(screenWidth/self.Scale,screenHeight/self.Scale)end function
+Window:SetSize(size)if typeof(size)~='Vector2'then return self end local screenW
+=Util.Clamp(size.X*self.Scale,self.MinSize.X*self.Scale,self:
+_ComputeMaxScreenSize().X)local screenH=Util.Clamp(size.Y*self.Scale,self.
+MinSize.Y*self.Scale,self:_ComputeMaxScreenSize().Y)self:_ApplyScreenSize(
+screenW,screenH)self.Maximized=false if self.ProfilePanel and self.
+ProfileEnabled then self.ProfilePanel.Visible=true self.ProfilePanel.
+GroupTransparency=0 self.ProfileScale.Scale=1 end self:_ClampOffset()return self
+end function Window:_WireDrag(dragArea)local drag=Pointer.Bind({Target=dragArea,
+CanStart=function()return self.Draggable and not self.Maximized and not self.
+Destroyed end,Start=function(_,cursor)self._DragStartCursor=cursor self.
+_DragStartOffset=self.Offset self._DragMoved=false end,Move=function(cursor)if
+not self._DragStartCursor then return end local delta=cursor-self.
+_DragStartCursor if delta.Magnitude>3 then self._DragMoved=true end self.Offset=
+self._DragStartOffset+delta self:_ClampOffset()end,End=function()if self.
+_DragMoved then self._DragStartCursor=nil return end self._DragStartCursor=nil
+local now=os.clock()if self._LastTitleClick and now-self._LastTitleClick<0.34
+then self._LastTitleClick=nil self:ToggleMaximize()else self._LastTitleClick=now
+end end})self:_Track({Disconnect=function()drag.Disconnect()end})end function
+Window:_WireResize(handle)local resize=Pointer.Bind({Target=handle,CanStart=
+function()return self.Resizable and not self.Maximized and not self.Destroyed
+end,Start=function(_,cursor)self._ResizeStartCursor=cursor self._ResizeStartSize
+=Vector2.new(self.Holder.Size.X.Offset,self.Holder.Size.Y.Offset)self.
+_ResizeStartOffset=self.Offset end,Move=function(cursor)if not self.
+_ResizeStartCursor then return end local delta=cursor-self._ResizeStartCursor
+local maxScreen=self:_ComputeMaxScreenSize()local newW=Util.Clamp(self.
+_ResizeStartSize.X+delta.X,self.MinSize.X*self.Scale,maxScreen.X)local newH=Util
+.Clamp(self._ResizeStartSize.Y+delta.Y,self.MinSize.Y*self.Scale,maxScreen.Y)
+self:_ApplyScreenSize(newW,newH)self.Offset=self._ResizeStartOffset+Vector2.new(
+(newW-self._ResizeStartSize.X)/2,(newH-self._ResizeStartSize.Y)/2)self:
+_ClampOffset()end,End=function()self._ResizeStartCursor=nil end})self:_Track({
+Disconnect=function()resize.Disconnect()end})end function Window:
+_WireGlobalInput(props)local userInput=Services.UserInputService local toggleKey
+=props.ToggleKey if toggleKey==nil then toggleKey=Enum.KeyCode.RightShift end if
+toggleKey~=false then toggleKey=Util.NormalizeKey(toggleKey)end self.ToggleKey=
+toggleKey~=false and toggleKey or nil local escapeConnection=userInput.
+InputBegan:Connect(function(input,_processed)if self.Destroyed or input.KeyCode
+~=Enum.KeyCode.Escape then return end if not self.Opened and not self.
+_SearchOpen then return end if self._SearchOpen then self:CloseSearch()return
+end local top=self._DialogStack[#self._DialogStack]if top and top.Opened then
+top:Close()end end)self:_Track(escapeConnection)if self.ToggleKey then local
+toggleConnection=userInput.InputBegan:Connect(function(input,processed)if
+processed or self.Destroyed then return end if input.KeyCode~=self.ToggleKey
+then return end if self._RecordingKeybind then return end local focused=
+userInput:GetFocusedTextBox()if focused then return end if self.Opened then self
+:Close()else self:Open()end end)self:_Track(toggleConnection)end end function
+Window:_WireViewport()local camera=Services.Workspace and Services.Workspace.
 CurrentCamera if camera then local connection=camera:GetPropertyChangedSignal(
 'ViewportSize'):Connect(function()if self.Destroyed then return end if self.
 Maximized then local target=Vector2.new(math.max(Services.Viewport().X-24,320),
@@ -4106,26 +4106,21 @@ end if self.BlurObject then pcall(function()Anim.Tween(self.BlurObject,0.3,{
 Transparency=0},Enum.EasingStyle.Quint,Enum.EasingDirection.Out)end)end if
 reduced then self.ShellScale.Scale=1 else self.ShellScale.Scale=0.94 Anim.Scale(
 self.ShellScale,1,0.42,Enum.EasingStyle.Back,Enum.EasingDirection.Out)end if
-self.ProfilePanel and self.ProfilePanel.Visible then if Capabilities.CanvasGroup
-then if reduced then self.ProfilePanel.GroupTransparency=0 else self.
-ProfilePanel.GroupTransparency=1 Anim.Tween(self.ProfilePanel,0.34,{
-GroupTransparency=0},Enum.EasingStyle.Quint,Enum.EasingDirection.Out)end end if
-reduced then self.ProfileScale.Scale=1 else self.ProfileScale.Scale=0.95 Anim.
-Scale(self.ProfileScale,1,0.44,Enum.EasingStyle.Back,Enum.EasingDirection.Out)
-end end return self end function Window:Close(instant)if self.Destroyed then
-return self end if not self.Opened and not self.Holder.Visible then return self
-end self.Opened=false self:_CloseDropdowns(nil)if self._SearchOpen then self:
-CloseSearch()end local reduced=instant==true or self.ReducedMotion
-local function Finish()if self.Opened or self.Destroyed then return end self.
-Holder.Visible=false if self.DockEnabled and self.Dock then self.Dock.Visible=
-true self.DockVisible=true self.DockScale.Scale=0.85 Anim.Scale(self.DockScale,
-Util.Clamp(self.Scale,0.82,1.05),0.32,Enum.EasingStyle.Back,Enum.EasingDirection
-.Out)end end if self.BlurObject then pcall(function()Anim.Tween(self.BlurObject,
-0.24,{Transparency=1})end)end if self.ProfilePanel then if Capabilities.
-CanvasGroup then if reduced then self.ProfilePanel.GroupTransparency=1 else Anim
-.Tween(self.ProfilePanel,0.22,{GroupTransparency=1},Enum.EasingStyle.Quad,Enum.
-EasingDirection.Out)end end if reduced then self.ProfileScale.Scale=0.95 else
-Anim.Scale(self.ProfileScale,0.95,0.22,Enum.EasingStyle.Quad,Enum.
+self.ProfilePanel and self.ProfileEnabled then self.ProfilePanel.
+GroupTransparency=0 if reduced then self.ProfileScale.Scale=1 else self.
+ProfileScale.Scale=0.95 Anim.Scale(self.ProfileScale,1,0.44,Enum.EasingStyle.
+Back,Enum.EasingDirection.Out)end end return self end function Window:Close(
+instant)if self.Destroyed then return self end if not self.Opened and not self.
+Holder.Visible then return self end self.Opened=false self:_CloseDropdowns(nil)
+if self._SearchOpen then self:CloseSearch()end local reduced=instant==true or
+self.ReducedMotion local function Finish()if self.Opened or self.Destroyed then
+return end self.Holder.Visible=false if self.DockEnabled and self.Dock then self
+.Dock.Visible=true self.DockVisible=true self.DockScale.Scale=0.85 Anim.Scale(
+self.DockScale,Util.Clamp(self.Scale,0.82,1.05),0.32,Enum.EasingStyle.Back,Enum.
+EasingDirection.Out)end end if self.BlurObject then pcall(function()Anim.Tween(
+self.BlurObject,0.24,{Transparency=1})end)end if self.ProfilePanel then self.
+ProfilePanel.GroupTransparency=0 if reduced then self.ProfileScale.Scale=0.95
+else Anim.Scale(self.ProfileScale,0.95,0.22,Enum.EasingStyle.Quad,Enum.
 EasingDirection.Out)end end if reduced then if Capabilities.CanvasGroup then
 self.Shell.GroupTransparency=1 end Finish()else if Capabilities.CanvasGroup then
 Anim.Tween(self.Shell,0.22,{GroupTransparency=1},Enum.EasingStyle.Quad,Enum.
@@ -4138,103 +4133,102 @@ self.Maximized)and self.ProfileLeft or 0 self.Offset=Vector2.new(reserve*self.
 Scale/2,0)self.Holder.Position=UDim2.new(0.5,self.Offset.X,0.5,self.Offset.Y)
 return self end function Window:ToggleMaximize()if self.Maximized then self.
 Maximized=false if self.ProfilePanel and self.ProfileEnabled then self.
-ProfilePanel.Visible=true if Capabilities.CanvasGroup then self.ProfilePanel.
-GroupTransparency=0 end self.ProfileScale.Scale=1 end local restored=self.
-_RestoreSize or self.Size local restoredOffset=self._RestoreOffset or Vector2.
-new(0,0)self:_ApplyScreenSize(restored.X*self.Scale,restored.Y*self.Scale)self.
-Offset=restoredOffset self:_ClampOffset()return self end self._RestoreSize=
-Vector2.new(self.Size.X,self.Size.Y)self._RestoreOffset=Vector2.new(self.Offset.
-X,self.Offset.Y)local target=Vector2.new(math.max(Services.Viewport().X-24,320),
-math.max(Services.Viewport().Y-24,240))self.Maximized=true if self.ProfilePanel
-then self.ProfilePanel.Visible=false end self.Offset=Vector2.new(0,0)self:
-_ApplyScreenSize(target.X,target.Y)return self end function Window:Maximize()if
-not self.Maximized then return self:ToggleMaximize()end return self end function
-Window:Restore()if self.Maximized then return self:ToggleMaximize()end return
-self end function Window:SetTitle(title)self.Title=tostring(title or'FlintUI')if
-self.TitleLabel then self.TitleLabel.Text=self.Title end if self.DockTitle then
-self.DockTitle.Text=self.Title end return self end function Window:SetSubtitle(
-subtitle)self.Subtitle=tostring(subtitle or'')if self.SubtitleLabel then self.
-SubtitleLabel.Text=self.Subtitle self.SubtitleLabel.Visible=self.Subtitle~=''end
-return self end function Window:SetIcon(icon)self.Icon=icon if self.TitleIcon
-then self.TitleIcon:Set(icon)end if self.DockIcon then self.DockIcon:Set(icon)
-end return self end function Window:SetTheme(name)Theme:SetTheme(name)return
-self end function Window:SetAccent(accent)Theme:SetAccent(accent)return self end
-function Window:Get(flag)local element=self._Registry[flag]return element and
-element.Value end function Window:Set(flag,value)local element=self._Registry[
-flag]if not element or not element.Set then return false end element:Set(value)
-return true end function Window:Save(name)local ok,err=Config.Save(self,name)
-return ok,err end function Window:Load(name)return Config.Load(self,name)end
-function Window:Reset()return Config.Reset(self)end function Window:ListConfigs(
-)return Config.List(self)end function Window:DeleteConfig(name)return Config.
-Delete(self,name)end function Window:Notify(props)return self.Library:Notify(
-props,self)end function Window:Dialog(props)props=props or{}local width=props.
-Width or 390 local overlay=Primitives.Create('Frame',{Name='DialogOverlay',
-Parent=self.Stage,Size=UDim2.fromScale(1,1),BackgroundTransparency=1,
-BorderSizePixel=0,Visible=false,ZIndex=100})Primitives.Corner(overlay,self.
-Radius)local backdrop=Primitives.Create('TextButton',{Name='Backdrop',Parent=
-overlay,Size=UDim2.fromScale(1,1),BackgroundColor3=Color3.new(0,0,0),
-BackgroundTransparency=0,BorderSizePixel=0,Text='',AutoButtonColor=false,ZIndex=
-100})Primitives.Corner(backdrop,self.Radius)local card=Primitives.Create('Frame'
-,{Name='DialogCard',Parent=overlay,AnchorPoint=Vector2.new(0.5,0.5),Position=
-UDim2.fromScale(0.5,0.5),Size=UDim2.fromOffset(width,0),AutomaticSize=Enum.
-AutomaticSize.Y,BackgroundColor3=Color3.new(1,1,1),BackgroundTransparency=0,
-BorderSizePixel=0,Active=true,ZIndex=102})Primitives.Corner(card,22)Theme:Bind(
-card,'BackgroundColor3','Panel')Primitives.Gradient(card,'PanelTop',
-'PanelBottom',120)Primitives.Stroke(card,'CardBorder',1,0)Primitives.
-AddBlurLayer(card,22,'Medium',102)Primitives.AddSheen(card,22,0.9,103)Primitives
-.Shadow(card,'Shadow',48,18,-12,-10,0.2)local cardScale=Primitives.Create(
-'UIScale',{Parent=card,Scale=0.92})local body=Primitives.Create('Frame',{Name=
-'Body',Parent=card,Size=UDim2.new(1,0,0,0),AutomaticSize=Enum.AutomaticSize.Y,
-BackgroundTransparency=1,BorderSizePixel=0,ZIndex=104})Primitives.Create(
-'UIPadding',{Parent=body,PaddingTop=UDim.new(0,22),PaddingBottom=UDim.new(0,22),
-PaddingLeft=UDim.new(0,22),PaddingRight=UDim.new(0,22)})Primitives.Create(
-'UIListLayout',{Parent=body,FillDirection=Enum.FillDirection.Vertical,SortOrder=
-Enum.SortOrder.LayoutOrder,HorizontalAlignment=Enum.HorizontalAlignment.Left,
-Padding=UDim.new(0,12)})local header=Primitives.Create('Frame',{Name='Header',
-Parent=body,Size=UDim2.new(1,0,0,0),AutomaticSize=Enum.AutomaticSize.Y,
-BackgroundTransparency=1,BorderSizePixel=0,LayoutOrder=1,ZIndex=105})Primitives.
-Create('UIListLayout',{Parent=header,FillDirection=Enum.FillDirection.Horizontal
-,SortOrder=Enum.SortOrder.LayoutOrder,VerticalAlignment=Enum.VerticalAlignment.
-Center,HorizontalAlignment=Enum.HorizontalAlignment.Left,Padding=UDim.new(0,12)}
-)local badge=Primitives.Create('Frame',{Name='IconBadge',Parent=header,Size=
-UDim2.fromOffset(38,38),BackgroundColor3=Color3.new(1,1,1),
-BackgroundTransparency=0,BorderSizePixel=0,LayoutOrder=1,ZIndex=106})Primitives.
-Corner(badge,12)Theme:Bind(badge,'BackgroundColor3','AccentSoft')local badgeIcon
-=Icon.Create({Parent=badge,Icon=props.Icon or'lucide:sparkles',Size=19,Color=
-props.IconColor or'Accent'})badgeIcon.Instance.AnchorPoint=Vector2.new(0.5,0.5)
-badgeIcon.Instance.Position=UDim2.fromScale(0.5,0.5)badgeIcon.Instance.ZIndex=
-107 local title=Primitives.Create('TextLabel',{Name='Title',Parent=header,
-BackgroundTransparency=1,BorderSizePixel=0,Size=Capabilities.UIFlexItem and
-UDim2.new(0,0,0,0)or UDim2.new(1,-50,0,0),AutomaticSize=Enum.AutomaticSize.Y,
-Text=tostring(props.Title or'Dialog'),TextSize=17,FontFace=Fonts.Get('SemiBold')
-,TextColor3=Color3.new(1,1,1),TextXAlignment=Enum.TextXAlignment.Left,
-TextWrapped=true,LayoutOrder=2,ZIndex=106})if Capabilities.UIFlexItem then
-Primitives.Create('UIFlexItem',{Parent=title,FlexMode=Enum.UIFlexMode.Fill})end
-Theme:Bind(title,'TextColor3','Text')local message=nil if props.Content and
-props.Content~=''then message=Primitives.Create('TextLabel',{Name='Content',
-Parent=body,BackgroundTransparency=1,BorderSizePixel=0,Size=UDim2.new(1,0,0,0),
-AutomaticSize=Enum.AutomaticSize.Y,Text=tostring(props.Content),TextSize=13,
-FontFace=Fonts.Get('Regular'),TextColor3=Color3.new(1,1,1),TextXAlignment=Enum.
-TextXAlignment.Left,TextWrapped=true,LayoutOrder=2,ZIndex=105})Theme:Bind(
-message,'TextColor3','TextSecondary')end local dialog={Window=self,Instance=
-overlay,Card=card,Opened=false,Title=props.Title or'Dialog',Content=props.
-Content,Actions=props.Actions or{},Dismissable=props.Dismissable~=false}local
-actions=dialog.Actions if#actions>0 then local vertical=props.ActionsDirection==
-'Vertical'or props.ActionsDirection=='vertical'local actionsFrame=Primitives.
-Create('Frame',{Name='Actions',Parent=body,Size=UDim2.new(1,0,0,40),
-AutomaticSize=vertical and Enum.AutomaticSize.Y or Enum.AutomaticSize.None,
-BackgroundTransparency=1,BorderSizePixel=0,LayoutOrder=3,ZIndex=105})Primitives.
-Create('UIListLayout',{Parent=actionsFrame,FillDirection=vertical and Enum.
-FillDirection.Vertical or Enum.FillDirection.Horizontal,SortOrder=Enum.SortOrder
-.LayoutOrder,VerticalAlignment=Enum.VerticalAlignment.Center,HorizontalAlignment
-=Enum.HorizontalAlignment.Left,Padding=UDim.new(0,8)})local count=#actions for
-index,action in actions do local style=action.Style or action.Variant if not
-style then if action.Danger then style='Danger'elseif index==count then style=
-'Primary'else style='Secondary'end end local size if vertical then size=UDim2.
-new(1,0,0,40)else size=UDim2.new(1/count,-(8*(count-1))/count,0,40)end
-Primitives.Button({Parent=actionsFrame,Title=action.Title or'OK',Icon=action.
-Icon,Style=style,Size=size,Height=40,LayoutOrder=index,OnClick=function(
-buttonHandle)if typeof(action.OnClick)=='function'then Util.SafeCall(
+ProfilePanel.Visible=true self.ProfilePanel.GroupTransparency=0 self.
+ProfileScale.Scale=1 end local restored=self._RestoreSize or self.Size local
+restoredOffset=self._RestoreOffset or Vector2.new(0,0)self:_ApplyScreenSize(
+restored.X*self.Scale,restored.Y*self.Scale)self.Offset=restoredOffset self:
+_ClampOffset()return self end self._RestoreSize=Vector2.new(self.Size.X,self.
+Size.Y)self._RestoreOffset=Vector2.new(self.Offset.X,self.Offset.Y)local target=
+Vector2.new(math.max(Services.Viewport().X-24,320),math.max(Services.Viewport().
+Y-24,240))self.Maximized=true if self.ProfilePanel then self.ProfilePanel.
+Visible=false end self.Offset=Vector2.new(0,0)self:_ApplyScreenSize(target.X,
+target.Y)return self end function Window:Maximize()if not self.Maximized then
+return self:ToggleMaximize()end return self end function Window:Restore()if self
+.Maximized then return self:ToggleMaximize()end return self end function Window:
+SetTitle(title)self.Title=tostring(title or'FlintUI')if self.TitleLabel then
+self.TitleLabel.Text=self.Title end if self.DockTitle then self.DockTitle.Text=
+self.Title end return self end function Window:SetSubtitle(subtitle)self.
+Subtitle=tostring(subtitle or'')if self.SubtitleLabel then self.SubtitleLabel.
+Text=self.Subtitle self.SubtitleLabel.Visible=self.Subtitle~=''end return self
+end function Window:SetIcon(icon)self.Icon=icon if self.TitleIcon then self.
+TitleIcon:Set(icon)end if self.DockIcon then self.DockIcon:Set(icon)end return
+self end function Window:SetTheme(name)Theme:SetTheme(name)return self end
+function Window:SetAccent(accent)Theme:SetAccent(accent)return self end function
+Window:Get(flag)local element=self._Registry[flag]return element and element.
+Value end function Window:Set(flag,value)local element=self._Registry[flag]if
+not element or not element.Set then return false end element:Set(value)return
+true end function Window:Save(name)local ok,err=Config.Save(self,name)return ok,
+err end function Window:Load(name)return Config.Load(self,name)end function
+Window:Reset()return Config.Reset(self)end function Window:ListConfigs()return
+Config.List(self)end function Window:DeleteConfig(name)return Config.Delete(self
+,name)end function Window:Notify(props)return self.Library:Notify(props,self)end
+function Window:Dialog(props)props=props or{}local width=props.Width or 390
+local overlay=Primitives.Create('Frame',{Name='DialogOverlay',Parent=self.Stage,
+Size=UDim2.fromScale(1,1),BackgroundTransparency=1,BorderSizePixel=0,Visible=
+false,ZIndex=100})Primitives.Corner(overlay,self.Radius)local backdrop=
+Primitives.Create('TextButton',{Name='Backdrop',Parent=overlay,Size=UDim2.
+fromScale(1,1),BackgroundColor3=Color3.new(0,0,0),BackgroundTransparency=0,
+BorderSizePixel=0,Text='',AutoButtonColor=false,ZIndex=100})Primitives.Corner(
+backdrop,self.Radius)local card=Primitives.Create('Frame',{Name='DialogCard',
+Parent=overlay,AnchorPoint=Vector2.new(0.5,0.5),Position=UDim2.fromScale(0.5,0.5
+),Size=UDim2.fromOffset(width,0),AutomaticSize=Enum.AutomaticSize.Y,
+BackgroundColor3=Color3.new(1,1,1),BackgroundTransparency=0,BorderSizePixel=0,
+Active=true,ZIndex=102})Primitives.Corner(card,22)Theme:Bind(card,
+'BackgroundColor3','Panel')Primitives.Gradient(card,'PanelTop','PanelBottom',120
+)Primitives.Stroke(card,'CardBorder',1,0)Primitives.AddBlurLayer(card,22,
+'Medium',102)Primitives.AddSheen(card,22,0.9,103)Primitives.Shadow(card,'Shadow'
+,48,18,-12,-10,0.2)local cardScale=Primitives.Create('UIScale',{Parent=card,
+Scale=0.92})local body=Primitives.Create('Frame',{Name='Body',Parent=card,Size=
+UDim2.new(1,0,0,0),AutomaticSize=Enum.AutomaticSize.Y,BackgroundTransparency=1,
+BorderSizePixel=0,ZIndex=104})Primitives.Create('UIPadding',{Parent=body,
+PaddingTop=UDim.new(0,22),PaddingBottom=UDim.new(0,22),PaddingLeft=UDim.new(0,22
+),PaddingRight=UDim.new(0,22)})Primitives.Create('UIListLayout',{Parent=body,
+FillDirection=Enum.FillDirection.Vertical,SortOrder=Enum.SortOrder.LayoutOrder,
+HorizontalAlignment=Enum.HorizontalAlignment.Left,Padding=UDim.new(0,12)})local
+header=Primitives.Create('Frame',{Name='Header',Parent=body,Size=UDim2.new(1,0,0
+,0),AutomaticSize=Enum.AutomaticSize.Y,BackgroundTransparency=1,BorderSizePixel=
+0,LayoutOrder=1,ZIndex=105})Primitives.Create('UIListLayout',{Parent=header,
+FillDirection=Enum.FillDirection.Horizontal,SortOrder=Enum.SortOrder.LayoutOrder
+,VerticalAlignment=Enum.VerticalAlignment.Center,HorizontalAlignment=Enum.
+HorizontalAlignment.Left,Padding=UDim.new(0,12)})local badge=Primitives.Create(
+'Frame',{Name='IconBadge',Parent=header,Size=UDim2.fromOffset(38,38),
+BackgroundColor3=Color3.new(1,1,1),BackgroundTransparency=0,BorderSizePixel=0,
+LayoutOrder=1,ZIndex=106})Primitives.Corner(badge,12)Theme:Bind(badge,
+'BackgroundColor3','AccentSoft')local badgeIcon=Icon.Create({Parent=badge,Icon=
+props.Icon or'lucide:sparkles',Size=19,Color=props.IconColor or'Accent'})
+badgeIcon.Instance.AnchorPoint=Vector2.new(0.5,0.5)badgeIcon.Instance.Position=
+UDim2.fromScale(0.5,0.5)badgeIcon.Instance.ZIndex=107 local title=Primitives.
+Create('TextLabel',{Name='Title',Parent=header,BackgroundTransparency=1,
+BorderSizePixel=0,Size=Capabilities.UIFlexItem and UDim2.new(0,0,0,0)or UDim2.
+new(1,-50,0,0),AutomaticSize=Enum.AutomaticSize.Y,Text=tostring(props.Title or
+'Dialog'),TextSize=17,FontFace=Fonts.Get('SemiBold'),TextColor3=Color3.new(1,1,1
+),TextXAlignment=Enum.TextXAlignment.Left,TextWrapped=true,LayoutOrder=2,ZIndex=
+106})if Capabilities.UIFlexItem then Primitives.Create('UIFlexItem',{Parent=
+title,FlexMode=Enum.UIFlexMode.Fill})end Theme:Bind(title,'TextColor3','Text')
+local message=nil if props.Content and props.Content~=''then message=Primitives.
+Create('TextLabel',{Name='Content',Parent=body,BackgroundTransparency=1,
+BorderSizePixel=0,Size=UDim2.new(1,0,0,0),AutomaticSize=Enum.AutomaticSize.Y,
+Text=tostring(props.Content),TextSize=13,FontFace=Fonts.Get('Regular'),
+TextColor3=Color3.new(1,1,1),TextXAlignment=Enum.TextXAlignment.Left,TextWrapped
+=true,LayoutOrder=2,ZIndex=105})Theme:Bind(message,'TextColor3','TextSecondary')
+end local dialog={Window=self,Instance=overlay,Card=card,Opened=false,Title=
+props.Title or'Dialog',Content=props.Content,Actions=props.Actions or{},
+Dismissable=props.Dismissable~=false}local actions=dialog.Actions if#actions>0
+then local vertical=props.ActionsDirection=='Vertical'or props.ActionsDirection
+=='vertical'local actionsFrame=Primitives.Create('Frame',{Name='Actions',Parent=
+body,Size=UDim2.new(1,0,0,40),AutomaticSize=vertical and Enum.AutomaticSize.Y or
+Enum.AutomaticSize.None,BackgroundTransparency=1,BorderSizePixel=0,LayoutOrder=3
+,ZIndex=105})Primitives.Create('UIListLayout',{Parent=actionsFrame,FillDirection
+=vertical and Enum.FillDirection.Vertical or Enum.FillDirection.Horizontal,
+SortOrder=Enum.SortOrder.LayoutOrder,VerticalAlignment=Enum.VerticalAlignment.
+Center,HorizontalAlignment=Enum.HorizontalAlignment.Left,Padding=UDim.new(0,8)})
+local count=#actions for index,action in actions do local style=action.Style or
+action.Variant if not style then if action.Danger then style='Danger'elseif
+index==count then style='Primary'else style='Secondary'end end local size if
+vertical then size=UDim2.new(1,0,0,40)else size=UDim2.new(1/count,-(8*(count-1))
+/count,0,40)end Primitives.Button({Parent=actionsFrame,Title=action.Title or'OK'
+,Icon=action.Icon,Style=style,Size=size,Height=40,LayoutOrder=index,OnClick=
+function(buttonHandle)if typeof(action.OnClick)=='function'then Util.SafeCall(
 'Dialog.Action',action.OnClick,dialog,buttonHandle)end if action.Close~=false
 and action.KeepOpen~=true then dialog:Close()end end})end end function dialog:
 Open()if self.Opened or self.Window.Destroyed then return self end self.Opened=
@@ -4402,7 +4396,7 @@ __FLINT_BUNDLE.d()local Icons=__FLINT_BUNDLE.g()local Services=__FLINT_BUNDLE.c(
 )local Signal=__FLINT_BUNDLE.f()local Theme=__FLINT_BUNDLE.j()local Util=
 __FLINT_BUNDLE.h()local Primitives=__FLINT_BUNDLE.m()local KeySystem=
 __FLINT_BUNDLE.n()local Notification=__FLINT_BUNDLE.o()local Window=
-__FLINT_BUNDLE.F()local Library={Version='1.1.0',Name='FlintUI',Windows={},
+__FLINT_BUNDLE.F()local Library={Version='1.1.1',Name='FlintUI',Windows={},
 KeySystems={},ScreenGui=nil,Notifications=nil,SelectedWindow=nil,Initialized=
 false,Key=nil,KeySystemUnlocked=false,DefaultKeySystem=nil,KeyChanged=Signal.
 new('KeyChanged'),_FocusCounter=0,Theme=Theme,Icons=Icons,Haptic=Haptic,Util=

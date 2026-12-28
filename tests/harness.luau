@@ -314,6 +314,13 @@ local function InstanceIndex(self, key)
 	if key == "Parent" then
 		return rawget(self, "_parent")
 	end
+	if key == "Visible" then
+		local visible = self._props.Visible
+		if visible == nil then
+			return guiClasses[self._className] == true
+		end
+		return visible
+	end
 	local computed = Computed[key]
 	if computed then
 		return computed(self)

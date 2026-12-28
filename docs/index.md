@@ -36,7 +36,7 @@ features:
 
 ```lua
 local FlintUI = loadstring(
-	game:HttpGet("https://cdn.jsdelivr.net/gh/watereater5558-bytecode/FlintUI@v1.1.0/dist/FlintUI.min.luau")
+	game:HttpGet("https://cdn.jsdelivr.net/gh/watereater5558-bytecode/FlintUI@v1.1.1/dist/FlintUI.min.luau")
 )()
 ```
 
@@ -51,7 +51,7 @@ FlintUI:Init({
 
 local window = FlintUI:Window({
 	Title = "My Hub",
-	Subtitle = "FlintUI 1.1.0",
+	Subtitle = "FlintUI 1.1.1",
 	Icon = "lucide:sparkles",
 	ToggleKey = Enum.KeyCode.RightShift,
 })

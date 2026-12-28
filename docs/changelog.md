@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.1.1
+
+- Fixed the profile sidecar rendering nearly transparent or blank after the window opened. The sidecar now stays fully opaque and only animates its scale on open and close.
+- Profile sidecar creation now sets `Visible` and `GroupTransparency` explicitly.
+- Opening a window no longer depends on the sidecar visibility flag to keep it opaque.
+- Test harness now treats `Visible` as `true` by default for GUI instances, matching Roblox behavior.
+- Added checks that the sidecar stays opaque through open, close, reopen, and key unlock.
+
 ## 1.1.0
 
 - Added the left profile sidecar panel with Roblox avatar, display name, username, user ID, HWID, and license key row.

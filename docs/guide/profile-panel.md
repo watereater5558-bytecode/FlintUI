@@ -97,6 +97,6 @@ window.User:SetAnonymous(false)
 
 ## Layout details
 
-The sidecar is parented to the window stage at `x = -(ProfileWidth + ProfileGap)`, with the same height as the main window. It fades and scales with the main shell when the window opens or closes. Drag clamping reserves the sidecar width so the full assembly stays on screen. Maximizing hides the sidecar and restoring brings it back.
+The sidecar is parented to the window stage at `x = -(ProfileWidth + ProfileGap)`, with the same height as the main window. It stays fully opaque and animates its scale with the main shell when the window opens or closes. Drag clamping reserves the sidecar width so the full assembly stays on screen. Maximizing hides the sidecar and restoring brings it back.
 
 The sidecar uses a scrolling content column, so long HWIDs or keys wrap and remain reachable on short windows.
