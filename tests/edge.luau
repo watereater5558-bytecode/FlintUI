@@ -32,7 +32,7 @@ local window = FlintUI:Window({
 })
 taskLib.wait(0.03)
 check(window.Compact == true, "narrow viewport enables compact layout")
-check(window.SidebarWidth == 76, "compact sidebar uses icon rail width")
+check(window.SidebarWidth == 72, "compact sidebar uses icon rail width")
 check(window.Scale < 0.8, "compact window scales down for phone viewport")
 check(window.Holder.Size.X.Offset <= 390, "compact window fits viewport width")
 

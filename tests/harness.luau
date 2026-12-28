@@ -490,6 +490,11 @@ function Harness.New(options)
 		return roblox.Vector2.new(#tostring(text) * size * 0.55, size)
 	end
 
+	local analyticsService = harness.InstanceNew("RbxAnalyticsService")
+	function analyticsService:GetClientId()
+		return "MOCK-HWID-1234-5678"
+	end
+
 	harness.Services = {
 		UserInputService = userInput,
 		Players = players,
@@ -505,6 +510,7 @@ function Harness.New(options)
 		SoundService = harness.InstanceNew("SoundService"),
 		HapticService = harness.InstanceNew("HapticService"),
 		ReplicatedStorage = harness.InstanceNew("ReplicatedStorage"),
+		RbxAnalyticsService = analyticsService,
 	}
 
 	harness.Game = {

@@ -17,6 +17,18 @@ globals:
     args:
     - required: false
       type: '...'
+  gethwid:
+    args:
+    - required: false
+      type: '...'
+  get_hwid:
+    args:
+    - required: false
+      type: '...'
+  hwid:
+    args:
+    - required: false
+      type: '...'
   writefile:
     args:
     - required: false

@@ -1,4 +1,4 @@
-local CDN_URL = "https://cdn.jsdelivr.net/gh/watereater5558-bytecode/FlintUI@v1.0.2/dist/FlintUI.min.luau"
+local CDN_URL = "https://cdn.jsdelivr.net/gh/watereater5558-bytecode/FlintUI@v1.1.0/dist/FlintUI.min.luau"
 local FlintUI = loadstring(game:HttpGet(CDN_URL))()
 
 FlintUI:Init({
@@ -8,42 +8,33 @@ FlintUI:Init({
 	Icons = { Enabled = true, Type = "lucide" },
 })
 
-local keySystem = FlintUI:KeySystem({
-	Title = "FlintUI Access",
-	Author = "Protected script hub",
-	Body = "Enter the demo key to continue. Key: FLINT-DEMO-2026",
-	Icon = "lucide:shield-check",
-	Keys = { "FLINT-DEMO-2026" },
-	GetKey = "https://github.com/watereater5558-bytecode/FlintUI",
-	RememberKey = true,
-	KeyPath = "FlintUI/key.txt",
-	MaxAttempts = 5,
-	Cooldown = 15,
-	CanClose = false,
-	OnSuccess = function(key)
-		print("Unlocked with", key)
-	end,
-})
-
-if not keySystem:Wait() then
-	return
-end
-
 local window = FlintUI:Window({
 	Title = "My Hub",
-	Subtitle = "FlintUI 1.0.2",
+	Subtitle = "FlintUI 1.1.0",
 	Icon = "lucide:sparkles",
 	ToggleKey = Enum.KeyCode.RightShift,
 	Config = { AutoSave = true, AutoLoad = true, Path = "MyHub/settings.json" },
+	KeySystem = {
+		Title = "FlintUI Access",
+		Author = "Protected script hub",
+		Body = "Enter the demo key to continue. Key: FLINT-DEMO-2026",
+		Icon = "lucide:shield-check",
+		Keys = { "FLINT-DEMO-2026" },
+		GetKey = "https://github.com/watereater5558-bytecode/FlintUI",
+		RememberKey = true,
+		KeyPath = "FlintUI/key.txt",
+		MaxAttempts = 5,
+		Cooldown = 15,
+	},
 })
 
-window:Tag({ Title = "v1.0.2", Icon = "lucide:tag" })
+window:Tag({ Title = "v1.1.0", Icon = "lucide:tag" })
 window:CreateSection({ Title = "General" })
 
 local home = window:CreateTab({ Title = "Home", Icon = "lucide:house", Description = "Main controls" })
 home:Paragraph({
 	Title = "Welcome",
-	Content = "Loaded from the latest CDN bundle.",
+	Content = "Loaded from the pinned CDN bundle. The profile panel on the left shows your Roblox identity.",
 	Icon = "lucide:sparkles",
 })
 home:CreateToggle({
@@ -100,7 +91,7 @@ controls:CreateCheckbox({
 	Icon = "lucide:eye-off",
 	Flag = "StreamerMode",
 	OnToggle = function(enabled)
-		if window.User.SetAnonymous then
+		if window.User and window.User.SetAnonymous then
 			window.User:SetAnonymous(enabled)
 		end
 	end,
@@ -174,4 +165,11 @@ actions:CreateDropdown({
 	OnChange = function(value)
 		FlintUI:SetAccent(value)
 	end,
+})
+
+FlintUI:Notify({
+	Title = "FlintUI ready",
+	Content = "Press RightShift to toggle the hub.",
+	Icon = "lucide:sparkles",
+	Variant = "Info",
 })

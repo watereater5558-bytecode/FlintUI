@@ -697,10 +697,22 @@ function KeySystem.new(library, props)
 		end
 	end
 
+	function self:_PublishKey(key)
+		self.Key = key
+		if self.Library then
+			self.Library.Key = key
+			self.Library.KeySystemUnlocked = true
+			if self.Library.KeyChanged then
+				self.Library.KeyChanged:Fire(key)
+			end
+		end
+	end
+
 	function self:_Success(key)
 		self.Checking = false
 		self.Unlocked = true
 		self.Closed = false
+		self:_PublishKey(key)
 		self.SubmitButton:SetEnabled(false)
 		self.SubmitButton:SetTitle("Unlocked")
 		self.SubmitButton:SetIcon("lucide:check")
@@ -925,6 +937,7 @@ function KeySystem.new(library, props)
 				if ok then
 					self.RememberValue = true
 					self.Unlocked = true
+					self:_PublishKey(key)
 					if self.ScreenGui then
 						self.ScreenGui.Enabled = false
 					end

@@ -1,0 +1,109 @@
+# Display Elements
+
+## Paragraph
+
+```lua
+tab:CreateParagraph({
+	Title = "Welcome",
+	Content = "Body text",
+	Icon = "lucide:sparkles",
+})
+```
+
+The icon sits inline with the title. Methods: `Set`, `SetTitle`, `SetContent`.
+
+## Label, Divider, Space
+
+```lua
+tab:CreateLabel({ Text = "Section caption", Uppercase = true, TextColor = "TextMuted", TextSize = 11 })
+tab:CreateDivider({ Text = "or", Spacing = 8 })
+tab:CreateDivider({ Line = false, Spacing = 16 })
+tab:CreateSpace({ Height = 8 })
+```
+
+## Badge
+
+```lua
+tab:CreateBadge({ Title = "New", Icon = "lucide:sparkles" })
+```
+
+Methods: `SetText`, `SetColor`, `SetIcon`.
+
+## Stat
+
+```lua
+local stat = tab:CreateStat({
+	Title = "Kills",
+	Description = "This session",
+	Value = 128,
+	Prefix = "",
+	Suffix = "",
+	Icon = "lucide:crosshair",
+	Trend = "+12%",
+	TrendColor = "Success",
+})
+stat:Set(130)
+```
+
+## Progress
+
+```lua
+local progress = tab:CreateProgress({
+	Title = "Download",
+	Range = { 0, 100 },
+	Value = 35,
+	Icon = "lucide:cloud-download",
+	Format = function(value, _, max)
+		return tostring(value) .. " of " .. tostring(max)
+	end,
+})
+```
+
+Supports `Steps`, `Indeterminate`, `Text`, `ShowValue`. Methods: `Set`, `SetRange`, `SetText`, `SetIndeterminate`, `Get`, `GetPercentage`.
+
+## Code and Console
+
+```lua
+local code = tab:CreateCode({
+	Title = "Example",
+	Code = "print('hello')",
+	CanCopy = true,
+	MaxHeight = 240,
+})
+
+local console = tab:CreateConsole({
+	Title = "Event Log",
+	Text = "Ready",
+	Height = 140,
+	Follow = true,
+	MaxLines = 200,
+})
+console:Append("line one\nline two")
+console:Clear()
+local copied = console:Copy()
+```
+
+## Image
+
+```lua
+local image = tab:CreateImage({
+	Image = "rbxthumb://type=AvatarHeadShot&id=1&w=420&h=420",
+	AspectRatio = 1.6,
+	Caption = "Preview",
+	OnClick = function() end,
+})
+```
+
+Methods: `Set`, `SetHeight`, `SetAspectRatio`.
+
+## Viewport
+
+```lua
+local viewport = tab:CreateViewport({
+	Object = workspace.SomeModel,
+	Height = 170,
+	Interactive = true,
+})
+```
+
+Methods: `SetObject`, `SetHeight`, `Focus`.

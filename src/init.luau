@@ -12,7 +12,7 @@ local Notification = require("./ui/Notification")
 local Window = require("./ui/Window")
 
 local Library = {
-	Version = "1.0.2",
+	Version = "1.1.0",
 	Name = "FlintUI",
 	Windows = {},
 	KeySystems = {},
@@ -20,6 +20,10 @@ local Library = {
 	Notifications = nil,
 	SelectedWindow = nil,
 	Initialized = false,
+	Key = nil,
+	KeySystemUnlocked = false,
+	DefaultKeySystem = nil,
+	KeyChanged = Signal.new("KeyChanged"),
 	_FocusCounter = 0,
 	Theme = Theme,
 	Icons = Icons,
@@ -51,6 +55,13 @@ function Library:Init(options)
 	end
 	if options.Haptics ~= nil then
 		Haptic.SetEnabled(options.Haptics == true)
+	end
+	if options.KeySystem ~= nil then
+		if typeof(options.KeySystem) == "table" then
+			self.DefaultKeySystem = options.KeySystem
+		elseif options.KeySystem == false then
+			self.DefaultKeySystem = nil
+		end
 	end
 
 	if options.Icons ~= false then
@@ -114,6 +125,15 @@ end
 
 function Library:CreateWindow(props)
 	return self:Window(props)
+end
+
+function Library:SetKeySystem(config)
+	if typeof(config) == "table" then
+		self.DefaultKeySystem = config
+	elseif config == false or config == nil then
+		self.DefaultKeySystem = nil
+	end
+	return self
 end
 
 function Library:KeySystem(props)
@@ -241,6 +261,9 @@ function Library:Unload()
 	end
 	self.SelectedWindow = nil
 	self.Initialized = false
+	self.Key = nil
+	self.KeySystemUnlocked = false
+	self.DefaultKeySystem = nil
 	return self
 end
 

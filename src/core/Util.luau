@@ -293,4 +293,49 @@ function Util.IsLight(color)
 	return Util.Luminance(color) > 0.5
 end
 
+function Util.GetHWID()
+	if Util._HWID then
+		return Util._HWID
+	end
+	local function Clean(value)
+		if typeof(value) ~= "string" then
+			return nil
+		end
+		local text = Util.Trim(value)
+		if text == "" then
+			return nil
+		end
+		return text
+	end
+	local value = nil
+	local ok, result = pcall(function()
+		if typeof(gethwid) == "function" then
+			return gethwid()
+		end
+		if typeof(get_hwid) == "function" then
+			return get_hwid()
+		end
+		if typeof(hwid) == "function" then
+			return hwid()
+		end
+		if typeof(syn) == "table" and typeof(syn.get_hwid) == "function" then
+			return syn.get_hwid()
+		end
+		return nil
+	end)
+	if ok then
+		value = Clean(result)
+	end
+	if not value then
+		local okClient, clientId = pcall(function()
+			return game:GetService("RbxAnalyticsService"):GetClientId()
+		end)
+		if okClient then
+			value = Clean(clientId)
+		end
+	end
+	Util._HWID = value or "Unavailable"
+	return Util._HWID
+end
+
 return Util

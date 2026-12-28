@@ -1216,6 +1216,51 @@ function Util.IsLight(color)
 	return Util.Luminance(color) > 0.5
 end
 
+function Util.GetHWID()
+	if Util._HWID then
+		return Util._HWID
+	end
+	local function Clean(value)
+		if typeof(value) ~= "string" then
+			return nil
+		end
+		local text = Util.Trim(value)
+		if text == "" then
+			return nil
+		end
+		return text
+	end
+	local value = nil
+	local ok, result = pcall(function()
+		if typeof(gethwid) == "function" then
+			return gethwid()
+		end
+		if typeof(get_hwid) == "function" then
+			return get_hwid()
+		end
+		if typeof(hwid) == "function" then
+			return hwid()
+		end
+		if typeof(syn) == "table" and typeof(syn.get_hwid) == "function" then
+			return syn.get_hwid()
+		end
+		return nil
+	end)
+	if ok then
+		value = Clean(result)
+	end
+	if not value then
+		local okClient, clientId = pcall(function()
+			return game:GetService("RbxAnalyticsService"):GetClientId()
+		end)
+		if okClient then
+			value = Clean(clientId)
+		end
+	end
+	Util._HWID = value or "Unavailable"
+	return Util._HWID
+end
+
 return Util
 end function __FLINT_BUNDLE.h():typeof(__modImpl())local v=__FLINT_BUNDLE.cache.h if not v then v={c=__modImpl()}__FLINT_BUNDLE.cache.h=v end return v.c end end do local function __modImpl()
 local function C(hex, transparency)
@@ -3892,10 +3937,22 @@ function KeySystem.new(library, props)
 		end
 	end
 
+	function self:_PublishKey(key)
+		self.Key = key
+		if self.Library then
+			self.Library.Key = key
+			self.Library.KeySystemUnlocked = true
+			if self.Library.KeyChanged then
+				self.Library.KeyChanged:Fire(key)
+			end
+		end
+	end
+
 	function self:_Success(key)
 		self.Checking = false
 		self.Unlocked = true
 		self.Closed = false
+		self:_PublishKey(key)
 		self.SubmitButton:SetEnabled(false)
 		self.SubmitButton:SetTitle("Unlocked")
 		self.SubmitButton:SetIcon("lucide:check")
@@ -4120,6 +4177,7 @@ function KeySystem.new(library, props)
 				if ok then
 					self.RememberValue = true
 					self.Unlocked = true
+					self:_PublishKey(key)
 					if self.ScreenGui then
 						self.ScreenGui.Enabled = false
 					end
@@ -11846,6 +11904,7 @@ end function __FLINT_BUNDLE.E():typeof(__modImpl())local v=__FLINT_BUNDLE.cache.
 local Anim = __FLINT_BUNDLE.k()
 local Capabilities = __FLINT_BUNDLE.a()
 local Config = __FLINT_BUNDLE.p()
+local Filesystem = __FLINT_BUNDLE.e()
 local Fonts = __FLINT_BUNDLE.b()
 local Haptic = __FLINT_BUNDLE.d()
 local Icon = __FLINT_BUNDLE.l()
@@ -11899,6 +11958,20 @@ local function Pick(source, primary, secondary, fallback)
 	return fallback
 end
 
+local function ResolveKeyConfig(library, props)
+	local config = props.KeySystem
+	if config == nil then
+		config = library.DefaultKeySystem
+	end
+	if config == true then
+		config = library.DefaultKeySystem
+	end
+	if typeof(config) ~= "table" then
+		return nil
+	end
+	return config
+end
+
 function Window.new(library, props)
 	props = props or {}
 	local self = setmetatable({}, Window)
@@ -11932,32 +12005,59 @@ function Window.new(library, props)
 	self.Resizable = props.Resizable ~= false
 	self.DockEnabled = props.Dock ~= false
 	self.DockVisible = false
+	self.Key = props.Key or library.Key
+	self._KeyConfig = ResolveKeyConfig(library, props)
+	self._GatePending = false
+	self._OwnedKeySystem = nil
 
 	local viewport = Services.Viewport()
 	local compactProp = Pick(props, "Compact", "SidebarOnlyIcon", false)
 	local responsive = props.Responsive ~= false
 	self.Compact = compactProp == true or (responsive and viewport.X < 760)
-	self.SidebarWidth = self.Compact and 76 or (props.SidebarWidth or 210)
-	self.Radius = props.Radius or 26
-	self.MinSize = props.MinSize or Vector2.new(self.Compact and 520 or 600, 420)
-	self.MaxSize = props.MaxSize or Vector2.new(1600, 1100)
-	local defaultSize = self.Compact and Vector2.new(640, 520) or Vector2.new(820, 560)
+	self.SidebarWidth = self.Compact and 72 or (props.SidebarWidth or 196)
+	self.Radius = props.Radius or 24
+	self.MinSize = props.MinSize or Vector2.new(self.Compact and 480 or 560, self.Compact and 380 or 400)
+	self.MaxSize = props.MaxSize or Vector2.new(1500, 1000)
+	local defaultSize = self.Compact and Vector2.new(600, 480) or Vector2.new(720, 500)
 	self.Size = props.Size or defaultSize
 	self.MinSize = Vector2.new(math.min(self.MinSize.X, self.Size.X), math.min(self.MinSize.Y, self.Size.Y))
-	self.Offset = Vector2.new(0, 0)
 
-	self.Index = Util.GenerateGUID()
+	self.ProfileWidth = props.ProfileWidth or 224
+	self.ProfileGap = props.ProfileGap or 12
+	local userProps = Pick(props, "User", "Profile", nil)
+	local userEnabled = true
+	local anonymous = false
+	local userOnClick = nil
+	if userProps == false then
+		userEnabled = false
+	elseif typeof(userProps) == "table" then
+		userEnabled = userProps.Enabled ~= false
+		anonymous = userProps.Anonymous == true
+		userOnClick = userProps.OnClick
+	end
+	if not Services.LocalPlayer then
+		userEnabled = false
+	end
+	if self.Compact or Pick(props, "ProfilePanel", "profilePanel", true) == false then
+		userEnabled = false
+	end
+	self.ProfileEnabled = userEnabled
+	self.ProfileLeft = userEnabled and (self.ProfileWidth + self.ProfileGap) or 0
+	self._ProfileAnonymous = anonymous
+	self._ProfileOnClick = userOnClick
+
 	local scaleOverride = props.Scale
 	function self:_ComputeScale()
 		if Util.IsFinite(scaleOverride) then
 			return Util.Clamp(scaleOverride, 0.35, 1.3)
 		end
 		local vp = Services.Viewport()
-		local fitX = (vp.X - 20) / self.Size.X
-		local fitY = (vp.Y - 20) / self.Size.Y
-		return Util.Clamp(math.min(fitX, fitY, 1.12), 0.4, 1.12)
+		local fitX = (vp.X - 24) / (self.Size.X + self.ProfileLeft)
+		local fitY = (vp.Y - 24) / self.Size.Y
+		return Util.Clamp(math.min(fitX, fitY, 1.08), 0.4, 1.08)
 	end
 	self.Scale = self:_ComputeScale()
+	self.Offset = Vector2.new(self.ProfileLeft * self.Scale / 2, 0)
 
 	if props.Theme then
 		Theme:SetTheme(props.Theme)
@@ -11987,7 +12087,7 @@ function Window.new(library, props)
 		Name = "Holder",
 		Parent = screenGui,
 		AnchorPoint = Vector2.new(0.5, 0.5),
-		Position = UDim2.new(0.5, 0, 0.5, 0),
+		Position = UDim2.new(0.5, self.Offset.X, 0.5, self.Offset.Y),
 		Size = UDim2.fromOffset(self.Size.X * self.Scale, self.Size.Y * self.Scale),
 		BackgroundTransparency = 1,
 		BorderSizePixel = 0,
@@ -12427,190 +12527,16 @@ function Window.new(library, props)
 	self.Sidebar = sidebar
 
 	self.User = {
-		Enabled = false,
-		Anonymous = false,
-		OnClick = nil,
+		Enabled = self.ProfileEnabled,
+		Anonymous = self._ProfileAnonymous,
+		OnClick = self._ProfileOnClick,
 	}
-	local userProps = Pick(props, "User", "Profile", nil)
-	local userEnabled = true
-	local anonymous = false
-	local userOnClick = nil
-	if userProps == false then
-		userEnabled = false
-	elseif typeof(userProps) == "table" then
-		userEnabled = userProps.Enabled ~= false
-		anonymous = userProps.Anonymous == true
-		userOnClick = userProps.OnClick
-	end
-	if not Services.LocalPlayer then
-		userEnabled = false
-	end
-	local userHeight = 64
-	local tabScroll = nil
-	local userCard = nil
-	if userEnabled then
-		local player = Services.LocalPlayer
-		userCard = Primitives.Create("Frame", {
-			Name = "Profile",
-			Parent = sidebar,
-			AnchorPoint = Vector2.new(0, 1),
-			Position = UDim2.new(0, 10, 1, -8),
-			Size = UDim2.new(1, -20, 0, 56),
-			BackgroundColor3 = Color3.new(1, 1, 1),
-			BackgroundTransparency = 0,
-			BorderSizePixel = 0,
-			ZIndex = 12,
-		})
-		Primitives.Corner(userCard, 14)
-		Theme:Bind(userCard, "BackgroundColor3", "SidebarPill")
-		Primitives.Stroke(userCard, "SidebarPillBorder", 1, 0)
-		local avatar = Primitives.Create("Frame", {
-			Name = "Avatar",
-			Parent = userCard,
-			Size = UDim2.fromOffset(34, 34),
-			Position = UDim2.new(0, 10, 0.5, 0),
-			AnchorPoint = Vector2.new(0, 0.5),
-			BackgroundColor3 = Color3.new(1, 1, 1),
-			BackgroundTransparency = 0,
-			BorderSizePixel = 0,
-			ClipsDescendants = true,
-			ZIndex = 13,
-		})
-		Primitives.Corner(avatar, 999)
-		Theme:Bind(avatar, "BackgroundColor3", "AccentSoft")
-		local avatarImage = Primitives.Create("ImageLabel", {
-			Name = "Image",
-			Parent = avatar,
-			Size = UDim2.fromScale(1, 1),
-			BackgroundTransparency = 1,
-			BorderSizePixel = 0,
-			ScaleType = Enum.ScaleType.Crop,
-			Visible = false,
-			ZIndex = 14,
-		})
-		Primitives.Corner(avatarImage, 999)
-		local avatarFallback = Icon.Create({
-			Parent = avatar,
-			Icon = "lucide:user",
-			Size = 16,
-			Color = "Accent",
-		})
-		avatarFallback.Instance.AnchorPoint = Vector2.new(0.5, 0.5)
-		avatarFallback.Instance.Position = UDim2.fromScale(0.5, 0.5)
-		avatarFallback.Instance.ZIndex = 14
-		local nameLabel = Primitives.Create("TextLabel", {
-			Name = "DisplayName",
-			Parent = userCard,
-			BackgroundTransparency = 1,
-			BorderSizePixel = 0,
-			Size = UDim2.new(1, -64, 0, 18),
-			Position = UDim2.new(0, 52, 0, 11),
-			Text = anonymous and "Anonymous" or player.DisplayName,
-			TextSize = 13,
-			FontFace = Fonts.Get("SemiBold"),
-			TextColor3 = Color3.new(1, 1, 1),
-			TextXAlignment = Enum.TextXAlignment.Left,
-			TextYAlignment = Enum.TextYAlignment.Center,
-			TextTruncate = Enum.TextTruncate.AtEnd,
-			ZIndex = 13,
-		})
-		Theme:Bind(nameLabel, "TextColor3", "Text")
-		local handleLabel = Primitives.Create("TextLabel", {
-			Name = "Username",
-			Parent = userCard,
-			BackgroundTransparency = 1,
-			BorderSizePixel = 0,
-			Size = UDim2.new(1, -64, 0, 16),
-			Position = UDim2.new(0, 52, 0, 29),
-			Text = anonymous and "@anonymous" or ("@" .. player.Name),
-			TextSize = 11,
-			FontFace = Fonts.Get("Regular"),
-			TextColor3 = Color3.new(1, 1, 1),
-			TextXAlignment = Enum.TextXAlignment.Left,
-			TextYAlignment = Enum.TextYAlignment.Center,
-			TextTruncate = Enum.TextTruncate.AtEnd,
-			ZIndex = 13,
-		})
-		Theme:Bind(handleLabel, "TextColor3", "TextMuted")
-		local userHit = Primitives.Create("TextButton", {
-			Name = "Hitbox",
-			Parent = userCard,
-			Size = UDim2.fromScale(1, 1),
-			BackgroundTransparency = 1,
-			BorderSizePixel = 0,
-			Text = "",
-			AutoButtonColor = false,
-			Active = typeof(userOnClick) == "function",
-			ZIndex = 16,
-		})
-		userHit.Activated:Connect(function()
-			if typeof(userOnClick) == "function" then
-				Haptic.Click()
-				Util.SafeCall("User.OnClick", userOnClick)
-			end
-		end)
-		self.UserCard = userCard
-		self.UserAvatar = avatar
-		self.UserAvatarImage = avatarImage
-		self.UserAvatarFallback = avatarFallback
-		self.UserNameLabel = nameLabel
-		self.UserHandleLabel = handleLabel
-		self.User.Enabled = true
-		self.User.Anonymous = anonymous
-		self.User.OnClick = userOnClick
 
-		local function LoadAvatar()
-			if self.Destroyed or not avatarImage.Parent then
-				return
-			end
-			if self.User.Anonymous then
-				avatarImage.Visible = false
-				avatarFallback.Instance.Visible = true
-				return
-			end
-			local ok, content = pcall(function()
-				return Services.Players:GetUserThumbnailAsync(
-					player.UserId,
-					Enum.ThumbnailType.HeadShot,
-					Enum.ThumbnailSize.Size150x150
-				)
-			end)
-			if ok and typeof(content) == "string" and content ~= "" and not self.User.Anonymous then
-				avatarImage.Image = content
-				avatarImage.Visible = true
-				avatarFallback.Instance.Visible = false
-			else
-				avatarImage.Visible = false
-				avatarFallback.Instance.Visible = true
-			end
-		end
-		task.spawn(LoadAvatar)
-		self._LoadUserAvatar = LoadAvatar
-
-		function self.User:SetEnabled(enabled)
-			enabled = enabled == true
-			self.Enabled = enabled
-			userCard.Visible = enabled
-			if tabScroll then
-				tabScroll.Size = UDim2.new(1, 0, 1, enabled and -(userHeight + 4) or 0)
-			end
-			return self
-		end
-		function self.User:SetAnonymous(value)
-			value = value == true
-			self.Anonymous = value
-			nameLabel.Text = value and "Anonymous" or player.DisplayName
-			handleLabel.Text = value and "@anonymous" or ("@" .. player.Name)
-			LoadAvatar()
-			return self
-		end
-	end
-
-	tabScroll = Primitives.Create("ScrollingFrame", {
+	local tabScroll = Primitives.Create("ScrollingFrame", {
 		Name = "Tabs",
 		Parent = sidebar,
 		Position = UDim2.new(0, 0, 0, 6),
-		Size = UDim2.new(1, 0, 1, userEnabled and -(userHeight + 4) or 0),
+		Size = UDim2.new(1, 0, 1, 0),
 		BackgroundTransparency = 1,
 		BorderSizePixel = 0,
 		CanvasSize = UDim2.new(0, 0, 0, 0),
@@ -12664,6 +12590,7 @@ function Window.new(library, props)
 		ZIndex = 12,
 	})
 	self.Pages = pages
+	self:_BuildProfilePanel()
 
 	local dock = Primitives.Create("TextButton", {
 		Name = "Dock",
@@ -12819,16 +12746,610 @@ function Window.new(library, props)
 	self:_WireGlobalInput(props)
 	self:_WireViewport()
 
-	if Pick(props, "Opened", "AutoOpen", true) ~= false then
+	table.insert(library.Windows, self)
+	library:FocusWindow(self)
+	self:_Track(library.KeyChanged:Connect(function(key)
+		self:_SetProfileKey(key)
+	end))
+	if self._KeyConfig and not library.KeySystemUnlocked then
+		self:_StartKeyGate(self._KeyConfig)
+	end
+	if not self._GatePending and Pick(props, "Opened", "AutoOpen", true) ~= false then
 		task.defer(function()
 			if not self.Destroyed and not self.Opened then
 				self:Open()
 			end
 		end)
 	end
-	table.insert(library.Windows, self)
-	library:FocusWindow(self)
 	return self
+end
+
+function Window:_ProfileInfoCard(parent, options)
+	local card = Primitives.Create("Frame", {
+		Name = "Profile_" .. tostring(options.Label),
+		Parent = parent,
+		Size = UDim2.new(1, 0, 0, 0),
+		AutomaticSize = Enum.AutomaticSize.Y,
+		BackgroundColor3 = Color3.new(1, 1, 1),
+		BackgroundTransparency = 0,
+		BorderSizePixel = 0,
+		LayoutOrder = options.LayoutOrder,
+		ZIndex = 6,
+	})
+	Primitives.Corner(card, 12)
+	Theme:Bind(card, "BackgroundColor3", "Card", 0.02)
+	Primitives.Stroke(card, "CardBorder", 1, 0.02)
+	Primitives.Create("UIPadding", {
+		Parent = card,
+		PaddingTop = UDim.new(0, 9),
+		PaddingBottom = UDim.new(0, 9),
+		PaddingLeft = UDim.new(0, 9),
+		PaddingRight = UDim.new(0, 9),
+	})
+	Primitives.Create("UIListLayout", {
+		Parent = card,
+		FillDirection = Enum.FillDirection.Horizontal,
+		SortOrder = Enum.SortOrder.LayoutOrder,
+		VerticalAlignment = Enum.VerticalAlignment.Center,
+		HorizontalAlignment = Enum.HorizontalAlignment.Left,
+		Padding = UDim.new(0, 9),
+	})
+	local badge = Primitives.Create("Frame", {
+		Name = "IconBadge",
+		Parent = card,
+		Size = UDim2.fromOffset(28, 28),
+		BackgroundColor3 = Color3.new(1, 1, 1),
+		BackgroundTransparency = 0,
+		BorderSizePixel = 0,
+		LayoutOrder = 1,
+		ZIndex = 7,
+	})
+	Primitives.Corner(badge, 8)
+	Theme:Bind(badge, "BackgroundColor3", "AccentSoft", 0.02)
+	local icon = Icon.Create({
+		Parent = badge,
+		Icon = options.Icon,
+		Size = 14,
+		Color = "Accent",
+		Name = "Icon",
+	})
+	icon.Instance.AnchorPoint = Vector2.new(0.5, 0.5)
+	icon.Instance.Position = UDim2.fromScale(0.5, 0.5)
+	icon.Instance.ZIndex = 8
+	local textBlock = Primitives.Create("Frame", {
+		Name = "Text",
+		Parent = card,
+		Size = Capabilities.UIFlexItem and UDim2.new(0, 0, 0, 0) or UDim2.new(1, -80, 0, 0),
+		AutomaticSize = Enum.AutomaticSize.Y,
+		BackgroundTransparency = 1,
+		BorderSizePixel = 0,
+		LayoutOrder = 2,
+		ZIndex = 7,
+	})
+	if Capabilities.UIFlexItem then
+		Primitives.Create("UIFlexItem", {
+			Parent = textBlock,
+			FlexMode = Enum.UIFlexMode.Fill,
+		})
+	end
+	Primitives.Create("UIListLayout", {
+		Parent = textBlock,
+		FillDirection = Enum.FillDirection.Vertical,
+		SortOrder = Enum.SortOrder.LayoutOrder,
+		HorizontalAlignment = Enum.HorizontalAlignment.Left,
+		Padding = UDim.new(0, 1),
+	})
+	local label = Primitives.Create("TextLabel", {
+		Name = "Label",
+		Parent = textBlock,
+		BackgroundTransparency = 1,
+		BorderSizePixel = 0,
+		Size = UDim2.new(1, 0, 0, 0),
+		AutomaticSize = Enum.AutomaticSize.Y,
+		Text = string.upper(tostring(options.Label)),
+		TextSize = 10,
+		FontFace = Fonts.Get("SemiBold"),
+		TextColor3 = Color3.new(1, 1, 1),
+		TextXAlignment = Enum.TextXAlignment.Left,
+		TextWrapped = true,
+		LayoutOrder = 1,
+		ZIndex = 7,
+	})
+	Theme:Bind(label, "TextColor3", "TextMuted")
+	local valueLabel = Primitives.Create("TextLabel", {
+		Name = "Value",
+		Parent = textBlock,
+		BackgroundTransparency = 1,
+		BorderSizePixel = 0,
+		Size = UDim2.new(1, 0, 0, 0),
+		AutomaticSize = Enum.AutomaticSize.Y,
+		Text = tostring(options.Value or ""),
+		TextSize = options.Code and 11 or 12,
+		FontFace = options.Code and Fonts.Code() or Fonts.Get("SemiBold"),
+		TextColor3 = Color3.new(1, 1, 1),
+		TextXAlignment = Enum.TextXAlignment.Left,
+		TextWrapped = true,
+		LayoutOrder = 2,
+		ZIndex = 7,
+	})
+	Theme:Bind(valueLabel, "TextColor3", options.ValueColor or "Text")
+	local currentValue = tostring(options.Value or "")
+	local copyButton = nil
+	if options.Copyable ~= false then
+		copyButton = Primitives.IconButton({
+			Parent = card,
+			Icon = "lucide:copy",
+			Size = 24,
+			IconSize = 13,
+			Fill = "White",
+			FillExtra = 1,
+			Stroke = "White",
+			StrokeExtra = 1,
+			Color = "TextMuted",
+			HoverFill = "CardHover",
+			HoverStroke = "CardBorderHover",
+			HoverColor = "Text",
+			LayoutOrder = 3,
+			Name = "Copy",
+			ZIndex = 7,
+		})
+		copyButton.Instance.Activated:Connect(function()
+			if currentValue == "" or currentValue == "Hidden" or currentValue == "Unavailable" then
+				return
+			end
+			if Filesystem.SetClipboard(currentValue) then
+				Haptic.Click()
+				copyButton:SetIcon("lucide:check")
+				copyButton:SetColor("Success", "Success")
+				task.delay(1.2, function()
+					if copyButton.Instance and copyButton.Instance.Parent then
+						copyButton:SetIcon("lucide:copy")
+						copyButton:SetColor("TextMuted", "Text")
+					end
+				end)
+			end
+		end)
+	end
+	local handle = {
+		Instance = card,
+		ValueLabel = valueLabel,
+		CopyButton = copyButton,
+	}
+	function handle:SetValue(value)
+		currentValue = tostring(value or "")
+		valueLabel.Text = currentValue
+		return self
+	end
+	return handle
+end
+
+function Window:_LoadProfileAvatar()
+	local player = Services.LocalPlayer
+	local image = self.ProfileAvatarImage
+	local fallback = self.ProfileAvatarFallback
+	if not player or not image then
+		return
+	end
+	if self.User and self.User.Anonymous then
+		image.Visible = false
+		fallback.Instance.Visible = true
+		return
+	end
+	task.spawn(function()
+		local ok, content = pcall(function()
+			return Services.Players:GetUserThumbnailAsync(
+				player.UserId,
+				Enum.ThumbnailType.HeadShot,
+				Enum.ThumbnailSize.Size420x420
+			)
+		end)
+		if self.Destroyed or not image.Parent then
+			return
+		end
+		if self.User and self.User.Anonymous then
+			image.Visible = false
+			fallback.Instance.Visible = true
+			return
+		end
+		if ok and typeof(content) == "string" and content ~= "" then
+			image.Image = content
+			image.Visible = true
+			fallback.Instance.Visible = false
+		else
+			image.Visible = false
+			fallback.Instance.Visible = true
+		end
+	end)
+end
+
+function Window:_RefreshProfile()
+	local player = Services.LocalPlayer
+	if not player or not self.ProfilePanel then
+		return
+	end
+	local anon = self.User and self.User.Anonymous == true
+	self.ProfileNameLabel.Text = anon and "Anonymous" or player.DisplayName
+	self.ProfileHandleLabel.Text = anon and "@anonymous" or ("@" .. player.Name)
+	self.ProfileUserIdCard:SetValue(anon and "Hidden" or tostring(player.UserId))
+	self.ProfileHwidCard:SetValue(anon and "Hidden" or Util.GetHWID())
+	local key = self.Key
+	local showKey = not anon and typeof(key) == "string" and key ~= ""
+	self.ProfileKeyCard.Instance.Visible = showKey
+	if showKey then
+		self.ProfileKeyCard:SetValue(key)
+	end
+	self:_LoadProfileAvatar()
+end
+
+function Window:_SetProfileKey(key)
+	self.Key = key
+	if self.ProfilePanel then
+		self:_RefreshProfile()
+	end
+end
+
+function Window:_OnKeyUnlocked(key)
+	self._GatePending = false
+	self:_SetProfileKey(key or self.Library.Key or self.Key)
+	if not self.Destroyed then
+		self:Open()
+	end
+end
+
+function Window:_StartKeyGate(config)
+	if self.Destroyed or not config then
+		return
+	end
+	local cfg = table.clone(config)
+	if cfg.CanClose == nil then
+		cfg.CanClose = false
+	end
+	self._GatePending = true
+	local keySystem = self.Library._GateKeySystem
+	if not keySystem or keySystem.Destroyed or (keySystem.Closed and not keySystem.Unlocked) then
+		keySystem = self.Library:KeySystem(cfg)
+		self.Library._GateKeySystem = keySystem
+	end
+	self._OwnedKeySystem = keySystem
+	if keySystem.Unlocked then
+		self:_OnKeyUnlocked(keySystem.Key or self.Library.Key or "")
+		return
+	end
+	self:_Track(keySystem.UnlockedSignal:Connect(function(key)
+		if key ~= nil then
+			self:_OnKeyUnlocked(key)
+		end
+	end))
+end
+
+function Window:_BuildProfilePanel()
+	if not self.ProfileEnabled then
+		return
+	end
+	local player = Services.LocalPlayer
+	if not player then
+		return
+	end
+	local windowSelf = self
+	local width = self.ProfileWidth
+	local radius = self.Radius
+	local useCanvas = Capabilities.CanvasGroup
+	local panel = Primitives.Create(useCanvas and "CanvasGroup" or "Frame", {
+		Name = "ProfilePanel",
+		Parent = self.Stage,
+		Position = UDim2.new(0, -(width + self.ProfileGap), 0, 0),
+		Size = UDim2.new(0, width, 1, 0),
+		BackgroundColor3 = Color3.new(1, 1, 1),
+		BackgroundTransparency = 0,
+		BorderSizePixel = 0,
+		ClipsDescendants = true,
+		Active = true,
+		ZIndex = 3,
+		GroupTransparency = useCanvas and 1 or nil,
+	})
+	Primitives.Corner(panel, radius)
+	Theme:Bind(panel, "BackgroundColor3", "Panel")
+	Primitives.Gradient(panel, "PanelTop", "PanelBottom", 120)
+	Primitives.Stroke(panel, "CardBorder", 1, 0)
+	Primitives.Shadow(panel, "Shadow", 46, 18, -12, -12, 0.16)
+	local glow = Primitives.Create("Frame", {
+		Name = "ProfileGlow",
+		Parent = panel,
+		Size = UDim2.fromScale(1, 1),
+		BackgroundColor3 = Color3.new(1, 1, 1),
+		BackgroundTransparency = 0,
+		BorderSizePixel = 0,
+		Active = false,
+		ZIndex = 1,
+	})
+	Primitives.Corner(glow, radius)
+	local glowGradient = Primitives.Create("UIGradient", {
+		Parent = glow,
+	})
+	Theme:BindGlow(glowGradient, "Accent", 35, {
+		{ 0, 0.86 },
+		{ 0.45, 0.96 },
+		{ 1, 1 },
+	})
+	Primitives.AddSheen(panel, radius, 0.92, 2)
+	local profileScale = Primitives.Create("UIScale", {
+		Parent = panel,
+		Scale = 0.95,
+	})
+	local scroll = Primitives.Create("ScrollingFrame", {
+		Name = "ProfileScroll",
+		Parent = panel,
+		Size = UDim2.fromScale(1, 1),
+		BackgroundTransparency = 1,
+		BorderSizePixel = 0,
+		CanvasSize = UDim2.new(0, 0, 0, 0),
+		AutomaticCanvasSize = Enum.AutomaticSize.Y,
+		ScrollingDirection = Enum.ScrollingDirection.Y,
+		ScrollBarThickness = 0,
+		ScrollBarImageTransparency = 1,
+		ClipsDescendants = true,
+		ZIndex = 5,
+	})
+	Primitives.Create("UIPadding", {
+		Parent = scroll,
+		PaddingTop = UDim.new(0, 16),
+		PaddingBottom = UDim.new(0, 14),
+		PaddingLeft = UDim.new(0, 14),
+		PaddingRight = UDim.new(0, 14),
+	})
+	Primitives.Create("UIListLayout", {
+		Parent = scroll,
+		FillDirection = Enum.FillDirection.Vertical,
+		SortOrder = Enum.SortOrder.LayoutOrder,
+		HorizontalAlignment = Enum.HorizontalAlignment.Center,
+		Padding = UDim.new(0, 11),
+	})
+
+	local header = Primitives.Create("Frame", {
+		Name = "Header",
+		Parent = scroll,
+		Size = UDim2.new(1, 0, 0, 20),
+		BackgroundTransparency = 1,
+		BorderSizePixel = 0,
+		LayoutOrder = 1,
+		ZIndex = 6,
+	})
+	local headerLabel = Primitives.Create("TextLabel", {
+		Name = "Heading",
+		Parent = header,
+		BackgroundTransparency = 1,
+		BorderSizePixel = 0,
+		Size = UDim2.new(1, -62, 1, 0),
+		Text = "ACCOUNT",
+		TextSize = 10,
+		FontFace = Fonts.Get("SemiBold"),
+		TextColor3 = Color3.new(1, 1, 1),
+		TextXAlignment = Enum.TextXAlignment.Left,
+		TextYAlignment = Enum.TextYAlignment.Center,
+		ZIndex = 6,
+	})
+	Theme:Bind(headerLabel, "TextColor3", "TextMuted")
+	local status = Primitives.Create("Frame", {
+		Name = "Status",
+		Parent = header,
+		AnchorPoint = Vector2.new(1, 0.5),
+		Position = UDim2.new(1, 0, 0.5, 0),
+		Size = UDim2.new(0, 0, 0, 20),
+		AutomaticSize = Enum.AutomaticSize.X,
+		BackgroundColor3 = Color3.new(1, 1, 1),
+		BackgroundTransparency = 0,
+		BorderSizePixel = 0,
+		ZIndex = 6,
+	})
+	Primitives.Corner(status, 999)
+	Theme:Bind(status, "BackgroundColor3", "SuccessSoft", 0.02)
+	Primitives.Create("UIPadding", {
+		Parent = status,
+		PaddingLeft = UDim.new(0, 7),
+		PaddingRight = UDim.new(0, 8),
+		PaddingTop = UDim.new(0, 2),
+		PaddingBottom = UDim.new(0, 2),
+	})
+	Primitives.Create("UIListLayout", {
+		Parent = status,
+		FillDirection = Enum.FillDirection.Horizontal,
+		SortOrder = Enum.SortOrder.LayoutOrder,
+		VerticalAlignment = Enum.VerticalAlignment.Center,
+		Padding = UDim.new(0, 4),
+	})
+	local dot = Primitives.Create("Frame", {
+		Name = "Dot",
+		Parent = status,
+		Size = UDim2.fromOffset(6, 6),
+		BackgroundColor3 = Color3.new(1, 1, 1),
+		BackgroundTransparency = 0,
+		BorderSizePixel = 0,
+		LayoutOrder = 1,
+		ZIndex = 7,
+	})
+	Primitives.Corner(dot, 999)
+	Theme:Bind(dot, "BackgroundColor3", "Success")
+	local statusLabel = Primitives.Create("TextLabel", {
+		Name = "Label",
+		Parent = status,
+		BackgroundTransparency = 1,
+		BorderSizePixel = 0,
+		Size = UDim2.new(0, 0, 1, 0),
+		AutomaticSize = Enum.AutomaticSize.X,
+		Text = "Online",
+		TextSize = 10,
+		FontFace = Fonts.Get("SemiBold"),
+		TextColor3 = Color3.new(1, 1, 1),
+		LayoutOrder = 2,
+		ZIndex = 7,
+	})
+	Theme:Bind(statusLabel, "TextColor3", "Success")
+
+	local avatarWrap = Primitives.Create("Frame", {
+		Name = "Avatar",
+		Parent = scroll,
+		Size = UDim2.fromOffset(84, 84),
+		BackgroundColor3 = Color3.new(1, 1, 1),
+		BackgroundTransparency = 0,
+		BorderSizePixel = 0,
+		ClipsDescendants = true,
+		LayoutOrder = 2,
+		ZIndex = 6,
+	})
+	Primitives.Corner(avatarWrap, 999)
+	Theme:Bind(avatarWrap, "BackgroundColor3", "AccentSoft", 0.04)
+	Primitives.Stroke(avatarWrap, "AccentBorder", 1.5, 0.1)
+	Primitives.Shadow(avatarWrap, "Accent", 22, 4, 0, 0, 0.45)
+	local avatarImage = Primitives.Create("ImageLabel", {
+		Name = "Image",
+		Parent = avatarWrap,
+		AnchorPoint = Vector2.new(0.5, 0.5),
+		Position = UDim2.fromScale(0.5, 0.5),
+		Size = UDim2.fromOffset(74, 74),
+		BackgroundTransparency = 1,
+		BorderSizePixel = 0,
+		ScaleType = Enum.ScaleType.Crop,
+		Visible = false,
+		ZIndex = 7,
+	})
+	Primitives.Corner(avatarImage, 999)
+	local avatarFallback = Icon.Create({
+		Parent = avatarWrap,
+		Icon = "lucide:user",
+		Size = 32,
+		Color = "Accent",
+		Name = "AvatarFallback",
+	})
+	avatarFallback.Instance.AnchorPoint = Vector2.new(0.5, 0.5)
+	avatarFallback.Instance.Position = UDim2.fromScale(0.5, 0.5)
+	avatarFallback.Instance.ZIndex = 7
+	if typeof(self._ProfileOnClick) == "function" then
+		local avatarHit = Primitives.Create("TextButton", {
+			Name = "Hitbox",
+			Parent = avatarWrap,
+			Size = UDim2.fromScale(1, 1),
+			BackgroundTransparency = 1,
+			BorderSizePixel = 0,
+			Text = "",
+			AutoButtonColor = false,
+			ZIndex = 9,
+		})
+		avatarHit.Activated:Connect(function()
+			Haptic.Click()
+			Util.SafeCall("Profile.OnClick", self._ProfileOnClick)
+		end)
+	end
+	local nameLabel = Primitives.Create("TextLabel", {
+		Name = "DisplayName",
+		Parent = scroll,
+		BackgroundTransparency = 1,
+		BorderSizePixel = 0,
+		Size = UDim2.new(1, 0, 0, 0),
+		AutomaticSize = Enum.AutomaticSize.Y,
+		Text = player.DisplayName,
+		TextSize = 19,
+		FontFace = Fonts.Get("Bold"),
+		TextColor3 = Color3.new(1, 1, 1),
+		TextXAlignment = Enum.TextXAlignment.Center,
+		TextWrapped = true,
+		LayoutOrder = 3,
+		ZIndex = 6,
+	})
+	Theme:Bind(nameLabel, "TextColor3", "Text")
+	local handleLabel = Primitives.Create("TextLabel", {
+		Name = "Username",
+		Parent = scroll,
+		BackgroundTransparency = 1,
+		BorderSizePixel = 0,
+		Size = UDim2.new(1, 0, 0, 0),
+		AutomaticSize = Enum.AutomaticSize.Y,
+		Text = "@" .. player.Name,
+		TextSize = 12,
+		FontFace = Fonts.Get("Medium"),
+		TextColor3 = Color3.new(1, 1, 1),
+		TextXAlignment = Enum.TextXAlignment.Center,
+		TextWrapped = true,
+		LayoutOrder = 4,
+		ZIndex = 6,
+	})
+	Theme:Bind(handleLabel, "TextColor3", "TextMuted")
+	local divider = Primitives.Create("Frame", {
+		Name = "Divider",
+		Parent = scroll,
+		Size = UDim2.new(1, -8, 0, 1),
+		BackgroundColor3 = Color3.new(1, 1, 1),
+		BackgroundTransparency = 0,
+		BorderSizePixel = 0,
+		LayoutOrder = 5,
+		ZIndex = 6,
+	})
+	Theme:Bind(divider, "BackgroundColor3", "Separator")
+
+	self.ProfilePanel = panel
+	self.ProfileScroll = scroll
+	self.ProfileScale = profileScale
+	self.ProfileAvatarImage = avatarImage
+	self.ProfileAvatarFallback = avatarFallback
+	self.ProfileNameLabel = nameLabel
+	self.ProfileHandleLabel = handleLabel
+	self.ProfileUserIdCard = self:_ProfileInfoCard(scroll, {
+		Icon = "lucide:id-card",
+		Label = "User ID",
+		Value = tostring(player.UserId),
+		LayoutOrder = 6,
+	})
+	self.ProfileHwidCard = self:_ProfileInfoCard(scroll, {
+		Icon = "lucide:fingerprint",
+		Label = "HWID",
+		Value = Util.GetHWID(),
+		Code = true,
+		LayoutOrder = 7,
+	})
+	self.ProfileKeyCard = self:_ProfileInfoCard(scroll, {
+		Icon = "lucide:key-round",
+		Label = "License Key",
+		Value = "",
+		Code = true,
+		LayoutOrder = 8,
+	})
+	self.ProfileKeyCard.Instance.Visible = false
+	local footer = Primitives.Create("TextLabel", {
+		Name = "Footer",
+		Parent = scroll,
+		BackgroundTransparency = 1,
+		BorderSizePixel = 0,
+		Size = UDim2.new(1, 0, 0, 0),
+		AutomaticSize = Enum.AutomaticSize.Y,
+		Text = "FlintUI Profile",
+		TextSize = 10,
+		FontFace = Fonts.Get("Medium"),
+		TextColor3 = Color3.new(1, 1, 1),
+		TextXAlignment = Enum.TextXAlignment.Center,
+		LayoutOrder = 9,
+		ZIndex = 6,
+	})
+	Theme:Bind(footer, "TextColor3", "TextMuted")
+
+	function self.User:SetEnabled(enabled)
+		enabled = enabled == true and windowSelf.ProfilePanel ~= nil
+		self.Enabled = enabled
+		windowSelf.ProfileEnabled = enabled
+		windowSelf.ProfileLeft = enabled and (windowSelf.ProfileWidth + windowSelf.ProfileGap) or 0
+		if windowSelf.ProfilePanel then
+			windowSelf.ProfilePanel.Visible = enabled
+		end
+		if windowSelf._ClampOffset then
+			windowSelf:_ClampOffset()
+		end
+		return self
+	end
+	function self.User:SetAnonymous(value)
+		value = value == true
+		self.Anonymous = value
+		windowSelf:_RefreshProfile()
+		return self
+	end
+	self:_RefreshProfile()
 end
 
 function Window:_Track(connection)
@@ -12842,21 +13363,25 @@ function Window:_ComputeMaxScreenSize()
 	local vp = Services.Viewport()
 	local minW = self.MinSize.X * self.Scale
 	local minH = self.MinSize.Y * self.Scale
-	local maxW = math.max(minW, math.min(self.MaxSize.X * self.Scale, vp.X - 24))
+	local reserve = (self.ProfileEnabled and not self.Maximized) and self.ProfileLeft or 0
+	local maxW = math.max(minW, math.min(self.MaxSize.X * self.Scale, vp.X - 24 - reserve * self.Scale))
 	local maxH = math.max(minH, math.min(self.MaxSize.Y * self.Scale, vp.Y - 24))
 	return Vector2.new(maxW, maxH)
 end
 
 function Window:_ClampOffset()
 	local vp = Services.Viewport()
-	local halfW = self.Holder.Size.X.Offset / 2
+	local reserve = (self.ProfilePanel and self.ProfilePanel.Visible and not self.Maximized) and self.ProfileLeft or 0
+	local halfW = (self.Holder.Size.X.Offset + reserve * self.Scale) / 2
 	local halfH = self.Holder.Size.Y.Offset / 2
 	local centerX = vp.X / 2
 	local centerY = vp.Y / 2
-	local minX = 80 - centerX - halfW
-	local maxX = vp.X - 80 - centerX + halfW
-	local minY = 4 - centerY + halfH
-	local maxY = vp.Y - 60 - centerY + halfH
+	local margin = 10
+	local sideShift = reserve * self.Scale / 2
+	local minX = margin - centerX + halfW + sideShift
+	local maxX = vp.X - margin - centerX + halfW + sideShift
+	local minY = margin - centerY + halfH
+	local maxY = vp.Y - margin - centerY + halfH
 	if minX > maxX then
 		minX, maxX = 0, 0
 	end
@@ -12885,6 +13410,13 @@ function Window:SetSize(size)
 	local screenH = Util.Clamp(size.Y * self.Scale, self.MinSize.Y * self.Scale, self:_ComputeMaxScreenSize().Y)
 	self:_ApplyScreenSize(screenW, screenH)
 	self.Maximized = false
+	if self.ProfilePanel and self.ProfileEnabled then
+		self.ProfilePanel.Visible = true
+		if Capabilities.CanvasGroup then
+			self.ProfilePanel.GroupTransparency = 0
+		end
+		self.ProfileScale.Scale = 1
+	end
 	self:_ClampOffset()
 	return self
 end
@@ -13332,7 +13864,7 @@ function Window:_RemoveTab(tab)
 end
 
 function Window:Open(instant)
-	if self.Destroyed or self.Opened then
+	if self.Destroyed or self.Opened or self._GatePending then
 		return self
 	end
 	self.Opened = true
@@ -13366,6 +13898,24 @@ function Window:Open(instant)
 	else
 		self.ShellScale.Scale = 0.94
 		Anim.Scale(self.ShellScale, 1, 0.42, Enum.EasingStyle.Back, Enum.EasingDirection.Out)
+	end
+	if self.ProfilePanel and self.ProfilePanel.Visible then
+		if Capabilities.CanvasGroup then
+			if reduced then
+				self.ProfilePanel.GroupTransparency = 0
+			else
+				self.ProfilePanel.GroupTransparency = 1
+				Anim.Tween(self.ProfilePanel, 0.34, {
+					GroupTransparency = 0,
+				}, Enum.EasingStyle.Quint, Enum.EasingDirection.Out)
+			end
+		end
+		if reduced then
+			self.ProfileScale.Scale = 1
+		else
+			self.ProfileScale.Scale = 0.95
+			Anim.Scale(self.ProfileScale, 1, 0.44, Enum.EasingStyle.Back, Enum.EasingDirection.Out)
+		end
 	end
 	return self
 end
@@ -13408,6 +13958,22 @@ function Window:Close(instant)
 			})
 		end)
 	end
+	if self.ProfilePanel then
+		if Capabilities.CanvasGroup then
+			if reduced then
+				self.ProfilePanel.GroupTransparency = 1
+			else
+				Anim.Tween(self.ProfilePanel, 0.22, {
+					GroupTransparency = 1,
+				}, Enum.EasingStyle.Quad, Enum.EasingDirection.Out)
+			end
+		end
+		if reduced then
+			self.ProfileScale.Scale = 0.95
+		else
+			Anim.Scale(self.ProfileScale, 0.95, 0.22, Enum.EasingStyle.Quad, Enum.EasingDirection.Out)
+		end
+	end
 	if reduced then
 		if Capabilities.CanvasGroup then
 			self.Shell.GroupTransparency = 1
@@ -13437,14 +14003,22 @@ function Window:Minimize()
 end
 
 function Window:Center()
-	self.Offset = Vector2.new(0, 0)
-	self.Holder.Position = UDim2.new(0.5, 0, 0.5, 0)
+	local reserve = (self.ProfilePanel and self.ProfilePanel.Visible and not self.Maximized) and self.ProfileLeft or 0
+	self.Offset = Vector2.new(reserve * self.Scale / 2, 0)
+	self.Holder.Position = UDim2.new(0.5, self.Offset.X, 0.5, self.Offset.Y)
 	return self
 end
 
 function Window:ToggleMaximize()
 	if self.Maximized then
 		self.Maximized = false
+		if self.ProfilePanel and self.ProfileEnabled then
+			self.ProfilePanel.Visible = true
+			if Capabilities.CanvasGroup then
+				self.ProfilePanel.GroupTransparency = 0
+			end
+			self.ProfileScale.Scale = 1
+		end
 		local restored = self._RestoreSize or self.Size
 		local restoredOffset = self._RestoreOffset or Vector2.new(0, 0)
 		self:_ApplyScreenSize(restored.X * self.Scale, restored.Y * self.Scale)
@@ -13456,6 +14030,9 @@ function Window:ToggleMaximize()
 	self._RestoreOffset = Vector2.new(self.Offset.X, self.Offset.Y)
 	local target = Vector2.new(math.max(Services.Viewport().X - 24, 320), math.max(Services.Viewport().Y - 24, 240))
 	self.Maximized = true
+	if self.ProfilePanel then
+		self.ProfilePanel.Visible = false
+	end
 	self.Offset = Vector2.new(0, 0)
 	self:_ApplyScreenSize(target.X, target.Y)
 	return self
@@ -14303,6 +14880,21 @@ function Window:Destroy()
 	table.clear(self._Dropdowns)
 	table.clear(self._DialogStack)
 	table.clear(self._Dialogs)
+	if self._OwnedKeySystem and not self._OwnedKeySystem.Unlocked and not self._OwnedKeySystem.Destroyed then
+		local shared = false
+		for _, other in self.Library.Windows do
+			if other ~= self and other._OwnedKeySystem == self._OwnedKeySystem and not other.Destroyed then
+				shared = true
+				break
+			end
+		end
+		if not shared then
+			pcall(self._OwnedKeySystem.Destroy, self._OwnedKeySystem)
+			if self.Library._GateKeySystem == self._OwnedKeySystem then
+				self.Library._GateKeySystem = nil
+			end
+		end
+	end
 	for _, connection in self._Connections do
 		pcall(connection.Disconnect, connection)
 	end
@@ -14335,7 +14927,7 @@ local Notification = __FLINT_BUNDLE.o()
 local Window = __FLINT_BUNDLE.F()
 
 local Library = {
-	Version = "1.0.2",
+	Version = "1.1.0",
 	Name = "FlintUI",
 	Windows = {},
 	KeySystems = {},
@@ -14343,6 +14935,10 @@ local Library = {
 	Notifications = nil,
 	SelectedWindow = nil,
 	Initialized = false,
+	Key = nil,
+	KeySystemUnlocked = false,
+	DefaultKeySystem = nil,
+	KeyChanged = Signal.new("KeyChanged"),
 	_FocusCounter = 0,
 	Theme = Theme,
 	Icons = Icons,
@@ -14374,6 +14970,13 @@ function Library:Init(options)
 	end
 	if options.Haptics ~= nil then
 		Haptic.SetEnabled(options.Haptics == true)
+	end
+	if options.KeySystem ~= nil then
+		if typeof(options.KeySystem) == "table" then
+			self.DefaultKeySystem = options.KeySystem
+		elseif options.KeySystem == false then
+			self.DefaultKeySystem = nil
+		end
 	end
 
 	if options.Icons ~= false then
@@ -14437,6 +15040,15 @@ end
 
 function Library:CreateWindow(props)
 	return self:Window(props)
+end
+
+function Library:SetKeySystem(config)
+	if typeof(config) == "table" then
+		self.DefaultKeySystem = config
+	elseif config == false or config == nil then
+		self.DefaultKeySystem = nil
+	end
+	return self
 end
 
 function Library:KeySystem(props)
@@ -14564,6 +15176,9 @@ function Library:Unload()
 	end
 	self.SelectedWindow = nil
 	self.Initialized = false
+	self.Key = nil
+	self.KeySystemUnlocked = false
+	self.DefaultKeySystem = nil
 	return self
 end
 

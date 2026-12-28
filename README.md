@@ -7,15 +7,28 @@ FlintUI is free and open source under the MIT license.
 ## Highlights
 
 - macOS and iOS inspired glass chrome with translucent layers, sheen, double rims, ambient color blobs, and real backdrop blur when the executor exposes `UIBlur`
-- Soft shadows through `UIShadow` when available, with a lightweight fallback
-- Responsive scaling and a compact icon-only sidebar on narrow screens
+- Separate glass profile sidecar on the left with avatar, display name, `@username`, User ID, HWID, and a License Key row that only appears when a key exists
+- Optional key system through a `KeySystem` table on `FlintUI:Init` or `FlintUI:Window`, keyless by default
+- Compact default geometry with responsive scaling and a compact icon-only sidebar on narrow screens
 - Ten built-in themes and thirteen Apple-style accents
 - Footagesus Icons v2 integration with multi-part icon support and glyph fallbacks when the network or icon pack is unavailable
 - Full element set: sections, paragraphs, labels, dividers, spacers, badges, buttons, button groups, toggles, checkboxes, sliders, inputs, dropdowns, color pickers, keybinds, progress bars, stats, code blocks, consoles, images, viewports, accordions, groups, stacks, and custom controls
 - Flag registry, auto derived flags, named config profiles, debounced auto save, and auto load
 - Floating dock pill when the window is closed, titlebar tags, command search, dialogs, confirm and alert helpers
-- Standalone key system with attempt limits, cooldown, remember key, async validation support, shake feedback, and success animation
+- Standalone and window attached key system with attempt limits, cooldown, remember key, async validation support, shake feedback, and success animation
 - Single file production bundle built with darklua, readable and minified variants
+- VitePress documentation site in `docs/`
+
+## Documentation
+
+Full guides and element reference: https://watereater5558-bytecode.github.io/FlintUI/
+
+Run the docs locally:
+
+```bash
+npm run docs:dev
+npm run docs:build
+```
 
 ## Install and Build
 
@@ -52,7 +65,7 @@ local FlintUI = loadstring(game:HttpGet("https://raw.githubusercontent.com/water
 If a loader or CDN edge serves a cached older bundle, pin the current release through jsDelivr:
 
 ```text
-https://cdn.jsdelivr.net/gh/watereater5558-bytecode/FlintUI@v1.0.2/dist/FlintUI.min.luau
+https://cdn.jsdelivr.net/gh/watereater5558-bytecode/FlintUI@v1.1.0/dist/FlintUI.min.luau
 ```
 
 If you sync the repository with Rojo, `default.project.json` exposes the bundle at `ReplicatedStorage.FlintUI`:
@@ -88,7 +101,7 @@ local window = FlintUI:Window({
     },
 })
 
-window:Tag({ Title = "v1.0.0", Icon = "lucide:tag" })
+window:Tag({ Title = "v1.1.0", Icon = "lucide:tag" })
 window:CreateSection({ Title = "General" })
 
 local home = window:CreateTab({
@@ -133,12 +146,14 @@ home:CreateSlider({
 | `Accent` | `string?` | Accent name or hex color |
 | `Haptics` | `boolean?` | Enables device haptics when supported |
 | `Icons` | `table?` or `false` | Icon loader options, set `false` to disable Footagesus Icons |
+| `KeySystem` | `table?` or `false` | Default key system for every window. Omit for keyless |
 | `Notifications` | `table?` | Notification stack options: `Width`, `Gap`, `TopOffset`, `MaxLive`, `DisplayOrder` |
 
 | Method | Description |
 | --- | --- |
-| `FlintUI:Window(props)` / `CreateWindow` | Creates a window |
+| `FlintUI:Window(props)` / `CreateWindow` | Creates a window, gated when `KeySystem` is set |
 | `FlintUI:KeySystem(props)` | Creates a standalone key system modal |
+| `FlintUI:SetKeySystem(config)` | Sets or clears the default window key system |
 | `FlintUI:Notify(props)` / `Notification` | Pushes a notification |
 | `FlintUI:Toast(props)` | Pushes a compact short notification |
 | `FlintUI:SetTheme(name)` | Switches theme globally |
@@ -209,11 +224,14 @@ local window = FlintUI:Window({
     Title = "FlintUI",
     Subtitle = "Liquid Glass Hub",
     Icon = "lucide:sparkles",
-    Size = Vector2.new(820, 560),
-    MinSize = Vector2.new(600, 420),
-    MaxSize = Vector2.new(1600, 1100),
-    Radius = 26,
-    SidebarWidth = 210,
+    Size = Vector2.new(720, 500),
+    MinSize = Vector2.new(560, 400),
+    MaxSize = Vector2.new(1500, 1000),
+    Radius = 24,
+    SidebarWidth = 196,
+    ProfilePanel = true,
+    ProfileWidth = 224,
+    ProfileGap = 12,
     Compact = false,
     Accent = "Blue",
     Theme = "macOS Dark",
@@ -249,13 +267,17 @@ Window options:
 | `SidebarWidth`, `Compact` / `SidebarOnlyIcon` | Sidebar layout, `Compact` uses an icon rail |
 | `Responsive` | Automatically uses the compact layout below 760 px viewport width |
 | `Scale` | Overrides automatic responsive scaling |
+| `ProfilePanel` | Shows the left profile sidecar, default true |
+| `ProfileWidth`, `ProfileGap` | Sidecar width and gap to the main window |
+| `KeySystem` | Key gate table, `true` for the Init default, or `false` for keyless |
+| `Key` | Manual key shown in the sidecar when no gate is used |
 | `ToggleKey` | Key that opens and closes the window, `false` disables it |
 | `Dock` | Shows a floating glass pill when closed |
 | `Draggable`, `Resizable` | Enables titlebar drag and bottom-right resize |
 | `GlassBlur` / `Blur` | Uses real `UIBlur` when supported |
 | `ReducedMotion` | Disables ambient blob animation and shortens transitions |
 | `Haptics` | Enables device haptics |
-| `User` / `Profile` | Sidebar profile card, set `false` to hide |
+| `User` / `Profile` | Sidecar identity card, set `false` to hide |
 | `Config` / `configuration` | `AutoSave`, `AutoLoad`, `Path` |
 | `Opened` / `AutoOpen` | Set `false` to create the window hidden |
 | `ShowSearch`, `ShowThemeToggle` | Titlebar action buttons |
@@ -690,6 +712,32 @@ Dialogs close on backdrop click when `Dismissable` is true (default) and on Esca
 
 ## Key System
 
+The key system is optional. Omit `KeySystem` and the hub runs keyless. Pass a `KeySystem` table to `FlintUI:Window` to gate that window, or to `FlintUI:Init` to gate every window by default.
+
+```lua
+local window = FlintUI:Window({
+    Title = "My Hub",
+    Subtitle = "Licensed",
+    Icon = "lucide:sparkles",
+    KeySystem = {
+        Title = "FlintUI Access",
+        Author = "Protected script hub",
+        Body = "Enter the demo key to continue. Key: FLINT-DEMO-2026",
+        Icon = "lucide:shield-check",
+        Keys = { "FLINT-DEMO-2026" },
+        GetKey = "https://github.com/watereater5558-bytecode/FlintUI",
+        RememberKey = true,
+        KeyPath = "FlintUI/key.txt",
+        MaxAttempts = 5,
+        Cooldown = 15,
+    },
+})
+```
+
+The window stays hidden until a valid key is accepted, then opens automatically. The accepted key is stored in `window.Key` and shown in the profile sidecar under License Key. `KeySystem = true` on a window uses the Init default. `KeySystem = false` forces keyless mode for that window.
+
+Standalone modal for scripts that want to gate before creating UI:
+
 ```lua
 local keySystem = FlintUI:KeySystem({
     Title = "FlintUI Access",
@@ -812,15 +860,23 @@ FlintUI/
       Slider.luau
       Toggle.luau
       init.luau
-  examples/
+    examples/
     CDNExample.client.luau
     Example.client.luau
     KeySystem.client.luau
+  docs/
+    .vitepress/
+    guide/
+    elements/
+    index.md
+    examples.md
+    changelog.md
   tests/
     harness.luau
     smoke.luau
     interactions.luau
     edge.luau
+    profile_key.luau
   dist/
     FlintUI.luau
     FlintUI.min.luau
@@ -839,6 +895,7 @@ npm run test
 - `tests/smoke.luau glass` runs the same suite with `UIBlur` and `UIShadow` enabled.
 - `tests/smoke.luau glass min` runs the same suite against the minified production bundle.
 - `tests/edge.luau` covers the compact phone layout, icon fallback replacement after a late icon module load, and viewport changes.
+- `tests/profile_key.luau` covers compact defaults, the profile sidecar layout, identity fields, HWID resolution, hidden key row when keyless, optional `KeySystem` gating, unlock propagation, and key persistence.
 - The test harness mocks Roblox instances, services, tweens, and input so the bundled library runs under Lune without Roblox Studio.
 
 ## License
